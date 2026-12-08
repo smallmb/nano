@@ -1,11 +1,13 @@
 import { useEffect, useReducer } from 'react';
 import type { TimeAgo } from '@/lib/time-ago';
 import { getTimeAgo } from '@/lib/time-ago';
+import { useLocale } from '@/contexts/locale.provider';
 
-/** Calculate how long ago a timestamp is and update it with a dynamic interval */
+/** 计算时间戳距离当前的时长，并按时间单位定时刷新显示。 */
 export const useTimeAgo = (timestamp: number): TimeAgo => {
+	const { locale } = useLocale();
 	const [, refresh] = useReducer((value: number) => value + 1, 0);
-	const timeAgo = getTimeAgo(timestamp);
+	const timeAgo = getTimeAgo(timestamp, locale);
 
 	useEffect(() => {
 		let intervalTime = 0;
@@ -17,7 +19,7 @@ export const useTimeAgo = (timestamp: number): TimeAgo => {
 		} else if (timeAgo.unit === 'day') {
 			intervalTime = 1000 * 60 * 60 * 24;
 		}
-		// Don't need to update for chats older than a week
+		// 超过一周的对话无需继续定时刷新。
 
 		if (intervalTime > 0) {
 			const timeout = setTimeout(() => {

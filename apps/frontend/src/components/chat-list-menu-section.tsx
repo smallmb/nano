@@ -3,7 +3,6 @@ import { RotateCw } from 'lucide-react';
 
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { getTimeAgo } from '@/lib/time-ago';
-import type { TimeAgo } from '@/lib/time-ago';
 import { useLocale } from '@/contexts/locale.provider';
 
 const MAX_COLLAPSED_CHATS = 5;
@@ -62,7 +61,7 @@ export function ChatListSection({
 				<DropdownMenuItem key={chat.chatId} onSelect={() => onOpen(chat.chatId)} className='gap-3 pr-2'>
 					<span className='min-w-0 flex-1 truncate font-normal'>{chat.title}</span>
 					<span className='shrink-0 font-normal text-muted-foreground tabular-nums'>
-						{formatChatTimeAgo(new Date(chat.updatedAt).getTime(), locale, t)}
+						{formatChatTimeAgo(new Date(chat.updatedAt).getTime(), locale)}
 					</span>
 				</DropdownMenuItem>
 			))}
@@ -81,22 +80,6 @@ export function ChatListSection({
 	);
 }
 
-function formatChatTimeAgo(timestamp: number, locale: string, t: (text: string) => string): string {
-	const age = getTimeAgo(timestamp);
-	if (locale !== 'zh-CN') {
-		return age.humanReadable;
-	}
-	if (age.unit === 'second') {
-		return t('Just now');
-	}
-	const chineseUnits: Record<TimeAgo['unit'], string> = {
-		second: '秒',
-		minute: '分钟',
-		hour: '小时',
-		day: '天',
-		week: '周',
-		month: '个月',
-		year: '年',
-	};
-	return `${age.value}${chineseUnits[age.unit]}前`;
+function formatChatTimeAgo(timestamp: number, locale: string): string {
+	return getTimeAgo(timestamp, locale).humanReadable;
 }
