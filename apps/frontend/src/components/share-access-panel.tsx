@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMemo, useState } from 'react';
 import { ChevronDown, Globe, Loader2, SearchIcon, Users } from 'lucide-react';
 import type { ShareRole } from '@nao/shared/types';
@@ -51,6 +52,7 @@ export interface ShareAccessPanelProps {
 }
 
 export function ShareAccessPanel(props: ShareAccessPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const { draft, onDraftChange, canManage, withRoles, children } = props;
 	const hasNotifyToggle = canManage && props.canNotify;
 
@@ -73,7 +75,9 @@ export function ShareAccessPanel(props: ShareAccessPanelProps) {
 				</div>
 			)}
 			{!canManage && (
-				<p className='text-xs text-muted-foreground'>Only the owner or an admin can change who has access.</p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Only the owner or an admin can change who has access.')} />
+				</p>
 			)}
 		</div>
 	);
@@ -90,6 +94,7 @@ function VisibilityCards({
 	disabled: boolean;
 	onChange: (draft: ShareDraft) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (!canShareToProject && draft.visibility === 'specific') {
 		return null;
 	}
@@ -98,16 +103,16 @@ function VisibilityCards({
 			<VisibilityCard
 				active={draft.visibility === 'project'}
 				icon={<Globe className='size-5' />}
-				label='Entire project'
-				description='All project members'
+				label={translateVisible('Entire project')}
+				description={translateVisible('All project members')}
 				disabled={disabled || !canShareToProject}
 				onClick={() => onChange({ ...draft, visibility: 'project' })}
 			/>
 			<VisibilityCard
 				active={draft.visibility === 'specific'}
 				icon={<Users className='size-5' />}
-				label='Specific people'
-				description='Choose who has access'
+				label={translateVisible('Specific people')}
+				description={translateVisible('Choose who has access')}
 				disabled={disabled}
 				onClick={() => onChange({ ...draft, visibility: 'specific' })}
 			/>
@@ -165,6 +170,7 @@ function SpecificPeopleList({
 	onChangeOwner,
 	roleDescriptions,
 }: ShareAccessPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const [defaultRole, setDefaultRole] = useState<ShareRole>('viewer');
 	const rows = canManage ? mergeWithGrants(candidates, draft) : draft.grants;
 	const grantCount = draft.grants.length;
@@ -178,10 +184,12 @@ function SpecificPeopleList({
 				<ListHeader label={`${grantCount} with access`}>
 					{canManage && withRoles && (
 						<>
-							<span className='text-xs text-muted-foreground'>Default</span>
+							<span className='text-xs text-muted-foreground'>
+								<LocalizedText text={translateVisible('Default')} />
+							</span>
 							<ShareRoleSelect
 								role={defaultRole}
-								ariaLabel='Default role for the people you add'
+								ariaLabel={translateVisible('Default role for the people you add')}
 								descriptions={roleDescriptions}
 								onChange={setDefaultRole}
 							/>
@@ -246,18 +254,21 @@ function ProjectMemberList({
 	onChangeOwner,
 	roleDescriptions,
 }: ShareAccessPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const [isExpanded, setIsExpanded] = useState(false);
 	const people = (canManage ? mergeWithGrants(candidates, draft) : draft.grants).filter((row) => row.kind === 'user');
 	const header = (
 		<ListHeader
-			label='Everyone in the project'
+			label={translateVisible('Everyone in the project')}
 			isExpanded={isExpanded}
 			onToggle={() => setIsExpanded((open) => !open)}
 		>
-			<span className='text-xs text-muted-foreground'>Default</span>
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Default')} />
+			</span>
 			<RoleControl
 				role={draft.projectRole}
-				ariaLabel='Role for everyone in the project'
+				ariaLabel={translateVisible('Role for everyone in the project')}
 				canManage={canManage}
 				descriptions={roleDescriptions}
 				onChange={(role) => onDraftChange(setRoleForWholeProject(draft, role))}
@@ -273,7 +284,7 @@ function ProjectMemberList({
 		<SearchableList
 			rows={people}
 			isLoading={canManage && isLoadingCandidates}
-			emptyMessage='No other members in this project'
+			emptyMessage={translateVisible('No other members in this project')}
 			header={header}
 			owner={
 				owner && (
@@ -316,6 +327,7 @@ function SearchableList({
 	owner: React.ReactNode;
 	renderRow: (row: ShareCandidate) => React.ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [search, setSearch] = useState('');
 	const matches = useMemo(() => filterCandidates(rows, search), [rows, search]);
 	const groups = matches.filter((row) => row.kind === 'group');
@@ -347,9 +359,17 @@ function SearchableList({
 						</div>
 					) : (
 						<>
-							{groups.length > 0 && <SectionLabel>Groups</SectionLabel>}
+							{groups.length > 0 && (
+								<SectionLabel>
+									<LocalizedText text={translateVisible('Groups')} />
+								</SectionLabel>
+							)}
 							{groups.map(renderRow)}
-							{groups.length > 0 && people.length > 0 && <SectionLabel>People</SectionLabel>}
+							{groups.length > 0 && people.length > 0 && (
+								<SectionLabel>
+									<LocalizedText text={translateVisible('People')} />
+								</SectionLabel>
+							)}
 							{people.map(renderRow)}
 						</>
 					)}
@@ -407,6 +427,7 @@ function OwnerRow({
 	candidates?: TransferCandidate[];
 	onChange?: (owner: ShareOwner) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AccessRow
 			candidate={{ key: 'owner', kind: 'user', id: owner.id, name: owner.name, detail: owner.email }}
@@ -415,7 +436,9 @@ function OwnerRow({
 			{onChange && candidates?.length ? (
 				<OwnerSelect candidates={candidates} onChange={onChange} />
 			) : (
-				<span className='px-2 text-xs text-muted-foreground'>Owner</span>
+				<span className='px-2 text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Owner')} />
+				</span>
 			)}
 		</AccessRow>
 	);
@@ -428,22 +451,23 @@ function OwnerSelect({
 	candidates: TransferCandidate[];
 	onChange: (owner: ShareOwner) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant='ghost-muted'
 					size='sm'
-					aria-label='Change owner'
+					aria-label={translateVisible('Change owner')}
 					className='h-7 shrink-0 gap-1 rounded-full px-2 text-xs font-normal'
 				>
-					Owner
+					<LocalizedText text={translateVisible('Owner')} />
 					<ChevronDown className='size-3' />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' className='max-h-64 w-60 overflow-y-auto'>
 				<DropdownMenuLabel className='text-xs font-normal text-muted-foreground'>
-					Transfer ownership to
+					<LocalizedText text={translateVisible('Transfer ownership to')} />
 				</DropdownMenuLabel>
 				{candidates.map((candidate) => (
 					<DropdownMenuItem
@@ -546,10 +570,11 @@ function NotifyPeopleToggle({
 	checked: boolean;
 	onCheckedChange: (checked: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-h-8 items-center justify-between gap-3'>
 			<label htmlFor='notify-people' className='text-sm font-medium'>
-				Notify people by email
+				<LocalizedText text={translateVisible('Notify people by email')} />
 			</label>
 			<Switch id='notify-people' checked={checked} onCheckedChange={onCheckedChange} />
 		</div>

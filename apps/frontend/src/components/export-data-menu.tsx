@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
@@ -33,6 +34,7 @@ export function ExportDataMenu({
 	align = 'end',
 	children,
 }: ExportDataMenuProps) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const toolCallActions = useToolCallActions();
 	const dateFormat = useDateFormat();
@@ -60,11 +62,15 @@ export function ExportDataMenu({
 			<DropdownMenuContent align={align}>
 				<DropdownMenuItem onSelect={() => handleExport('csv')}>
 					<FileSpreadsheet />
-					<span>CSV</span>
+					<span>
+						<LocalizedText text={translateVisible('CSV')} />
+					</span>
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={() => handleExport('xlsx')}>
 					<FileSpreadsheet />
-					<span>Excel (XLSX)</span>
+					<span>
+						<LocalizedText text={translateVisible('Excel (XLSX)')} />
+					</span>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

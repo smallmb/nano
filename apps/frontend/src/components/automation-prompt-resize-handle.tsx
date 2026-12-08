@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
@@ -41,6 +42,7 @@ export function AutomationPromptResizeHandle({
 	setHeight,
 	measureEditorHeight,
 }: PromptHeight & { measureEditorHeight: () => number }) {
+	const { t: translateVisible } = useLocale();
 	const dragRef = useRef<{ startY: number; startHeight: number; height: number; hasMoved: boolean } | null>(null);
 
 	const startDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -83,7 +85,7 @@ export function AutomationPromptResizeHandle({
 		<div
 			role='separator'
 			aria-orientation='horizontal'
-			aria-label='Resize the agent instructions'
+			aria-label={translateVisible('Resize the agent instructions')}
 			aria-valuenow={height ?? undefined}
 			aria-valuemin={MIN_HEIGHT}
 			aria-valuemax={MAX_HEIGHT}

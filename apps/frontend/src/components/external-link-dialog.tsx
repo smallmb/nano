@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import type { LinkSafetyConfig, LinkSafetyModalProps } from 'streamdown';
@@ -14,6 +15,7 @@ export const markdownLinkSafety: LinkSafetyConfig = {
 };
 
 export function ExternalLinkDialog({ isOpen, onClose, onConfirm, url }: LinkSafetyModalProps) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 	const [isCopyFailed, setIsCopyFailed] = useState(false);
 
@@ -33,11 +35,13 @@ export function ExternalLinkDialog({ isOpen, onClose, onConfirm, url }: LinkSafe
 				<DialogHeader>
 					<DialogTitle className='flex items-center gap-2'>
 						<ExternalLink className='size-4.5' />
-						<span>Open external link?</span>
+						<span>
+							<LocalizedText text={translateVisible('Open external link?')} />
+						</span>
 					</DialogTitle>
 				</DialogHeader>
 				<DialogDescription className='text-[15px] text-muted-foreground'>
-					You're about to visit an external website.
+					<LocalizedText text={translateVisible("You're about to visit an external website.")} />
 				</DialogDescription>
 				<div className='rounded-lg bg-muted px-4 py-3.5 font-mono text-[15px] text-foreground break-all'>
 					{url}
@@ -48,7 +52,7 @@ export function ExternalLinkDialog({ isOpen, onClose, onConfirm, url }: LinkSafe
 					</Button>
 					<Button className='rounded-full' onClick={handleOpen}>
 						<ExternalLink className='size-3.5' />
-						Open link
+						<LocalizedText text={translateVisible('Open link')} />
 					</Button>
 				</div>
 			</DialogContent>
@@ -57,11 +61,12 @@ export function ExternalLinkDialog({ isOpen, onClose, onConfirm, url }: LinkSafe
 }
 
 function CopyButtonContent({ isCopied, isCopyFailed }: { isCopied: boolean; isCopyFailed: boolean }) {
+	const { t: translateVisible } = useLocale();
 	if (isCopyFailed) {
 		return (
 			<>
 				<X className='size-3.5' />
-				Copy failed
+				<LocalizedText text={translateVisible('Copy failed')} />
 			</>
 		);
 	}
@@ -69,14 +74,14 @@ function CopyButtonContent({ isCopied, isCopyFailed }: { isCopied: boolean; isCo
 		return (
 			<>
 				<Check className='size-3.5' />
-				Copied
+				<LocalizedText text={translateVisible('Copied')} />
 			</>
 		);
 	}
 	return (
 		<>
 			<Copy className='size-3.5' />
-			Copy link
+			<LocalizedText text={translateVisible('Copy link')} />
 		</>
 	);
 }

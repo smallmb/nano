@@ -46,7 +46,9 @@ export function GoogleForm({
 				className='flex flex-col gap-3'
 			>
 				<div className='flex items-center justify-between'>
-					<span className='text-sm font-medium text-foreground'><LocalizedText text={"Google SSO"} /></span>
+					<span className='text-sm font-medium text-foreground'>
+						<LocalizedText text={t('Google SSO')} />
+					</span>
 					<Button variant='ghost' size='icon-sm' type='button' onClick={onCancel}>
 						<X className='size-4' />
 					</Button>
@@ -54,9 +56,9 @@ export function GoogleForm({
 				<TextField
 					form={form}
 					name='clientId'
-					label={t("Client ID")}
+					label={t('Client ID')}
 					placeholder={
-						hasExistingCredentials ? t("Enter new Client ID to update") : t("Enter your Google Client ID")
+						hasExistingCredentials ? t('Enter new Client ID to update') : t('Enter your Google Client ID')
 					}
 					hint={clientIdHint}
 					required={!hasExistingCredentials}
@@ -64,9 +66,11 @@ export function GoogleForm({
 				<PasswordField
 					form={form}
 					name='clientSecret'
-					label={t("Client Secret")}
+					label={t('Client Secret')}
 					placeholder={
-						hasExistingCredentials ? t("Enter new Client Secret to update") : t("Enter your Google Client Secret")
+						hasExistingCredentials
+							? t('Enter new Client Secret to update')
+							: t('Enter your Google Client Secret')
 					}
 					hint={clientSecretHint}
 					required={!hasExistingCredentials}
@@ -74,17 +78,19 @@ export function GoogleForm({
 				<TextField
 					form={form}
 					name='authDomains'
-					label={t("Auth Domains")}
-					hint={t("(optional, comma-separated)")}
-					placeholder={t("example.com, company.org")}
+					label={t('Auth Domains')}
+					hint={t('(optional, comma-separated)')}
+					placeholder={t('example.com, company.org')}
 				/>
 				{error && <FormError error={error.message} />}
 				<div className='flex justify-end gap-2 pt-2'>
-					<Button variant='ghost' size='sm' type='button' onClick={onCancel}><LocalizedText text={"Cancel"} /></Button>
+					<Button variant='ghost' size='sm' type='button' onClick={onCancel}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
 					<form.Subscribe selector={(state: { canSubmit: boolean }) => state.canSubmit}>
 						{(canSubmit: boolean) => (
 							<Button size='sm' type='submit' disabled={!canSubmit || isPending}>
-								{isPending ? <LocalizedText text={"Saving…"} /> : <LocalizedText text={"Save"} />}
+								{isPending ? <LocalizedText text={t('Saving…')} /> : <LocalizedText text={t('Save')} />}
 							</Button>
 						)}
 					</form.Subscribe>

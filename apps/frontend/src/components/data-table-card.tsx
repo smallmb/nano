@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { partAttributes } from '@nao/shared/story-parts';
 import { memo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -41,6 +42,7 @@ export const DataTableCard = memo(
 		leadingHeader,
 		headerActions,
 	}: DataTableCardProps) => {
+		const { t: translateVisible } = useLocale();
 		const [isFullscreen, setIsFullscreen] = useState(false);
 		const logDownload = useMutation(trpc.analyticsEvent.logChatDownload.mutationOptions());
 		const dateFormat = useDateFormat();
@@ -83,7 +85,7 @@ export const DataTableCard = memo(
 							size='icon-xs'
 							className='hover:rounded-full hover:bg-accent/70'
 							onClick={handleCopy}
-							title='Copy rows'
+							title={translateVisible('Copy rows')}
 						>
 							<Copy className='size-3 text-muted-foreground/70' />
 						</Button>
@@ -97,7 +99,7 @@ export const DataTableCard = memo(
 								variant='ghost-muted'
 								size='icon-xs'
 								className='hover:rounded-full hover:bg-accent/70'
-								title='Export data'
+								title={translateVisible('Export data')}
 							>
 								<Download className='size-3 text-muted-foreground/70' />
 							</Button>
@@ -107,7 +109,7 @@ export const DataTableCard = memo(
 							size='icon-xs'
 							className='hover:rounded-full hover:bg-accent/70'
 							onClick={() => setIsFullscreen(true)}
-							title='View fullscreen'
+							title={translateVisible('View fullscreen')}
 						>
 							<Maximize2 className='size-3 text-muted-foreground/70' />
 						</Button>
@@ -133,7 +135,7 @@ export const DataTableCard = memo(
 								size='icon-xs'
 								className='hover:rounded-full'
 								onClick={handleCopy}
-								title='Copy rows'
+								title={translateVisible('Copy rows')}
 							>
 								<Copy className='size-3.5' />
 							</Button>
@@ -147,7 +149,7 @@ export const DataTableCard = memo(
 									variant='ghost-muted'
 									size='icon-xs'
 									className='hover:rounded-full'
-									title='Export data'
+									title={translateVisible('Export data')}
 								>
 									<Download className='size-3.5' />
 								</Button>

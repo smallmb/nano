@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/_sidebar-layout/stories/board')({
 
 /** A dbt Charts board kept as a file of the project, rendered from that file each time it is opened. */
 function BoardFilePage() {
+	const { t: translateVisible } = useLocale();
 	const { path } = Route.useSearch();
 	const boardFiles = useQuery(trpc.dbtCharts.listBoardFiles.queryOptions());
 	const title = boardFiles.data?.find((board) => board.path === path)?.title ?? path;
@@ -25,7 +27,7 @@ function BoardFilePage() {
 				<Link
 					to='/stories'
 					search={{ folderId: null }}
-					aria-label='Back to stories'
+					aria-label={translateVisible('Back to stories')}
 					className='text-muted-foreground hover:text-foreground'
 				>
 					<ArrowLeft className='size-4' />

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	flexRender,
 	getCoreRowModel,
@@ -91,6 +92,7 @@ export function StoriesDataGrid({
 	/** Gets the checked stories that the search and filters still show, and starts afresh when the checks change. */
 	renderSelectionActions: (selected: GridStory[], clearSelection: () => void) => ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [search, setSearch] = useState('');
 	const [sorting, setSorting] = useState<SortingState>([{ id: 'costPerDay', desc: true }]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -138,7 +140,7 @@ export function StoriesDataGrid({
 	return (
 		<>
 			<MonitoringTableSection
-				title='Stories'
+				title={translateVisible('Stories')}
 				shownCount={filteredCount}
 				totalCount={stories.length}
 				controls={
@@ -146,8 +148,8 @@ export function StoriesDataGrid({
 						<SearchBar
 							value={search}
 							onChange={setSearch}
-							placeholder='Search stories or owners...'
-							ariaLabel='Search stories or owners'
+							placeholder={translateVisible('Search stories or owners...')}
+							ariaLabel={translateVisible('Search stories or owners')}
 							className='sm:w-64'
 						/>
 						{QUICK_FILTERS.map((filter) => {
@@ -194,7 +196,7 @@ export function StoriesDataGrid({
 							className='flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs text-muted-foreground'
 						>
 							<Columns3 className='size-3.5' />
-							Columns
+							<LocalizedText text={translateVisible('Columns')} />
 						</button>
 					</>
 				}
@@ -246,7 +248,7 @@ export function StoriesDataGrid({
 									>
 										{header.column.id === SELECT_COLUMN_ID ? (
 											<Checkbox
-												aria-label='Select all stories'
+												aria-label={translateVisible('Select all stories')}
 												checked={
 													table.getIsAllRowsSelected() ||
 													(table.getIsSomeRowsSelected() && 'indeterminate')
@@ -384,7 +386,8 @@ function buildColumns(thumbnails: Map<string, ThumbnailSource>): ColumnDef<GridS
 				const live = leaves.filter((leaf) => leaf.original.status === 'live').length;
 				return (
 					<span className='font-normal text-muted-foreground'>
-						{leaves.length} stories · {live} live
+						{leaves.length} <LocalizedText text={' stories · '} />
+						{live} <LocalizedText text={' live'} />
 					</span>
 				);
 			},
@@ -568,17 +571,25 @@ function GridThumbnail({ source }: { source?: ThumbnailSource }) {
 }
 
 function ViewsCell({ views, readers }: { views: number; readers: number }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<span className='flex flex-col items-end leading-tight'>
 			<span>{formatInteger(views)}</span>
-			<span className='text-xs text-muted-foreground'>{formatInteger(readers)} readers</span>
+			<span className='text-xs text-muted-foreground'>
+				{formatInteger(readers)} <LocalizedText text={translateVisible(' readers')} />
+			</span>
 		</span>
 	);
 }
 
 function LastRead({ days, isLive }: { days: number | null; isLive: boolean }) {
+	const { t: translateVisible } = useLocale();
 	if (days === null) {
-		return <span className='text-muted-foreground'>never</span>;
+		return (
+			<span className='text-muted-foreground'>
+				<LocalizedText text={translateVisible('never')} />
+			</span>
+		);
 	}
 	const label = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
 	return (

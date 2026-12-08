@@ -46,7 +46,7 @@ export function VariantOutcomeCell({
 	if (outcome.totalAttempts === 0) {
 		return (
 			<CircleDashed
-				aria-label={formatLocaleText(translateSettingsTemplate, "{0}: waiting", [side])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0}: waiting', [side])}
 				className='inline size-3.5 align-middle text-muted-foreground'
 			/>
 		);
@@ -73,19 +73,41 @@ export function hasDraftContextWarnings(draft: DraftContext): boolean {
 
 /** What makes a comparison with production unfair or partial, so the user can fix it before running one. */
 export function DraftContextWarnings({ draft }: { draft: DraftContext }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
 			{draft.outdatedPaths.length > 0 && (
 				<Callout variant='warning'>
-					<LocalizedText text={"Production changed "} />{draft.outdatedPaths.join(', ')} <LocalizedText text={"since your changes started, so the comparison would also undo those updates."} />{' '}
-					{draft.storage === 'git'
-						? <LocalizedText text={"Update the File Explorer first for a fair comparison."} />
-						: <LocalizedText text={"Discard your draft of these files and redo the edits on the latest version for a fair comparison."} />}
+					<LocalizedText text={translateVisible('Production changed ')} />
+					{draft.outdatedPaths.join(', ')}{' '}
+					<LocalizedText
+						text={translateVisible(
+							'since your changes started, so the comparison would also undo those updates.',
+						)}
+					/>{' '}
+					{draft.storage === 'git' ? (
+						<LocalizedText
+							text={translateVisible('Update the File Explorer first for a fair comparison.')}
+						/>
+					) : (
+						<LocalizedText
+							text={translateVisible(
+								'Discard your draft of these files and redo the edits on the latest version for a fair comparison.',
+							)}
+						/>
+					)}
 				</Callout>
 			)}
 			{draft.excludedChanges.length > 0 && (
 				<Callout>
-					<LocalizedText text={"Changes to "} />{draft.excludedChanges.map((change) => change.path).join(', ')} <LocalizedText text={"are not tested: connections, MCP servers and skills always come from production. "} /></Callout>
+					<LocalizedText text={translateVisible('Changes to ')} />
+					{draft.excludedChanges.map((change) => change.path).join(', ')}{' '}
+					<LocalizedText
+						text={translateVisible(
+							'are not tested: connections, MCP servers and skills always come from production. ',
+						)}
+					/>
+				</Callout>
 			)}
 		</>
 	);

@@ -165,31 +165,41 @@ export const AssistantMessageActions = memo(function AssistantMessageActions({
 							className='flex items-center justify-between gap-4 px-2 py-1.5 text-xs font-medium cursor-pointer select-none'
 							onClick={(e) => e.stopPropagation()}
 						>
-							<span><LocalizedText text='Include errors' /></span>
+							<span>
+								<LocalizedText text={t('Include errors')} />
+							</span>
 							<Switch checked={includeErrors} onCheckedChange={setIncludeErrors} />
 						</label>
 						<label
 							className='flex items-center justify-between gap-4 px-2 py-1.5 text-xs font-medium cursor-pointer select-none'
 							onClick={(e) => e.stopPropagation()}
 						>
-							<span><LocalizedText text='Include SQL' /></span>
+							<span>
+								<LocalizedText text={t('Include SQL')} />
+							</span>
 							<Switch checked={includeSql} onCheckedChange={setIncludeSql} />
 						</label>
 						<label
 							className='flex items-center justify-between gap-4 px-2 py-1.5 text-xs font-medium cursor-pointer select-none'
 							onClick={(e) => e.stopPropagation()}
 						>
-							<span><LocalizedText text='Include scripts' /></span>
+							<span>
+								<LocalizedText text={t('Include scripts')} />
+							</span>
 							<Switch checked={includeCode} onCheckedChange={setIncludeCode} />
 						</label>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={handleCopyChat}>
 							<ClipboardCopy />
-							<span><LocalizedText text='Copy chat to Markdown' /></span>
+							<span>
+								<LocalizedText text={t('Copy chat to Markdown')} />
+							</span>
 						</DropdownMenuItem>
 						<DropdownMenuItem onSelect={handleExportMarkdown}>
 							<FileText />
-							<span><LocalizedText text='Export chat to Markdown' /></span>
+							<span>
+								<LocalizedText text={t('Export chat to Markdown')} />
+							</span>
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							disabled={isExportingPdf}
@@ -206,7 +216,9 @@ export const AssistantMessageActions = memo(function AssistantMessageActions({
 								<DropdownMenuSeparator />
 								<DropdownMenuItem onSelect={handleSaveAsTest}>
 									<FlaskConical />
-									<span><LocalizedText text='Save as test' /></span>
+									<span>
+										<LocalizedText text={t('Save as test')} />
+									</span>
 								</DropdownMenuItem>
 							</>
 						)}
@@ -387,7 +399,11 @@ function FeedbackForm({ onSubmit, isPending, defaultVote, subject = 'response', 
 					</DialogDescription>
 				</DialogHeader>
 
-				<div role='group' aria-label={formatLocaleText(t, 'Rate this {0}', [t(subject)])} className='-mt-2 flex shrink-0 gap-1'>
+				<div
+					role='group'
+					aria-label={formatLocaleText(t, 'Rate this {0}', [t(subject)])}
+					className='-mt-2 flex shrink-0 gap-1'
+				>
 					{FEEDBACK_VOTES.map((option) => (
 						<FeedbackButton
 							key={option}
@@ -451,14 +467,18 @@ function getFeedbackCopy(vote: FeedbackVote | undefined, subject: string, t: (te
 	if (vote === 'up') {
 		return {
 			title: t('What went well?'),
-			description: formatLocaleText(t, 'Help us improve by explaining what worked well with this {0}.', [translatedSubject]),
+			description: formatLocaleText(t, 'Help us improve by explaining what worked well with this {0}.', [
+				translatedSubject,
+			]),
 			placeholder: t('Tell us what worked well (optional)'),
 		};
 	}
 	if (vote === 'down') {
 		return {
 			title: t('What went wrong?'),
-			description: formatLocaleText(t, 'Help us improve by explaining what was wrong with this {0}.', [translatedSubject]),
+			description: formatLocaleText(t, 'Help us improve by explaining what was wrong with this {0}.', [
+				translatedSubject,
+			]),
 			placeholder: t('Tell us what could be better (optional)'),
 		};
 	}

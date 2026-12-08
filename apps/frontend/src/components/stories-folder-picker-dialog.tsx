@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ export function FolderPickerDialog({
 	isOwner: boolean;
 	onMoved?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [pickedId, setPickedId] = useState<string | null>();
 	const queryClient = useQueryClient();
 
@@ -85,7 +87,9 @@ export function FolderPickerDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-sm'>
 				<DialogHeader>
-					<DialogTitle>Move to…</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Move to…')} />
+					</DialogTitle>
 				</DialogHeader>
 
 				<FolderTreeSelect
@@ -116,7 +120,7 @@ export function FolderPickerDialog({
 						onClick={() => onOpenChange(false)}
 						disabled={isPending}
 					>
-						Cancel
+						<LocalizedText text={translateVisible('Cancel')} />
 					</Button>
 					<Button
 						variant='primary-gradient'
@@ -124,7 +128,7 @@ export function FolderPickerDialog({
 						onClick={handleMove}
 						disabled={isPending || !isFolderDataLoaded || isCurrentSelected}
 					>
-						Move here
+						<LocalizedText text={translateVisible('Move here')} />
 					</Button>
 				</DialogFooter>
 			</DialogContent>

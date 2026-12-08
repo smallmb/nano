@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMemo, useState } from 'react';
 import { ChevronRight, Columns3, Play, Search, Table2 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -19,6 +20,7 @@ interface SqlTableTreeProps {
 
 /** The tables the member can query, by database and schema. Clicking a name writes it at the cursor. */
 export function SqlTableTree({ tables, onInsert, onPreview }: SqlTableTreeProps) {
+	const { t: translateVisible } = useLocale();
 	const [search, setSearch] = useState('');
 	const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
 	const matching = useMemo(() => filterTables(tables, search), [tables, search]);
@@ -44,7 +46,7 @@ export function SqlTableTree({ tables, onInsert, onPreview }: SqlTableTreeProps)
 				<input
 					value={search}
 					onChange={(event) => setSearch(event.target.value)}
-					placeholder='Search tables and columns'
+					placeholder={translateVisible('Search tables and columns')}
 					className='min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground'
 				/>
 			</label>
@@ -73,12 +75,21 @@ export function SqlTableTree({ tables, onInsert, onPreview }: SqlTableTreeProps)
 				))}
 				{matching.length === 0 && (
 					<p className='px-3 py-6 text-center text-xs text-muted-foreground'>
-						{tables.length === 0 ? 'No table is available to you in this project.' : 'No table matches.'}
+						<LocalizedText
+							text={translateVisible(
+								tables.length === 0
+									? 'No table is available to you in this project.'
+									: 'No table matches.',
+							)}
+						/>
 					</p>
 				)}
 				{matching.length > MAX_SHOWN_TABLES && (
 					<p className='px-3 py-2 text-xs text-muted-foreground'>
-						Showing {MAX_SHOWN_TABLES} of {matching.length} tables. Search to narrow the list.
+						<LocalizedText text={translateVisible('Showing ')} />
+						{MAX_SHOWN_TABLES} <LocalizedText text={translateVisible(' of ')} />
+						{matching.length}{' '}
+						<LocalizedText text={translateVisible(' tables. Search to narrow the list.')} />
 					</p>
 				)}
 			</div>
@@ -99,6 +110,7 @@ function TableNode({
 	onInsert: (text: string) => void;
 	onPreview: (table: SqlCatalogTable) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<TreeNode
 			depth={1}
@@ -108,7 +120,7 @@ function TableNode({
 			onToggle={onToggle}
 			onInsert={() => onInsert(qualifiedTableName(table))}
 			action={
-				<SimpleTooltip content='Preview 100 rows'>
+				<SimpleTooltip content={translateVisible('Preview 100 rows')}>
 					<button
 						type='button'
 						aria-label={`Preview ${table.table}`}

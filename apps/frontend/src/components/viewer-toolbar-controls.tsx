@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { LayoutGrid, List, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -33,6 +34,7 @@ export function ViewerToolbarControls({
 }
 
 function SearchInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 
@@ -60,7 +62,7 @@ function SearchInput({ value, onChange }: { value: string; onChange: (value: str
 				size='icon-xs'
 				className='rounded-full hover:rounded-full'
 				onClick={() => setOpen(true)}
-				aria-label='Search shared content'
+				aria-label={translateVisible('Search shared content')}
 			>
 				<Search className='size-4' />
 			</Button>
@@ -76,7 +78,7 @@ function SearchInput({ value, onChange }: { value: string; onChange: (value: str
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 				onKeyDown={handleKeyDown}
-				placeholder='Search...'
+				placeholder={translateVisible('Search...')}
 				className='bg-transparent text-xs outline-none placeholder:text-muted-foreground w-40'
 			/>
 			<button type='button' onClick={handleClose} className='text-muted-foreground hover:text-foreground'>
@@ -87,10 +89,13 @@ function SearchInput({ value, onChange }: { value: string; onChange: (value: str
 }
 
 function GroupBySelect({ value, onChange }: { value: GroupBy; onChange: (value: GroupBy) => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Select value={value} onValueChange={(v) => onChange(v as GroupBy)}>
 			<SelectTrigger variant='ghost' size='sm' className='*:data-[slot=select-value]:text-foreground'>
-				<span className='text-muted-foreground'>Group by</span>
+				<span className='text-muted-foreground'>
+					<LocalizedText text={translateVisible('Group by')} />
+				</span>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
@@ -111,6 +116,7 @@ function DisplayModeToggle({
 	value: StoryPanelDisplayMode;
 	onChange: (value: StoryPanelDisplayMode) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center gap-0.5 rounded-full border p-0.5'>
 			<Button
@@ -118,7 +124,7 @@ function DisplayModeToggle({
 				size='icon-xs'
 				onClick={() => onChange('grid')}
 				className={cn(value === 'grid' && 'bg-accent rounded-full', 'hover:rounded-full')}
-				aria-label='Grid view'
+				aria-label={translateVisible('Grid view')}
 			>
 				<LayoutGrid />
 			</Button>
@@ -127,7 +133,7 @@ function DisplayModeToggle({
 				size='icon-xs'
 				onClick={() => onChange('lines')}
 				className={cn(value === 'lines' && 'bg-accent rounded-full', 'hover:rounded-full')}
-				aria-label='List view'
+				aria-label={translateVisible('List view')}
 			>
 				<List />
 			</Button>

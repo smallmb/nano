@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import type { ComponentType } from 'react';
 
@@ -16,6 +16,7 @@ interface IntegrationCardProps {
 }
 
 export function IntegrationCard({ id, name, icon: Icon, connected, summary }: IntegrationCardProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Link
 			to='/settings/project/integrations/$integrationId'
@@ -31,16 +32,29 @@ export function IntegrationCard({ id, name, icon: Icon, connected, summary }: In
 				<p className='mt-1 truncate text-sm text-muted-foreground'>{summary}</p>
 			</div>
 			<span className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'pointer-events-none')}>
-				{connected ? <LocalizedText text={"Manage"} /> : <LocalizedText text={"Connect"} />}
+				{connected ? (
+					<LocalizedText text={translateVisible('Manage')} />
+				) : (
+					<LocalizedText text={translateVisible('Connect')} />
+				)}
 			</span>
 		</Link>
 	);
 }
 
 export function IntegrationStatusBadge({ connected }: { connected: boolean }) {
+	const { t: translateVisible } = useLocale();
 	if (connected) {
-		return <Badge variant='success'><LocalizedText text={"Connected"} /></Badge>;
+		return (
+			<Badge variant='success'>
+				<LocalizedText text={translateVisible('Connected')} />
+			</Badge>
+		);
 	}
 
-	return <Badge variant='secondary'><LocalizedText text={"Not set up"} /></Badge>;
+	return (
+		<Badge variant='secondary'>
+			<LocalizedText text={translateVisible('Not set up')} />
+		</Badge>
+	);
 }

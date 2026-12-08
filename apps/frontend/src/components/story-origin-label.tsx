@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
@@ -49,6 +50,7 @@ export function StoryOriginLabel({ storyId, onHiddenChange }: StoryOriginLabelPr
 }
 
 function FoldableChatOrigin({ storyId, origin }: { storyId: string; origin: ChatOrigin }) {
+	const { t: translateVisible } = useLocale();
 	const { openChat } = useOpenStoryChat(storyId);
 	const slotRef = useRef<HTMLSpanElement>(null);
 	const titleRef = useRef<HTMLSpanElement>(null);
@@ -60,7 +62,9 @@ function FoldableChatOrigin({ storyId, origin }: { storyId: string; origin: Chat
 
 	return (
 		<>
-			<span className='shrink-0'>from</span>
+			<span className='shrink-0'>
+				<LocalizedText text={translateVisible('from')} />
+			</span>
 			<span ref={slotRef} className='relative flex w-0 min-w-5 flex-1 items-center overflow-hidden'>
 				<span ref={titleRef} className={cn('shrink-0 whitespace-nowrap', isFolded && 'invisible absolute')}>
 					<button
@@ -78,6 +82,7 @@ function FoldableChatOrigin({ storyId, origin }: { storyId: string; origin: Chat
 }
 
 function ChatOriginMenu({ origin, onOpenChat }: { origin: ChatOrigin; onOpenChat: (chatId: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -85,14 +90,14 @@ function ChatOriginMenu({ origin, onOpenChat }: { origin: ChatOrigin; onOpenChat
 					variant='ghost-muted'
 					size='icon-xs'
 					className='size-5 rounded-full hover:rounded-full'
-					aria-label='Show where this story comes from'
+					aria-label={translateVisible('Show where this story comes from')}
 				>
 					<ChevronDown className='size-3.5' strokeWidth={2.25} />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='w-72'>
 				<ChatListSection
-					title='Origin chat'
+					title={translateVisible('Origin chat')}
 					chats={[origin]}
 					hasSeparator={false}
 					hasCount={false}

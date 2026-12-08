@@ -58,6 +58,7 @@ export function TestRunResults({
 	mainBranch: string;
 	onOpenTest: (explorerPath: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const openedRun = useQuery({
 		...trpc.testRun.getRun.queryOptions({ runId }),
 		refetchInterval: (query) => (query.state.data && isActiveRun(query.state.data) ? ACTIVE_RUN_REFETCH_MS : false),
@@ -70,7 +71,12 @@ export function TestRunResults({
 		);
 	}
 	if (!openedRun.data) {
-		return <Empty className='h-full'><LocalizedText text={"Could not open this run: "} />{openedRun.error?.message}</Empty>;
+		return (
+			<Empty className='h-full'>
+				<LocalizedText text={translateVisible('Could not open this run: ')} />
+				{openedRun.error?.message}
+			</Empty>
+		);
 	}
 	return <RunResults run={openedRun.data} mainBranch={mainBranch} onOpenTest={onOpenTest} />;
 }
@@ -84,6 +90,7 @@ function RunResults({
 	mainBranch: string;
 	onOpenTest: (explorerPath: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [filter, setFilter] = useState<TestResultFilter>('all');
 	const [selectedTag, setSelectedTag] = useState<string | null>(null);
 	const isActive = isActiveRun(run);
@@ -121,9 +128,19 @@ function RunResults({
 				<RunTestList run={run} tests={visibleTests} mainBranch={mainBranch} onOpenTest={onOpenTest} />
 			)}
 			{tests.length === 0 ? (
-				<Empty className='py-6'>{isActive ? <LocalizedText text={"Waiting for the first results…"} /> : <LocalizedText text={"No results recorded."} />}</Empty>
+				<Empty className='py-6'>
+					{isActive ? (
+						<LocalizedText text={translateVisible('Waiting for the first results…')} />
+					) : (
+						<LocalizedText text={translateVisible('No results recorded.')} />
+					)}
+				</Empty>
 			) : (
-				visibleTests.length === 0 && <Empty className='py-6'><LocalizedText text={"No test matches this filter."} /></Empty>
+				visibleTests.length === 0 && (
+					<Empty className='py-6'>
+						<LocalizedText text={translateVisible('No test matches this filter.')} />
+					</Empty>
+				)
 			)}
 		</div>
 	);
@@ -178,6 +195,7 @@ function RunTestList({
 	mainBranch: string;
 	onOpenTest: (explorerPath: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const isActive = isActiveRun(run);
 	const metrics = run.comparison ? null : summarizeTestMetrics(run.results);
 	return (
@@ -185,9 +203,17 @@ function RunTestList({
 			{tests.length > 0 && (
 				<li className='flex justify-end border-b px-3 py-1 text-[11px] text-muted-foreground'>
 					{metrics ? (
-						<MetricColumns cost='$ / question' toolCalls='Tool calls' duration='Time' />
+						<MetricColumns
+							cost={translateVisible('$ / question')}
+							toolCalls='Tool calls'
+							duration={translateVisible('Time')}
+						/>
 					) : (
-						<ComparisonColumns production={<BranchName name={mainBranch} />} draft='Yours' change={null} />
+						<ComparisonColumns
+							production={<BranchName name={mainBranch} />}
+							draft={translateVisible('Yours')}
+							change={null}
+						/>
 					)}
 				</li>
 			)}
@@ -205,7 +231,13 @@ function RunTestList({
 					path={test.testPath}
 					detail={
 						test.isQueued ? (
-							<span className='text-muted-foreground'>{isActive ? <LocalizedText text={"Queued"} /> : <LocalizedText text={"Not run"} />}</span>
+							<span className='text-muted-foreground'>
+								{isActive ? (
+									<LocalizedText text={translateVisible('Queued')} />
+								) : (
+									<LocalizedText text={translateVisible('Not run')} />
+								)}
+							</span>
 						) : test.comparison ? (
 							<ComparisonDetail
 								comparison={test.comparison}
@@ -250,6 +282,7 @@ function MetricColumns({ cost, toolCalls, duration }: { cost: string; toolCalls:
 
 /** The context files the run tested against production, so a score can be traced back to the changes behind it. */
 function RunContextChanges({ run }: { run: TestRunWithResults }) {
+	const { t: translateVisible } = useLocale();
 	const changes = run.contextChanges ?? [];
 	if (changes.length === 0) {
 		return null;
@@ -259,11 +292,12 @@ function RunContextChanges({ run }: { run: TestRunWithResults }) {
 	return (
 		<div className='flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b px-3 py-1.5 text-muted-foreground'>
 			<span>
-				<LocalizedText text={'Tested {0} changed files'} values={[changes.length]} />
+				<LocalizedText text={translateVisible('Tested {0} changed files')} values={[changes.length]} />
 				{run.contextRef && (
 					<>
 						{' '}
-						<LocalizedText text={"of "} /><BranchName name={run.contextRef} />
+						<LocalizedText text={translateVisible('of ')} />
+						<BranchName name={run.contextRef} />
 					</>
 				)}
 				:
@@ -273,7 +307,12 @@ function RunContextChanges({ run }: { run: TestRunWithResults }) {
 					{change.path}
 				</span>
 			))}
-			{hiddenCount > 0 && <span><LocalizedText text={"and "} />{hiddenCount} <LocalizedText text={"more"} /></span>}
+			{hiddenCount > 0 && (
+				<span>
+					<LocalizedText text={translateVisible('and ')} />
+					{hiddenCount} <LocalizedText text={translateVisible('more')} />
+				</span>
+			)}
 		</div>
 	);
 }
@@ -283,18 +322,27 @@ function RunDescription({ run, mainBranch }: { run: TestRunWithResults; mainBran
 	const models = describeTestModels(run.models)
 		.replace(/^(\d+) models(?= ·|$)/, (_, count: string) => formatLocaleText(t, '{0} models', [count]))
 		.replace(/(\d+) efforts?$/, (_, count: string) => formatLocaleText(t, '{0} efforts', [count]))
-		.replace(/ · (minimal|low|medium|high|xhigh) effort$/i, (_, effort: string) => ` · ${t(`${effort.toLowerCase()} effort`)}`);
+		.replace(
+			/ · (minimal|low|medium|high|xhigh) effort$/i,
+			(_, effort: string) => ` · ${t(`${effort.toLowerCase()} effort`)}`,
+		);
 	return (
 		<span className='min-w-0 flex-1 truncate text-right'>
-			{isActiveRun(run) && <>{formatLocaleText(t, 'Running {0}/{1}', [run.completedAttempts, run.totalAttempts])} · </>}
+			{isActiveRun(run) && (
+				<>{formatLocaleText(t, 'Running {0}/{1}', [run.completedAttempts, run.totalAttempts])} · </>
+			)}
 			{run.comparison && (
 				<>
 					{formatLocaleText(t, '{0} passed {1}; your changes ({3}) passed {2}', [
 						mainBranch,
-						formatPassRate(run.comparison.production.passedAttempts, run.comparison.production.totalAttempts),
+						formatPassRate(
+							run.comparison.production.passedAttempts,
+							run.comparison.production.totalAttempts,
+						),
 						formatPassRate(run.comparison.draft.passedAttempts, run.comparison.draft.totalAttempts),
 						t(run.contextRef ?? CHANGES_FALLBACK),
-					])} ·
+					])}{' '}
+					·
 				</>
 			)}
 			{models}
@@ -392,12 +440,14 @@ function AttemptsDetail({
 	totalAttempts: number;
 	failure: string | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	const reason = passedAttempts < totalAttempts ? failure : null;
 	return (
 		<span className='flex min-w-0 items-center gap-1 text-muted-foreground'>
 			{totalAttempts > 1 && (
 				<span className='shrink-0'>
-					{passedAttempts}/{totalAttempts} <LocalizedText text={"passed"} />{reason && ' ·'}
+					{passedAttempts}/{totalAttempts} <LocalizedText text={translateVisible('passed')} />
+					{reason && ' ·'}
 				</span>
 			)}
 			{reason && (
@@ -413,7 +463,7 @@ function QueuedIcon({ isActive }: { isActive: boolean }) {
 	const { t } = useLocale();
 	return (
 		<CircleDashed
-			aria-label={isActive ? t("Queued") : t("Not run")}
+			aria-label={isActive ? t('Queued') : t('Not run')}
 			className='size-3.5 shrink-0 text-muted-foreground/60'
 		/>
 	);

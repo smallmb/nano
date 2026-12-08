@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 
@@ -22,6 +22,7 @@ type SubagentReplayPanelProps = {
 
 /** A subagent run replayed on its own, with the parent chat replay one step back. */
 export function SubagentReplayPanel({ chatId, toolCallId, origin, onBackToChat }: SubagentReplayPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const chatReplayQuery = useQuery(
 		trpc.project.getChatReplay.queryOptions({ chatId }, { enabled: !!chatId, refetchOnWindowFocus: 'always' }),
 	);
@@ -35,7 +36,9 @@ export function SubagentReplayPanel({ chatId, toolCallId, origin, onBackToChat }
 			<ReplayHeader crumbs={[origin, { label: chatTitle, onClick: onBackToChat }, { label: title }]}>
 				<CopyReplayLinkButton />
 				<Button variant='ghost' size='sm' onClick={onBackToChat}>
-					<ArrowLeft /><LocalizedText text={"Back to conversation"} /></Button>
+					<ArrowLeft />
+					<LocalizedText text={translateVisible('Back to conversation')} />
+				</Button>
 			</ReplayHeader>
 
 			{chatReplayQuery.isLoading ? (
@@ -43,9 +46,13 @@ export function SubagentReplayPanel({ chatId, toolCallId, origin, onBackToChat }
 					<Spinner />
 				</div>
 			) : chatReplayQuery.isError ? (
-				<div className='flex-1 overflow-auto p-4 text-sm text-destructive'><LocalizedText text={"Failed to load chat."} /></div>
+				<div className='flex-1 overflow-auto p-4 text-sm text-destructive'>
+					<LocalizedText text={translateVisible('Failed to load chat.')} />
+				</div>
 			) : !messages || !part ? (
-				<div className='flex flex-1 items-center justify-center text-sm text-muted-foreground'><LocalizedText text={"This subagent run is not part of the conversation."} /></div>
+				<div className='flex flex-1 items-center justify-center text-sm text-muted-foreground'>
+					<LocalizedText text={translateVisible('This subagent run is not part of the conversation.')} />
+				</div>
 			) : (
 				<ChatViewProvider expandOnError={true} toolCallDensity='compact'>
 					<ChatIdContext.Provider value={chatId}>

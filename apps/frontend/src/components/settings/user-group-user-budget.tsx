@@ -17,12 +17,21 @@ import { PERIOD_LABELS } from '@/lib/member-budget';
 import { trpc } from '@/main';
 
 export function UserGroupUserBudget({ userId, isLicensed }: { userId: string; isLicensed: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-w-0 flex-col gap-4'>
 			<div className='flex items-start justify-between gap-3'>
 				<div>
-					<h4 className='text-sm font-medium'><LocalizedText text={"Budget"} /></h4>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Resolved from this user's personal budget, their groups and the project default."} /></p>
+					<h4 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Budget')} />
+					</h4>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={translateVisible(
+								"Resolved from this user's personal budget, their groups and the project default.",
+							)}
+						/>
+					</p>
 				</div>
 				<div className='flex shrink-0 items-center gap-2'>
 					{!isLicensed && <UpgradeToEnterprise />}
@@ -30,7 +39,9 @@ export function UserGroupUserBudget({ userId, isLicensed }: { userId: string; is
 						to='/settings/project/budgets'
 						search={{ tab: 'advanced' }}
 						className='text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground'
-					><LocalizedText text={"Manage all member budgets"} /></Link>
+					>
+						<LocalizedText text={translateVisible('Manage all member budgets')} />
+					</Link>
 				</div>
 			</div>
 			<LockedFieldset disabled={!isLicensed}>
@@ -59,10 +70,10 @@ function PersonalBudgetEditor({ userId, isLicensed }: { userId: string; isLicens
 	);
 
 	if (isLicensed && budget.isLoading) {
-		return <BudgetStatus message='Loading budget...' />;
+		return <BudgetStatus message={t('Loading budget...')} />;
 	}
 	if (isLicensed && (budget.isError || !budget.data)) {
-		return <BudgetStatus message='Failed to load budget.' />;
+		return <BudgetStatus message={t('Failed to load budget.')} />;
 	}
 
 	const data =
@@ -82,7 +93,7 @@ function PersonalBudgetEditor({ userId, isLicensed }: { userId: string; isLicens
 	return (
 		<>
 			<BudgetLimitRow
-				description={t("A personal budget replaces the group and default budgets for this user.")}
+				description={t('A personal budget replaces the group and default budgets for this user.')}
 				unitLabel={`per ${periodLabel}`}
 			>
 				<fieldset disabled={saveMutation.isPending} className='contents'>

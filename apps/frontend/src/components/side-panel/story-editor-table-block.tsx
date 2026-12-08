@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { parseTableBlock, TAG_ATTRS } from '@nao/shared/story-segments';
 import { mergeAttributes, Node } from '@tiptap/core';
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
@@ -11,6 +12,7 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { StoryTableFrame, tableBlockReference } from '@/components/story-block';
 
 function TableBlockView({ node, editor, getPos }: ReactNodeViewProps) {
+	const { t: translateVisible } = useLocale();
 	const rawTag = node.attrs.rawTag as string;
 	const parameters = useContext(StoryEditorParametersContext);
 
@@ -28,7 +30,7 @@ function TableBlockView({ node, editor, getPos }: ReactNodeViewProps) {
 		return (
 			<NodeViewWrapper draggable data-type='table-block'>
 				<div className='my-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground'>
-					Invalid table block
+					<LocalizedText text={translateVisible('Invalid table block')} />
 				</div>
 			</NodeViewWrapper>
 		);

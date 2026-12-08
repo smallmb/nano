@@ -59,8 +59,10 @@ export function SettingsReadableSources({ isAdmin }: SettingsReadableSourcesProp
 
 	return (
 		<SettingsCard
-			title={t("Readable sources")}
-			description={t("Sources nao can read, used for now to show images in custom stories. nao reads gs:// and s3:// links with its own cloud credentials and fetches https:// files itself, so viewers never need access to the bucket. Anyone who can open a story, including through a share link, can see any image under these sources.")}
+			title={t('Readable sources')}
+			description={t(
+				'Sources nao can read, used for now to show images in custom stories. nao reads gs:// and s3:// links with its own cloud credentials and fetches https:// files itself, so viewers never need access to the bucket. Anyone who can open a story, including through a share link, can see any image under these sources.',
+			)}
 			action={
 				isAdmin && (
 					<Button
@@ -69,7 +71,9 @@ export function SettingsReadableSources({ isAdmin }: SettingsReadableSourcesProp
 						onClick={() => setIsAdding(true)}
 						disabled={isAdding || !agentSettings.data}
 					>
-						<Plus className='size-4' /><LocalizedText text={"Add"} /></Button>
+						<Plus className='size-4' />
+						<LocalizedText text={t('Add')} />
+					</Button>
 				)
 			}
 		>
@@ -92,17 +96,21 @@ export function SettingsReadableSources({ isAdmin }: SettingsReadableSourcesProp
 									closeDraft();
 								}
 							}}
-							placeholder={t("gs://bucket/folder or https://cdn.example.com")}
+							placeholder={t('gs://bucket/folder or https://cdn.example.com')}
 							className='font-mono'
 							disabled={updateAgentSettings.isPending}
 						/>
 						<div className='flex justify-end gap-2'>
-							<Button variant='ghost' size='sm' onClick={closeDraft}><LocalizedText text={"Cancel"} /></Button>
+							<Button variant='ghost' size='sm' onClick={closeDraft}>
+								<LocalizedText text={t('Cancel')} />
+							</Button>
 							<Button
 								size='sm'
 								onClick={addDraft}
 								disabled={!draft.trim() || updateAgentSettings.isPending}
-							><LocalizedText text={"Add source"} /></Button>
+							>
+								<LocalizedText text={t('Add source')} />
+							</Button>
 						</div>
 					</div>
 				)}
@@ -111,9 +119,11 @@ export function SettingsReadableSources({ isAdmin }: SettingsReadableSourcesProp
 				<div className='flex flex-wrap gap-2'>
 					{sources.length === 0 && !isAdding && (
 						<Empty className='w-full'>
-							{isAdmin
-								? <LocalizedText text={"No readable sources yet: stories cannot show any image."} />
-								: <LocalizedText text={"No readable sources yet. Contact your admin to add some."} />}
+							{isAdmin ? (
+								<LocalizedText text={t('No readable sources yet: stories cannot show any image.')} />
+							) : (
+								<LocalizedText text={t('No readable sources yet. Contact your admin to add some.')} />
+							)}
 						</Empty>
 					)}
 					{sources.map((source) => (
@@ -131,7 +141,7 @@ export function SettingsReadableSources({ isAdmin }: SettingsReadableSourcesProp
 									onClick={() => save(sources.filter((entry) => entry !== source))}
 									disabled={updateAgentSettings.isPending}
 									className='rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50'
-									aria-label={formatLocaleText(translateSettingsTemplate, "Remove {0}", [source])}
+									aria-label={formatLocaleText(translateSettingsTemplate, 'Remove {0}', [source])}
 								>
 									<X className='size-3.5' />
 								</button>

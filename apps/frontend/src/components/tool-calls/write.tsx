@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { HardDriveDownload } from 'lucide-react';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ToolCallComponentProps } from '.';
@@ -5,6 +6,7 @@ import { formatBytes } from '@/lib/utils';
 import { useToolCallContext } from '@/contexts/tool-call';
 
 export const WriteToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'write'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	const filePath = output?.path ?? input?.file_path;
@@ -15,9 +17,9 @@ export const WriteToolCall = ({ toolPart: { output, input } }: ToolCallComponent
 			title={
 				<>
 					<HardDriveDownload size={13} className='inline-block mr-1.5 -mt-0.5 text-primary-muted' />
-					{isSettled ? 'Saved' : 'Saving...'}{' '}
+					<LocalizedText text={translateVisible(isSettled ? 'Saved' : 'Saving...')} />{' '}
 					<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{fileName}</code>
-					{' to your files'}
+					<LocalizedText text={' to your files'} />
 				</>
 			}
 			badge={output && formatBytes(output.size)}

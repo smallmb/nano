@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -37,6 +38,7 @@ function NewAutomationPage() {
 }
 
 function NewAutomationEditor() {
+	const { t: translateVisible } = useLocale();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const createAutomation = useMutation(trpc.automation.create.mutationOptions());
@@ -65,12 +67,14 @@ function NewAutomationEditor() {
 		>
 			<AutomationsBackLink />
 			<div className='mb-6 flex items-center justify-between gap-3'>
-				<h1 className='text-xl font-semibold tracking-tight'>New automation</h1>
+				<h1 className='text-xl font-semibold tracking-tight'>
+					<LocalizedText text={translateVisible('New automation')} />
+				</h1>
 				<OpenAutomationChatButton isOpen={isChatOpen} onOpen={() => setIsChatOpen(true)} />
 			</div>
 			<AutomationForm
 				handleRef={formHandleRef}
-				submitLabel='Create automation'
+				submitLabel={translateVisible('Create automation')}
 				isPending={createAutomation.isPending}
 				onSubmit={handleCreate}
 			/>
@@ -79,20 +83,24 @@ function NewAutomationEditor() {
 }
 
 function AutomationCreationUnavailable() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AutomationEditorLayout chatPanel={null}>
 			<AutomationsBackLink />
-			<p className='text-sm text-muted-foreground'>You are not allowed to create automations in this project.</p>
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('You are not allowed to create automations in this project.')} />
+			</p>
 		</AutomationEditorLayout>
 	);
 }
 
 function AutomationsBackLink() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Button variant='ghost' size='sm' className='mb-4' asChild>
 			<Link to='/automations'>
 				<ArrowLeft className='size-4' />
-				Automations
+				<LocalizedText text={translateVisible('Automations')} />
 			</Link>
 		</Button>
 	);

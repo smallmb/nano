@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 
@@ -14,6 +15,7 @@ interface SidebarCommunityProps {
 const newsletterNotificationDismissed = createLocalStorage<boolean>('newsletter-notification-dismissed', false);
 
 export function SidebarCommunity({ isCollapsed }: SidebarCommunityProps) {
+	const { t: translateVisible } = useLocale();
 	const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
 	const [showNotification, setShowNotification] = useState(() => !newsletterNotificationDismissed.get());
 
@@ -32,7 +34,7 @@ export function SidebarCommunity({ isCollapsed }: SidebarCommunityProps) {
 	return (
 		<div className='flex items-center px-4 pb-3'>
 			<span className='text-[10px] uppercase tracking-widest text-muted-foreground/30 font-medium mr-auto'>
-				Community
+				<LocalizedText text={translateVisible('Community')} />
 			</span>
 			<div className='flex items-center gap-0.5'>
 				<a
@@ -42,7 +44,7 @@ export function SidebarCommunity({ isCollapsed }: SidebarCommunityProps) {
 					className={cn(
 						'p-1.5 rounded-full text-muted-foreground/40 hover:text-muted-foreground hover:bg-sidebar-accent transition-colors',
 					)}
-					title='GitHub'
+					title={translateVisible('GitHub')}
 				>
 					<GithubIcon className='size-3.5' />
 				</a>
@@ -53,7 +55,7 @@ export function SidebarCommunity({ isCollapsed }: SidebarCommunityProps) {
 					className={cn(
 						'p-1.5 rounded-full text-muted-foreground/40 hover:text-muted-foreground hover:bg-sidebar-accent transition-colors',
 					)}
-					title='Join Slack'
+					title={translateVisible('Join Slack')}
 				>
 					<SlackIcon className='size-3.5 grayscale brightness-0 dark:brightness-200 opacity-30' />
 				</a>
@@ -63,8 +65,8 @@ export function SidebarCommunity({ isCollapsed }: SidebarCommunityProps) {
 					className={cn(
 						'relative p-1.5 rounded-full text-muted-foreground/40 hover:text-muted-foreground hover:bg-sidebar-accent transition-colors',
 					)}
-					title='Subscribe to newsletter'
-					aria-label='Subscribe to newsletter'
+					title={translateVisible('Subscribe to newsletter')}
+					aria-label={translateVisible('Subscribe to newsletter')}
 				>
 					<Mail className='size-3.5' />
 					{showNotification && (

@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
 import { filterButtonClassName } from '@/components/settings/usage-filters';
@@ -10,6 +10,7 @@ type ExpandReplayToggleProps = {
 };
 
 export function ExpandReplayToggle({ isExpanded, onToggle }: ExpandReplayToggleProps) {
+	const { t: translateVisible } = useLocale();
 	const Icon = isExpanded ? Minimize2 : Maximize2;
 
 	return (
@@ -22,7 +23,11 @@ export function ExpandReplayToggle({ isExpanded, onToggle }: ExpandReplayToggleP
 			className={filterButtonClassName()}
 		>
 			<Icon className='size-3.5' />
-			{isExpanded ? <LocalizedText text={"Show charts"} /> : <LocalizedText text={"Expand replay"} />}
+			{isExpanded ? (
+				<LocalizedText text={translateVisible('Show charts')} />
+			) : (
+				<LocalizedText text={translateVisible('Expand replay')} />
+			)}
 		</Button>
 	);
 }

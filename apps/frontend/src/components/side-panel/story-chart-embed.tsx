@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { resolveDataKey } from '@nao/shared';
 import { extractParameterIds } from '@nao/shared/story-parameter-template';
 import { partAttributes } from '@nao/shared/story-parts';
@@ -44,6 +45,7 @@ export const StoryChartEmbed = memo(function StoryChartEmbed({
 	dragHandlePlacement?: 'leading' | 'trailing';
 	isSelected?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const embedData = useStoryEmbedData();
 	const storyBlockDrag = useContext(StoryBlockDragContext);
 	const embedSourceData = embedData?.[chart.queryId];
@@ -62,7 +64,8 @@ export const StoryChartEmbed = memo(function StoryChartEmbed({
 		return (
 			<StoryChartFilterFailure queryId={chart.queryId}>
 				<StoryEmbedFallback dragHandle={dragHandle} dragHandlePlacement={dragHandlePlacement}>
-					Chart data unavailable (query: {chart.queryId})
+					<LocalizedText text={translateVisible('Chart data unavailable (query: ')} />
+					{chart.queryId})
 				</StoryEmbedFallback>
 			</StoryChartFilterFailure>
 		);
@@ -71,7 +74,7 @@ export const StoryChartEmbed = memo(function StoryChartEmbed({
 	if (chart.series.length === 0) {
 		return (
 			<StoryEmbedFallback dragHandle={dragHandle} dragHandlePlacement={dragHandlePlacement}>
-				No series configured for chart
+				<LocalizedText text={translateVisible('No series configured for chart')} />
 			</StoryEmbedFallback>
 		);
 	}
@@ -138,6 +141,7 @@ export function StoryChartEmbedShell({
 	dragHandlePlacement = 'trailing',
 	children,
 }: StoryChartEmbedShellProps) {
+	const { t: translateVisible } = useLocale();
 	const edit = useStoryChartEdit();
 	const querySqlSource = useStoryQuerySql();
 	const paletteScopeRef = useRef<HTMLDivElement>(null);
@@ -210,7 +214,7 @@ export function StoryChartEmbedShell({
 			variant='ghost-muted'
 			size='icon-xs'
 			onClick={() => openEditor('chart')}
-			title='Edit chart'
+			title={translateVisible('Edit chart')}
 			className='shrink-0 hover:bg-accent hover:rounded-full'
 		>
 			<Pencil className='size-3.5' />

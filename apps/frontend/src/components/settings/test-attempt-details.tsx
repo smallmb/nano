@@ -45,7 +45,7 @@ export function TestAttemptDetails({ shownAttempt, branches }: { shownAttempt: S
 					activeTab={tab}
 					onTabChange={setTab}
 					idBase={idBase}
-					label={translateSettingsText("Answer details")}
+					label={translateSettingsText('Answer details')}
 					size='sm'
 					className='shrink-0 items-center'
 				/>
@@ -105,7 +105,7 @@ function AttemptChatLink({ result }: { result: TestRunResult }) {
 				to='/settings/usage/replay/$chatId'
 				params={{ chatId: result.chatId }}
 				search={{ ...DEFAULT_USAGE_SEARCH, origin: 'tests', testRunId: result.runId }}
-				aria-label={translateSettingsText("Open the chat of this answer")}
+				aria-label={translateSettingsText('Open the chat of this answer')}
 			>
 				<MessageSquare className='size-3.5' />
 			</Link>
@@ -131,28 +131,46 @@ function AttemptMetrics({ shownAttempt }: { shownAttempt: ShownAttempt }) {
 }
 
 function AttemptData({ result }: { result: TestRunResult }) {
+	const { t: translateVisible } = useLocale();
 	const details = result.details;
 	if (result.errorMessage) {
-		return <p className='p-3 text-destructive'><LocalizedText text={"The agent failed before it could answer: "} />{result.errorMessage}</p>;
+		return (
+			<p className='p-3 text-destructive'>
+				<LocalizedText text={translateVisible('The agent failed before it could answer: ')} />
+				{result.errorMessage}
+			</p>
+		);
 	}
 	if (!details?.referenceSql) {
 		return (
 			<p className='p-3 text-muted-foreground'>
-				<LocalizedText text={"This test has no reference "} /><code className='font-mono'>sql</code><LocalizedText text={", so there is no data to compare. Only its assertions are checked. "} /></p>
+				<LocalizedText text={translateVisible('This test has no reference ')} />
+				<code className='font-mono'>sql</code>
+				<LocalizedText
+					text={translateVisible(', so there is no data to compare. Only its assertions are checked. ')}
+				/>
+			</p>
 		);
 	}
 	if (result.dataDiff) {
 		return <TestDataDiffView diff={result.dataDiff} sides={REFERENCE_SIDES} />;
 	}
 	if (!details.actualData) {
-		return <p className='p-3 text-muted-foreground'><LocalizedText text={"The agent returned no data to compare: "} />{result.message}.</p>;
+		return (
+			<p className='p-3 text-muted-foreground'>
+				<LocalizedText text={translateVisible('The agent returned no data to compare: ')} />
+				{result.message}.
+			</p>
+		);
 	}
 	const differences = details.comparison ?? result.message;
 	return (
 		<div className='p-3'>
 			{differences && (
 				<div className='flex flex-col gap-1'>
-					<span className='font-medium text-foreground'><LocalizedText text={"Differences"} /></span>
+					<span className='font-medium text-foreground'>
+						<LocalizedText text={translateVisible('Differences')} />
+					</span>
 					<pre className='max-h-60 overflow-auto rounded-md bg-background p-2 font-mono whitespace-pre-wrap'>
 						{differences}
 					</pre>
@@ -201,6 +219,7 @@ function ComparedAnswers({
 	draft: TestRunResult | null;
 	branches: RunBranches;
 }) {
+	const { t: translateVisible } = useLocale();
 	const sides = [
 		{ result: production, branch: branches.main },
 		{ result: draft, branch: branches.changes },
@@ -217,7 +236,9 @@ function ComparedAnswers({
 					{side.result ? (
 						<AttemptAnswer result={side.result} />
 					) : (
-						<p className='p-3 text-muted-foreground'><LocalizedText text={"No answer recorded on this branch."} /></p>
+						<p className='p-3 text-muted-foreground'>
+							<LocalizedText text={translateVisible('No answer recorded on this branch.')} />
+						</p>
 					)}
 				</div>
 			))}
@@ -252,9 +273,7 @@ function describeAttemptMetrics(result: TestRunResult, t: (text: string) => stri
 	return [
 		result.llmModelId,
 		result.durationMs ? formatDuration(result.durationMs) : null,
-		result.toolCallCount !== null
-			? formatLocaleText(t, '{0} tool calls', [result.toolCallCount])
-			: null,
+		result.toolCallCount !== null ? formatLocaleText(t, '{0} tool calls', [result.toolCallCount]) : null,
 		result.totalTokens !== null ? formatLocaleText(t, '{0} tokens', [formatCount(result.totalTokens)]) : null,
 		result.totalCost !== null ? formatCost(result.totalCost) : null,
 	]

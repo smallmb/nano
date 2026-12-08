@@ -43,6 +43,7 @@ type SystemPromptProps = {
 	userRules?: string;
 	connections?: Connection[];
 	configuredDatabases?: ConfiguredDatabase[];
+	semanticLayerDatabase?: string | null;
 	skills?: Skill[];
 	/** Project skills injected in full; they are left out of the regular skills listing. */
 	preloadedSkills?: PreloadedSkill[];
@@ -97,6 +98,7 @@ export function SystemPrompt({
 	userRules,
 	connections = [],
 	configuredDatabases = [],
+	semanticLayerDatabase = null,
 	skills = [],
 	preloadedSkills = [],
 	personalSkills = [],
@@ -150,10 +152,21 @@ export function SystemPrompt({
 				<Br />
 				Today's date is <Bold>{formatCurrentDate(timezone)}</Bold>.
 				<Br />
-				The project folder contains synced context files and database documentation; these may be stale or describe
-				a different source. Search them for notes, but for questions about current database contents use{' '}
-				<Code>execute_sql</Code> with the exact live <Code>database_id</Code> listed under Databases. Do not infer the
-				active warehouse from documentation for another database, a dbt repository, or a semantic-layer source.
+				The project folder contains synced context files and database documentation; these may be stale or
+				describe a different source. Search them for notes, but do not infer the active warehouse from
+				documentation for another database, a dbt repository, or a semantic-layer source.{' '}
+				{semanticLayerMode === 'exclusive' ? (
+					<>
+						For current warehouse data, use <Code>execute_semantic_query</Code> when available. In this
+						mode, <Code>execute_sql</Code> only accepts <Code>{LOCAL_DATABASE_ID}</Code>, nao’s local
+						DuckDB.
+					</>
+				) : (
+					<>
+						For current warehouse data, use <Code>execute_sql</Code> with an exact configured{' '}
+						<Code>database_id</Code> listed below.{' '}
+					</>
+				)}
 				<Br />
 				Tables and whole schemas from databases {hasStoryLibrary && 'and existing stories or story folders '}
 				can be mentioned using the @ trigger.
@@ -392,7 +405,13 @@ export function SystemPrompt({
 
 				{connections.length > 0 && (
 					<Block>
-						<Title level={2}>Current User Connections</Title>
+						<Title level={2}>Synchronized Database Metadata</Title>
+						<Span>
+							This list contains databases whose schema metadata has been synchronized into the project.
+							It is a discovery index, not the authoritative list of query connections. A configured
+							database can still be queryable even when it does not appear here; use the configured
+							database IDs below and the tools available in this run.
+						</Span>
 						<List>
 							{connections.map((connection) => (
 								<ListItem>
@@ -403,8 +422,12 @@ export function SystemPrompt({
 					</Block>
 				)}
 
-				{configuredDatabases.length >= 2 && semanticLayerMode !== 'exclusive' && (
-					<ConfiguredDatabasesBlock databases={configuredDatabases} />
+				{configuredDatabases.length > 0 && (
+					<ConfiguredDatabasesBlock
+						databases={configuredDatabases}
+						semanticLayerMode={semanticLayerMode}
+						semanticLayerDatabase={semanticLayerDatabase}
+					/>
 				)}
 
 				{preloadedSkills.length > 0 && <PreloadedSkillsBlock skills={preloadedSkills} />}
@@ -458,12 +481,22 @@ export function SystemPrompt({
 	);
 }
 
-function ConfiguredDatabasesBlock({ databases }: { databases: ConfiguredDatabase[] }) {
+function ConfiguredDatabasesBlock({
+	databases,
+	semanticLayerMode,
+	semanticLayerDatabase,
+}: {
+	databases: ConfiguredDatabase[];
+	semanticLayerMode: SemanticLayerMode | null;
+	semanticLayerDatabase: string | null;
+}) {
 	return (
 		<Block>
-			<Title level={2}>Databases</Title>
+			<Title level={2}>Configured Databases</Title>
 			<Span>
-				execute_sql's <Bold>database_id</Bold> must be one of:
+				{semanticLayerMode === 'exclusive'
+					? `These are the project’s configured warehouse connections. This run uses the semantic layer for warehouse queries; execute_sql is limited to nao’s local DuckDB. The semantic layer database is ${semanticLayerDatabase ?? 'not specified'} and may differ from the connections below.`
+					: 'For direct warehouse queries, call execute_sql and set database_id to the exact configured ID below. duckdb_local is nao’s separate local DuckDB for files and earlier query results. Semantic queries may use the database configured by the semantic layer.'}
 			</Span>
 			<List>
 				{databases.map((database) => (

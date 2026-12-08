@@ -36,6 +36,7 @@ export function UserGroupFolders({
 	onFolderIdsChange,
 	onFolderCreated,
 }: UserGroupFoldersProps) {
+	const { t: translateVisible } = useLocale();
 	const tree = useQuery(trpc.storyFolder.listTree.queryOptions());
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const newFolderGroupIds = useMemo(() => (groupId ? [groupId] : []), [groupId]);
@@ -58,8 +59,16 @@ export function UserGroupFolders({
 		<section className='flex min-h-64 flex-col gap-4'>
 			<div className='flex items-start justify-between gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Team folders"} /></h3>
-					<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"Only members of this group and admins see these story folders and can add stories to them. Stories filed there are shared with the group."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Team folders')} />
+					</h3>
+					<p className='mt-1 text-xs text-muted-foreground'>
+						<LocalizedText
+							text={translateVisible(
+								'Only members of this group and admins see these story folders and can add stories to them. Stories filed there are shared with the group.',
+							)}
+						/>
+					</p>
 				</div>
 				{!isLicensed && <UpgradeToEnterprise />}
 				{isLicensed && groupId && (
@@ -69,20 +78,31 @@ export function UserGroupFolders({
 						className='shrink-0 gap-1.5 rounded-full'
 						onClick={() => setIsCreateOpen(true)}
 					>
-						<FolderPlus className='size-3.5' /><LocalizedText text={"New folder"} /></Button>
+						<FolderPlus className='size-3.5' />
+						<LocalizedText text={translateVisible('New folder')} />
+					</Button>
 				)}
 			</div>
 			{openedFolderNames.length > 0 && (
 				<p className='flex items-center gap-1.5 text-xs text-amber-600'>
 					<TriangleAlert className='size-3.5 shrink-0' />
-					{<LocalizedText text={"Saving will make {0} visible to everyone in the project."} values={[openedFolderNames.join(', ')]} />}
+					{
+						<LocalizedText
+							text={translateVisible('Saving will make {0} visible to everyone in the project.')}
+							values={[openedFolderNames.join(', ')]}
+						/>
+					}
 				</p>
 			)}
 			<div className='max-h-96 overflow-auto rounded-lg border'>
 				{tree.isLoading ? (
-					<p className='p-3 text-sm text-muted-foreground'><LocalizedText text={"Loading folders..."} /></p>
+					<p className='p-3 text-sm text-muted-foreground'>
+						<LocalizedText text={translateVisible('Loading folders...')} />
+					</p>
 				) : publicFolderRows.length === 0 ? (
-					<p className='p-3 text-sm text-muted-foreground'><LocalizedText text={"No public story folders yet."} /></p>
+					<p className='p-3 text-sm text-muted-foreground'>
+						<LocalizedText text={translateVisible('No public story folders yet.')} />
+					</p>
 				) : (
 					<ul className='divide-y'>
 						{publicFolderRows.map(({ folder, depth }) => (
@@ -144,7 +164,7 @@ function UserGroupFolderRow({
 		<li className={cn('flex items-center gap-3 p-3', isSelected && 'bg-primary/5')}>
 			<Checkbox
 				checked={isSelected}
-				aria-label={formatLocaleText(translateSettingsTemplate, "{0} folder access", [path])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0} folder access', [path])}
 				disabled={isDisabled}
 				className='disabled:cursor-default'
 				onCheckedChange={(checked) => onCheckedChange(checked === true)}

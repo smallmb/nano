@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -60,6 +61,7 @@ type MapViewMode = 'map' | 'table' | 'query';
 export const DisplayMapToolCall = ({
 	toolPart: { state, input, output, toolCallId },
 }: ToolCallComponentProps<'display_map'>) => {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	const getMessages = useAgentMessagesGetter();
 	const chatId = useChatId();
@@ -213,24 +215,24 @@ export const DisplayMapToolCall = ({
 
 	if (output && output.error) {
 		return (
-			<ToolCallWrapper defaultExpanded title='Could not display the map'>
+			<ToolCallWrapper defaultExpanded title={translateVisible('Could not display the map')}>
 				<div className='p-4 text-red-400 text-sm'>{output.error}</div>
 			</ToolCallWrapper>
 		);
 	}
 
 	if (!config) {
-		return <VisualizationSkeleton label='Loading map' />;
+		return <VisualizationSkeleton label={translateVisible('Loading map')} />;
 	}
 
 	if (isLoadingRows) {
-		return <VisualizationSkeleton label='Loading map data' />;
+		return <VisualizationSkeleton label={translateVisible('Loading map data')} />;
 	}
 
 	if (!sourceData) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the map because the data is missing.
+				<LocalizedText text={translateVisible('Could not display the map because the data is missing.')} />
 			</div>
 		);
 	}
@@ -242,7 +244,11 @@ export const DisplayMapToolCall = ({
 	if (!isChoropleth && mapConfig.latitude_key === mapConfig.longitude_key) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the map because the latitude and longitude keys resolve to the same column.
+				<LocalizedText
+					text={translateVisible(
+						'Could not display the map because the latitude and longitude keys resolve to the same column.',
+					)}
+				/>
 			</div>
 		);
 	}
@@ -250,7 +256,9 @@ export const DisplayMapToolCall = ({
 	if (!isChoropleth && points.length === 0) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the map because no rows contain valid coordinates.
+				<LocalizedText
+					text={translateVisible('Could not display the map because no rows contain valid coordinates.')}
+				/>
 			</div>
 		);
 	}
@@ -296,20 +304,20 @@ export const DisplayMapToolCall = ({
 							)}
 							<ViewToggleButton
 								icon={<MapIcon className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-								title='View map'
+								title={translateVisible('View map')}
 								isActive={viewMode === 'map'}
 								onClick={() => setViewMode('map')}
 							/>
 							<ViewToggleButton
 								icon={<TableIcon className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-								title='View data table'
+								title={translateVisible('View data table')}
 								isActive={viewMode === 'table'}
 								onClick={() => setViewMode('table')}
 							/>
 							{sourceQuery?.input && (
 								<ViewToggleButton
 									icon={<Code className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-									title='View SQL query'
+									title={translateVisible('View SQL query')}
 									isActive={viewMode === 'query'}
 									onClick={() => setViewMode('query')}
 								/>
@@ -317,7 +325,7 @@ export const DisplayMapToolCall = ({
 							{storyIds.length > 0 && (
 								<ViewToggleButton
 									icon={<FilePlus className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-									title='Add to story'
+									title={translateVisible('Add to story')}
 									isActive={false}
 									onClick={handleAddToStory}
 								/>
@@ -325,7 +333,7 @@ export const DisplayMapToolCall = ({
 							{viewMode === 'map' ? (
 								<ViewToggleButton
 									icon={<Download className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-									title='Download as PNG'
+									title={translateVisible('Download as PNG')}
 									isActive={false}
 									onClick={handleDownloadPng}
 								/>
@@ -340,7 +348,7 @@ export const DisplayMapToolCall = ({
 										variant='ghost-muted'
 										size='icon-xs'
 										className='hover:rounded-full hover:bg-accent/70'
-										title='Export data'
+										title={translateVisible('Export data')}
 									>
 										<Download className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 									</Button>
@@ -349,7 +357,7 @@ export const DisplayMapToolCall = ({
 							{isEditable && (
 								<ViewToggleButton
 									icon={<Pencil className='size-3 text-muted-foreground/70' strokeWidth={2.25} />}
-									title='Edit map'
+									title={translateVisible('Edit map')}
 									isActive={false}
 									onClick={() => setIsEditOpen(true)}
 								/>
@@ -370,7 +378,7 @@ export const DisplayMapToolCall = ({
 							config={config}
 							isSaving={isUpdatingMap}
 							onSave={handleSaveConfig}
-							description='Tweak the map parameters. Changes are saved to the chat.'
+							description={translateVisible('Tweak the map parameters. Changes are saved to the chat.')}
 							boundarySource={boundarySource}
 						/>
 					)}
@@ -408,7 +416,9 @@ export const DisplayMapToolCall = ({
 
 				{viewMode === 'map' && !isChoropleth && points.length > MAX_MAP_POINTS && (
 					<span className='px-3 text-xs text-foreground/50'>
-						Showing the first {MAX_MAP_POINTS.toLocaleString()} of {points.length.toLocaleString()} points.
+						<LocalizedText text={translateVisible('Showing the first ')} />
+						{MAX_MAP_POINTS.toLocaleString()} <LocalizedText text={translateVisible(' of ')} />
+						{points.length.toLocaleString()} <LocalizedText text={translateVisible(' points.')} />
 					</span>
 				)}
 			</div>
@@ -435,6 +445,7 @@ function applyMapConfigToMessages(messages: UIMessage[], toolCallId: string, con
 }
 
 function MapStyleSelect() {
+	const { t: translateVisible } = useLocale();
 	const [styleId, setStyleId] = useMapStyle();
 	return (
 		<DropdownMenu>
@@ -443,7 +454,7 @@ function MapStyleSelect() {
 					variant='ghost-muted'
 					size='icon-xs'
 					className='hover:rounded-full hover:bg-accent/70'
-					title='Map style'
+					title={translateVisible('Map style')}
 				>
 					<Palette className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 				</Button>

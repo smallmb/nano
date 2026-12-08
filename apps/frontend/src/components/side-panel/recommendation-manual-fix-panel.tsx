@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Check, Copy } from 'lucide-react';
 
 import { SidePanelHeader } from './side-panel-header';
@@ -11,22 +12,28 @@ interface RecommendationManualFixPanelProps {
 }
 
 export function RecommendationManualFixPanel({ title, guidance, prompt }: RecommendationManualFixPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 
 	return (
 		<div className='flex h-full min-h-0 flex-col bg-background'>
-			<SidePanelHeader label='How to fix' title={title} />
+			<SidePanelHeader label={translateVisible('How to fix')} title={title} />
 
 			<div className='min-h-0 flex-1 overflow-auto p-4'>
 				<div className='flex flex-col gap-4'>
 					<p className='text-sm text-muted-foreground'>
-						This change targets an auto-generated file, so nao can&apos;t open a pull request directly.
-						Apply it at the source, or paste the prompt below into your own coding assistant.
+						<LocalizedText
+							text={translateVisible(
+								"This change targets an auto-generated file, so nao can't open a pull request directly. Apply it at the source, or paste the prompt below into your own coding assistant.",
+							)}
+						/>
 					</p>
 
 					{guidance && (
 						<div className='flex flex-col gap-1.5'>
-							<div className='text-xs font-medium text-muted-foreground'>What to do</div>
+							<div className='text-xs font-medium text-muted-foreground'>
+								<LocalizedText text={translateVisible('What to do')} />
+							</div>
 							<p className='text-sm whitespace-pre-wrap'>{guidance}</p>
 						</div>
 					)}
@@ -35,11 +42,11 @@ export function RecommendationManualFixPanel({ title, guidance, prompt }: Recomm
 						<div className='flex flex-col gap-1.5'>
 							<div className='flex items-center justify-between'>
 								<div className='text-xs font-medium text-muted-foreground'>
-									Prompt for your coding LLM
+									<LocalizedText text={translateVisible('Prompt for your coding LLM')} />
 								</div>
 								<Button size='sm' variant='outline' onClick={() => copy(prompt)}>
 									{isCopied ? <Check className='size-3.5' /> : <Copy className='size-3.5' />}
-									{isCopied ? 'Copied' : 'Copy'}
+									<LocalizedText text={translateVisible(isCopied ? 'Copied' : 'Copy')} />
 								</Button>
 							</div>
 							<pre className='overflow-auto rounded-md border bg-muted/40 p-3 text-xs whitespace-pre-wrap'>

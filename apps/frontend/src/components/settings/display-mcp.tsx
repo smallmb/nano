@@ -146,6 +146,7 @@ const groupToolsByCategory = (tools: McpToolSummary[]): { category: ToolCategory
 };
 
 function McpOAuthConnect({ server, onConnected }: { server: McpServerStatus; onConnected: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const [connecting, setConnecting] = useState(false);
 	const [error, setError] = useState<string>();
 
@@ -167,7 +168,9 @@ function McpOAuthConnect({ server, onConnected }: { server: McpServerStatus; onC
 
 	return (
 		<div className='flex flex-col gap-1'>
-			<Button variant='secondary' size='sm' onClick={handleConnect} disabled={connecting} isLoading={connecting}><LocalizedText text={"Connect your account"} /></Button>
+			<Button variant='secondary' size='sm' onClick={handleConnect} disabled={connecting} isLoading={connecting}>
+				<LocalizedText text={translateVisible('Connect your account')} />
+			</Button>
 			{error && (
 				<span className='max-w-xs whitespace-normal break-words text-xs text-red-500' title={error}>
 					{error}
@@ -251,8 +254,10 @@ export function McpSettings({ isAdmin }: Props) {
 
 	return (
 		<SettingsCard
-			title={t("MCP Servers")}
-			description={t("Configure MCP servers in agent/mcps/mcp.json. Test the connection here and choose which tools the agent may use. nao discovers enabled tools into OpenAPI specs the agent explores on demand — tools are never loaded into the context window.")}
+			title={t('MCP Servers')}
+			description={t(
+				'Configure MCP servers in agent/mcps/mcp.json. Test the connection here and choose which tools the agent may use. nao discovers enabled tools into OpenAPI specs the agent explores on demand — tools are never loaded into the context window.',
+			)}
 			action={
 				isAdmin && (
 					<Button
@@ -261,34 +266,62 @@ export function McpSettings({ isAdmin }: Props) {
 						isLoading={discoverMutation.isPending}
 						variant='secondary'
 						size='sm'
-					><LocalizedText text={"Connect all MCP servers"} /></Button>
+					>
+						<LocalizedText text={t('Connect all MCP servers')} />
+					</Button>
 				)
 			}
 		>
 			{configError && (
 				<div className='mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-600'>
-					<p className='font-medium'><LocalizedText text={"Could not read agent/mcps/mcp.json"} /></p>
+					<p className='font-medium'>
+						<LocalizedText text={t('Could not read agent/mcps/mcp.json')} />
+					</p>
 					<p className='mt-1 break-words font-mono text-xs'>{configError}</p>
 				</div>
 			)}
 			{servers === undefined ? (
-				<div className='text-sm text-muted-foreground'><LocalizedText text={"Loading MCP servers..."} /></div>
+				<div className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('Loading MCP servers...')} />
+				</div>
 			) : servers.length === 0 ? (
 				!configError && (
 					<div className='text-sm text-muted-foreground py-4 text-center'>
-						<p className='text-lg font-medium mb-2'><LocalizedText text={"No MCP Servers Configured"} /></p>
-						<p><LocalizedText text={"Add a "} /><code className='bg-muted px-1 py-0.5 rounded'><LocalizedText text={"mcp.json"} /></code><LocalizedText text={" file in your project's context folder at "} /><code className='bg-muted px-1 py-0.5 rounded'><LocalizedText text={"/agent/mcps/"} /></code><LocalizedText text={", then click Connect all MCP servers."} /></p>
+						<p className='text-lg font-medium mb-2'>
+							<LocalizedText text={t('No MCP Servers Configured')} />
+						</p>
+						<p>
+							<LocalizedText text={t('Add a ')} />
+							<code className='bg-muted px-1 py-0.5 rounded'>
+								<LocalizedText text={'mcp.json'} />
+							</code>
+							<LocalizedText text={t(" file in your project's context folder at ")} />
+							<code className='bg-muted px-1 py-0.5 rounded'>
+								<LocalizedText text={'/agent/mcps/'} />
+							</code>
+							<LocalizedText text={t(', then click Connect all MCP servers.')} />
+						</p>
 					</div>
 				)
 			) : (
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead><LocalizedText text={"Name"} /></TableHead>
-							<TableHead><LocalizedText text={"Transport"} /></TableHead>
-							<TableHead><LocalizedText text={"Connection"} /></TableHead>
-							<TableHead><LocalizedText text={"Tools"} /></TableHead>
-							<TableHead><LocalizedText text={"Enabled"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Name')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Transport')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Connection')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Tools')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Enabled')} />
+							</TableHead>
 							<TableHead className='w-0'></TableHead>
 						</TableRow>
 					</TableHeader>
@@ -307,7 +340,9 @@ export function McpSettings({ isAdmin }: Props) {
 												<McpServerIcon server={server.name} className='size-4' />
 												{server.name}
 												{server.oauth && (
-													<Badge variant='secondary' title={OAUTH_EXPLANATION}><LocalizedText text={"OAuth"} /></Badge>
+													<Badge variant='secondary' title={OAUTH_EXPLANATION}>
+														<LocalizedText text={'OAuth'} />
+													</Badge>
 												)}
 											</div>
 										</TableCell>
@@ -316,7 +351,7 @@ export function McpSettings({ isAdmin }: Props) {
 										</TableCell>
 										<TableCell>
 											<div className='flex items-center gap-2'>
-										<span className={connection.className}>{t(connection.label)}</span>
+												<span className={connection.className}>{t(connection.label)}</span>
 												{server.oauth && (
 													<McpOAuthConnect server={server} onConnected={refresh} />
 												)}
@@ -343,7 +378,7 @@ export function McpSettings({ isAdmin }: Props) {
 													<Button
 														variant='ghost'
 														size='icon-sm'
-														title={t("Connect this server")}
+														title={t('Connect this server')}
 														onClick={() =>
 															discoverServerMutation.mutate({ serverName: server.name })
 														}
@@ -398,7 +433,8 @@ export function McpSettings({ isAdmin }: Props) {
 																{server.error}
 															</div>
 														)}
-													<div className='text-xs text-muted-foreground'><LocalizedText text={"Specs:"} />{' '}
+													<div className='text-xs text-muted-foreground'>
+														<LocalizedText text={t('Specs:')} />{' '}
 														<code className='bg-muted px-1 py-0.5 rounded'>
 															{server.specPath}
 														</code>
@@ -416,7 +452,7 @@ export function McpSettings({ isAdmin }: Props) {
 																							.className
 																					}
 																				>
-										{t(CATEGORY_META[category].label)}
+																					{t(CATEGORY_META[category].label)}
 																				</Badge>
 																				<span className='text-xs text-muted-foreground'>
 																					{
@@ -490,10 +526,19 @@ export function McpSettings({ isAdmin }: Props) {
 														</div>
 													) : (
 														!server.error && (
-															<div className='text-sm text-muted-foreground'><LocalizedText text={"No tools discovered yet."} />{' '}
-																{isAdmin
-																	? <LocalizedText text={"Click Connect all MCP servers."} />
-																	: <LocalizedText text={"Connect this server to discover its tools."} />}
+															<div className='text-sm text-muted-foreground'>
+																<LocalizedText text={t('No tools discovered yet.')} />{' '}
+																{isAdmin ? (
+																	<LocalizedText
+																		text={t('Click Connect all MCP servers.')}
+																	/>
+																) : (
+																	<LocalizedText
+																		text={t(
+																			'Connect this server to discover its tools.',
+																		)}
+																	/>
+																)}
 															</div>
 														)
 													)}

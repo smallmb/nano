@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Bell, Mail, MessageSquare, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import type { StoryDeliveryRun, StoryMonitoring } from '@nao/backend/story-monitoring';
@@ -48,16 +49,23 @@ const NEXT_CLASSES = 'border border-dashed border-primary bg-primary/10';
 
 /** Airflow-like grid for deliveries: one column per send, one row per step (the refresh before it, then each channel). */
 export function StoryDeliveryGrid({ delivery }: { delivery: StoryMonitoring['delivery'] }) {
+	const { t: translateVisible } = useLocale();
 	if (!delivery || delivery.runs.length === 0) {
 		return (
 			<section className='flex h-48 flex-col items-center justify-center gap-1 rounded-xl border border-dashed text-sm text-muted-foreground'>
 				<span className='font-medium text-foreground'>
-					{delivery?.enabled ? 'Nothing delivered yet' : 'No scheduled delivery'}
+					<LocalizedText
+						text={translateVisible(delivery?.enabled ? 'Nothing delivered yet' : 'No scheduled delivery')}
+					/>
 				</span>
 				<span>
-					{delivery?.enabled
-						? 'Each send shows here with what every channel reached.'
-						: 'Set one up from the Live story settings to send it by email or Slack.'}
+					<LocalizedText
+						text={translateVisible(
+							delivery?.enabled
+								? 'Each send shows here with what every channel reached.'
+								: 'Set one up from the Live story settings to send it by email or Slack.',
+						)}
+					/>
 				</span>
 			</section>
 		);
@@ -66,6 +74,7 @@ export function StoryDeliveryGrid({ delivery }: { delivery: StoryMonitoring['del
 }
 
 function DeliveryHistory({ delivery }: { delivery: Delivery }) {
+	const { t: translateVisible } = useLocale();
 	const runs = delivery.runs;
 	const steps: StepId[] = ['refresh', ...channelsOf(delivery)];
 	const latestProblem = [...runs].reverse().find((run) => run.status !== 'completed');
@@ -78,7 +87,7 @@ function DeliveryHistory({ delivery }: { delivery: Delivery }) {
 		<section className='flex flex-col gap-4 rounded-xl border p-4'>
 			<header className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2'>
 				<h3 className='text-sm font-semibold'>
-					Delivery history
+					<LocalizedText text={translateVisible('Delivery history')} />
 					<span className='ml-2 text-xs font-normal text-muted-foreground'>
 						{[
 							delivery.scheduleDescription ?? (delivery.cron ? delivery.cron : 'after each refresh'),
@@ -97,14 +106,16 @@ function DeliveryHistory({ delivery }: { delivery: Delivery }) {
 					{nextAt && (
 						<span className='flex items-center gap-1'>
 							<span className={cn('size-2.5 rounded-[2px]', NEXT_CLASSES)} />
-							next
+							<LocalizedText text={translateVisible('next')} />
 						</span>
 					)}
 				</div>
 			</header>
 
 			<div className='grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-[3px]'>
-				<span className='self-end pb-1 text-[11px] text-muted-foreground'>Recipients</span>
+				<span className='self-end pb-1 text-[11px] text-muted-foreground'>
+					<LocalizedText text={translateVisible('Recipients')} />
+				</span>
 				<Columns>
 					{runs.map((run, index) => (
 						<button
@@ -202,6 +213,7 @@ function Columns({ children }: { children: React.ReactNode }) {
 }
 
 function DeliveryDetail({ run, steps }: { run: StoryDeliveryRun; steps: StepId[] }) {
+	const { t: translateVisible } = useLocale();
 	const status = RUN_STATUSES[run.status];
 	return (
 		<div className='flex flex-col gap-2 rounded-lg bg-muted/40 p-3 text-xs'>
@@ -210,7 +222,7 @@ function DeliveryDetail({ run, steps }: { run: StoryDeliveryRun; steps: StepId[]
 				<span
 					className={cn(status === 'failed' && 'text-destructive', status === 'partial' && 'text-amber-600')}
 				>
-					{STATUS_LABELS[status]} · {run.recipients} recipients
+					{STATUS_LABELS[status]} · {run.recipients} <LocalizedText text={translateVisible(' recipients')} />
 				</span>
 			</div>
 			<ul className='flex flex-col gap-1.5'>

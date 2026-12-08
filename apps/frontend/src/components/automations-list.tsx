@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import { Timer } from 'lucide-react';
 
@@ -80,6 +81,7 @@ function describeAutomation(item: AutomationSummary): string {
 }
 
 function AutomationStatusBadge({ item }: { item: AutomationSummary }) {
+	const { t: translateVisible } = useLocale();
 	if (!item.cron) {
 		return (
 			<Badge variant='secondary' className='px-1.5 py-0 text-[10px]'>
@@ -89,7 +91,7 @@ function AutomationStatusBadge({ item }: { item: AutomationSummary }) {
 	}
 	return (
 		<Badge variant={item.enabled ? 'default' : 'secondary'} className='px-1.5 py-0 text-[10px]'>
-			{item.enabled ? 'On' : 'Paused'}
+			<LocalizedText text={translateVisible(item.enabled ? 'On' : 'Paused')} />
 		</Badge>
 	);
 }
@@ -113,14 +115,21 @@ function AutomationsListSkeleton() {
 }
 
 function AutomationsListEmptyState({ canCreateAutomation }: { canCreateAutomation: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-background/40 p-10 text-center'>
 			<Timer className='size-8 text-muted-foreground' />
-			<h2 className='font-medium'>No automations yet</h2>
+			<h2 className='font-medium'>
+				<LocalizedText text={translateVisible('No automations yet')} />
+			</h2>
 			<p className='text-sm text-muted-foreground'>
-				{canCreateAutomation
-					? 'Create your first automation to get started.'
-					: 'Automations created in this project will appear here.'}
+				<LocalizedText
+					text={translateVisible(
+						canCreateAutomation
+							? 'Create your first automation to get started.'
+							: 'Automations created in this project will appear here.',
+					)}
+				/>
 			</p>
 		</div>
 	);

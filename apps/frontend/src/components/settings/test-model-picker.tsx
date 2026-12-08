@@ -79,7 +79,12 @@ export function TestModelPicker({ settings, testCount, variantCount, schedulable
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
-				<Button type='button' size='pill' variant='secondary' aria-label={translateSettingsText("Models to test")}>
+				<Button
+					type='button'
+					size='pill'
+					variant='secondary'
+					aria-label={translateSettingsText('Models to test')}
+				>
 					<Cpu className='size-3.5' />
 					{describeModelSelection(models, attempts)}
 					{schedulableTests && <ActiveScheduleCount />}
@@ -92,16 +97,21 @@ export function TestModelPicker({ settings, testCount, variantCount, schedulable
 				onInteractOutside={keepOpenInsideMenus}
 			>
 				<div className='flex items-center justify-between px-3 pt-3 pb-1.5'>
-					<span className='text-sm font-semibold'><LocalizedText text={"Models to test"} /></span>
+					<span className='text-sm font-semibold'>
+						<LocalizedText text={translateSettingsText('Models to test')} />
+					</span>
 					{settings.isCustom ? (
 						<button
 							type='button'
 							className='cursor-pointer text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
 							onClick={settings.reset}
 						>
-							<LocalizedText text={"Use the project defaults "} /></button>
+							<LocalizedText text={translateSettingsText('Use the project defaults ')} />
+						</button>
 					) : (
-						<span className='text-muted-foreground'><LocalizedText text={"Project defaults"} /></span>
+						<span className='text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Project defaults')} />
+						</span>
 					)}
 				</div>
 				<ul className='flex max-h-64 flex-col overflow-y-auto pb-1'>
@@ -139,11 +149,15 @@ export function TestModelPicker({ settings, testCount, variantCount, schedulable
 				</ul>
 				<div className='flex items-center justify-between gap-3 border-t px-3 py-2'>
 					<span className='flex flex-col'>
-						<span><LocalizedText text={"Times to ask each test"} /></span>
-						<span className='text-muted-foreground'><LocalizedText text={"Several answers reveal flaky tests."} /></span>
+						<span>
+							<LocalizedText text={translateSettingsText('Times to ask each test')} />
+						</span>
+						<span className='text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Several answers reveal flaky tests.')} />
+						</span>
 					</span>
 					<NumberStepper
-						label={translateSettingsText("Times to ask each test")}
+						label={translateSettingsText('Times to ask each test')}
 						value={attempts}
 						max={MAX_TEST_RUN_ATTEMPTS}
 						onChange={(next) => settings.update({ attempts: next })}
@@ -151,11 +165,15 @@ export function TestModelPicker({ settings, testCount, variantCount, schedulable
 				</div>
 				<div className='flex items-center justify-between gap-3 border-t px-3 py-2'>
 					<span className='flex flex-col'>
-						<span><LocalizedText text={"Threads"} /></span>
-						<span className='text-muted-foreground'><LocalizedText text={"Answers generated at the same time."} /></span>
+						<span>
+							<LocalizedText text={translateSettingsText('Threads')} />
+						</span>
+						<span className='text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Answers generated at the same time.')} />
+						</span>
 					</span>
 					<NumberStepper
-						label={translateSettingsText("Threads")}
+						label={translateSettingsText('Threads')}
 						value={threads}
 						max={MAX_TEST_RUN_THREADS}
 						onChange={(next) => settings.update({ threads: next })}
@@ -214,7 +232,9 @@ function ReasoningEffortBars({
 			<DropdownMenuTrigger asChild>
 				<button
 					type='button'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Reasoning efforts of {0}", [model.modelId])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Reasoning efforts of {0}', [
+						model.modelId,
+					])}
 					className={cn(
 						'flex w-20 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-[10.5px] transition-colors',
 						isPicked ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground hover:bg-accent',
@@ -242,14 +262,19 @@ function ReasoningEffortBars({
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' className='w-48'>
-				<DropdownMenuLabel><LocalizedText text={"Reasoning efforts to run"} /></DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateSettingsTemplate('Reasoning efforts to run')} />
+				</DropdownMenuLabel>
 				<DropdownMenuCheckboxItem
 					className='text-xs'
 					checked={!isPicked}
 					onSelect={(event) => event.preventDefault()}
 					onCheckedChange={() => onChange([])}
 				>
-					<LocalizedText text={"Model settings "} /><span className='text-muted-foreground'>{defaultEffort ?? <LocalizedText text={"provider default"} />}</span>
+					<LocalizedText text={translateSettingsTemplate('Model settings ')} />
+					<span className='text-muted-foreground'>
+						{defaultEffort ?? <LocalizedText text={translateSettingsTemplate('provider default')} />}
+					</span>
 				</DropdownMenuCheckboxItem>
 				<DropdownMenuCheckboxItem
 					className='text-xs'
@@ -257,7 +282,9 @@ function ReasoningEffortBars({
 					onSelect={(event) => event.preventDefault()}
 					onCheckedChange={(checked) => onChange(checked ? efforts : [])}
 				>
-					<LocalizedText text={"All "} />{efforts.length} <LocalizedText text={"efforts "} /></DropdownMenuCheckboxItem>
+					<LocalizedText text={translateSettingsTemplate('All ')} />
+					{efforts.length} <LocalizedText text={translateSettingsTemplate('efforts ')} />
+				</DropdownMenuCheckboxItem>
 				<DropdownMenuSeparator />
 				{efforts.map((effort) => (
 					<DropdownMenuCheckboxItem
@@ -293,14 +320,24 @@ function describePickedEfforts(
 function ModelCostHint({ stats }: { stats: TestModelStats | undefined }) {
 	const { t } = useLocale();
 	if (!stats || stats.averageCost === null) {
-		return <span className='min-w-24 shrink-0 text-right text-muted-foreground'><LocalizedText text={"no history yet"} /></span>;
+		return (
+			<span className='min-w-24 shrink-0 text-right text-muted-foreground'>
+				<LocalizedText text={t('no history yet')} />
+			</span>
+		);
 	}
 	return (
 		<SimpleTooltip
-			content={formatLocaleText(t, 'Average cost of one answer with this model, over its {0} answers of the last 30 days.', [stats.attempts])}
+			content={formatLocaleText(
+				t,
+				'Average cost of one answer with this model, over its {0} answers of the last 30 days.',
+				[stats.attempts],
+			)}
 		>
 			<span className='min-w-24 shrink-0 cursor-help text-right text-muted-foreground tabular-nums'>
-				{formatUnitCost(stats.averageCost)}<LocalizedText text={"/question "} /></span>
+				{formatUnitCost(stats.averageCost)}
+				<LocalizedText text={t('/question ')} />
+			</span>
 		</SimpleTooltip>
 	);
 }
@@ -321,7 +358,7 @@ function NumberStepper({ label, value, max, onChange }: NumberStepperProps) {
 				size='icon-sm'
 				variant='ghost'
 				className='size-6 rounded-r-none'
-				aria-label={formatLocaleText(translateSettingsTemplate, "Decrease {0}", [label.toLowerCase()])}
+				aria-label={formatLocaleText(translateSettingsTemplate, 'Decrease {0}', [label.toLowerCase()])}
 				disabled={value <= 1}
 				onClick={() => onChange(value - 1)}
 			>
@@ -335,7 +372,7 @@ function NumberStepper({ label, value, max, onChange }: NumberStepperProps) {
 				size='icon-sm'
 				variant='ghost'
 				className='size-6 rounded-l-none'
-				aria-label={formatLocaleText(translateSettingsTemplate, "Increase {0}", [label.toLowerCase()])}
+				aria-label={formatLocaleText(translateSettingsTemplate, 'Increase {0}', [label.toLowerCase()])}
 				disabled={value >= max}
 				onClick={() => onChange(value + 1)}
 			>
@@ -379,22 +416,27 @@ function RunEstimate({
 	return (
 		<div className='mx-3 mb-1 rounded-md bg-muted/60 px-2.5 py-2'>
 			<span className='font-medium'>
-				<LocalizedText text={'{0} answers'} values={[attemptCount]} />
+				<LocalizedText text={t('{0} answers')} values={[attemptCount]} />
 			</span>
 			<span className='text-muted-foreground'>
 				{' '}
-				= <LocalizedText text={'{0} tests'} values={[testCount]} /> × <LocalizedText text={'{0} models'} values={[models.length]} />
-				{modelRunCount > models.length && <LocalizedText text={' ({0} with their efforts)'} values={[modelRunCount]} />}
+				= <LocalizedText text={t('{0} tests')} values={[testCount]} /> ×{' '}
+				<LocalizedText text={t('{0} models')} values={[models.length]} />
+				{modelRunCount > models.length && (
+					<LocalizedText text={t(' ({0} with their efforts)')} values={[modelRunCount]} />
+				)}
 				{attempts > 1 && ` × ${attempts}`}
-				{variantCount > 1 && <LocalizedText text={" × 2 contexts"} />}
+				{variantCount > 1 && <LocalizedText text={t(' × 2 contexts')} />}
 			</span>
 			<div className='text-muted-foreground'>
 				{isEstimated ? (
 					<>
-						≈ <span className='font-medium text-foreground'>${cost.toFixed(2)}</span> <LocalizedText text={"· about"} />{' '}
-						{Math.max(1, Math.round(durationMs / 60_000))} <LocalizedText text={"min, from the recent runs "} /></>
+						≈ <span className='font-medium text-foreground'>${cost.toFixed(2)}</span>{' '}
+						<LocalizedText text={t('· about')} /> {Math.max(1, Math.round(durationMs / 60_000))}{' '}
+						<LocalizedText text={t('min, from the recent runs ')} />
+					</>
 				) : (
-					<LocalizedText text={'No estimate: some models have not run yet.'} />
+					<LocalizedText text={t('No estimate: some models have not run yet.')} />
 				)}
 			</div>
 		</div>

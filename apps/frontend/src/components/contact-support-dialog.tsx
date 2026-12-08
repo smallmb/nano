@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { TRPCClientError } from '@trpc/client';
 import { ArrowRight, Check, Copy, Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -18,6 +19,7 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { trpcClient } from '@/main';
 
 export function ContactSupportButton({ children }: { children: ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 	const [open, setOpen] = useState(false);
 	const [request, setRequest] = useState('');
@@ -88,10 +90,14 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 					<div className='flex flex-col items-center text-center'>
 						<DialogHeader className='items-center gap-3'>
 							<DialogTitle className='font-borna text-xl font-medium tracking-tight'>
-								Request sent
+								<LocalizedText text={translateVisible('Request sent')} />
 							</DialogTitle>
 							<DialogDescription className='max-w-sm text-center leading-relaxed'>
-								Thanks for reaching out. We’ll reply to the email associated with your account.
+								<LocalizedText
+									text={translateVisible(
+										'Thanks for reaching out. We’ll reply to the email associated with your account.',
+									)}
+								/>
 							</DialogDescription>
 						</DialogHeader>
 						<Button
@@ -101,27 +107,31 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 							onClick={() => setOpen(false)}
 						>
 							<Check />
-							Done
+							<LocalizedText text={translateVisible('Done')} />
 						</Button>
 					</div>
 				) : (
 					<>
 						<DialogHeader>
 							<DialogTitle className='font-borna text-xl font-medium tracking-tight'>
-								How can we help?
+								<LocalizedText text={translateVisible('How can we help?')} />
 							</DialogTitle>
 							<DialogDescription className='sr-only'>
-								Describe your issue in the support request field.
+								<LocalizedText
+									text={translateVisible('Describe your issue in the support request field.')}
+								/>
 							</DialogDescription>
 						</DialogHeader>
 						<form className='mt-4 flex flex-col gap-4' onSubmit={handleSubmit}>
 							<div>
 								<Textarea
-									aria-label='Support request'
+									aria-label={translateVisible('Support request')}
 									autoFocus
 									className='min-h-36 resize-y rounded-2xl border-violet/20 bg-panel px-4 py-3 shadow-none focus-visible:border-violet/50 focus-visible:ring-violet/15'
 									maxLength={5000}
-									placeholder='Tell us what happened, what you expected, and anything else that could help…'
+									placeholder={translateVisible(
+										'Tell us what happened, what you expected, and anything else that could help…',
+									)}
 									required
 									value={request}
 									onChange={(event) => setRequest(event.target.value)}
@@ -139,7 +149,11 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 								<div className='flex flex-col items-end gap-2'>
 									{copyFailed && (
 										<p className='text-sm text-destructive' role='alert'>
-											We couldn’t copy your request. Select the text above and copy it manually.
+											<LocalizedText
+												text={translateVisible(
+													'We couldn’t copy your request. Select the text above and copy it manually.',
+												)}
+											/>
 										</p>
 									)}
 									<div className='flex flex-wrap justify-end gap-2'>
@@ -151,7 +165,9 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 											onClick={handleCopyRequest}
 										>
 											{isCopied ? <Check className='size-4' /> : <Copy className='size-4' />}
-											{isCopied ? 'Copied' : 'Copy request'}
+											<LocalizedText
+												text={translateVisible(isCopied ? 'Copied' : 'Copy request')}
+											/>
 										</Button>
 										<Button
 											asChild
@@ -160,7 +176,7 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 											className='rounded-full px-7'
 										>
 											<a href={buildSupportMailto()}>
-												Open email app
+												<LocalizedText text={translateVisible('Open email app')} />
 												<ArrowRight className='size-4' />
 											</a>
 										</Button>
@@ -175,7 +191,9 @@ export function ContactSupportButton({ children }: { children: ReactNode }) {
 									disabled={isPending || !request.trim()}
 								>
 									{isPending && <Loader2 className='animate-spin' />}
-									{isPending ? 'Sending…' : 'Send to support'}
+									<LocalizedText
+										text={translateVisible(isPending ? 'Sending…' : 'Send to support')}
+									/>
 									{!isPending && <ArrowRight className='size-4' />}
 								</Button>
 							)}

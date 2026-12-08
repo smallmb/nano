@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import type { UIMessage } from '@nao/backend/chat';
@@ -10,6 +11,7 @@ import { checkAssistantMessageHasContent } from '@/lib/ai';
 import { isConversationFeedbackNavigationAllowed } from '@/lib/conversation-feedback-navigation';
 
 export function ChatHeaderFeedback({ chatId }: { chatId: string }) {
+	const { t: translateVisible } = useLocale();
 	const [dialogVote, setDialogVote] = useState<FeedbackVote>('down');
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [celebration, setCelebration] = useState<{ vote: FeedbackVote; key: number } | null>(null);
@@ -37,7 +39,7 @@ export function ChatHeaderFeedback({ chatId }: { chatId: string }) {
 
 	return (
 		<>
-			<div className='flex items-center' aria-label='Conversation feedback'>
+			<div className='flex items-center' aria-label={translateVisible('Conversation feedback')}>
 				{FEEDBACK_VOTES.map((vote) => (
 					<FeedbackButton
 						key={vote}

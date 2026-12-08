@@ -49,20 +49,19 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 	const isCancelling = cancellingRunId === run?.id && (run?.status === 'queued' || run?.status === 'running');
 	const isCompletedWithErrors = run?.status === 'completed_with_errors';
 	const error = startSync.error?.message ?? cancelSync.error?.message ?? run?.error ?? syncState.error?.message;
-	const activityLabel =
-		isSyncing
-			? null
-			: syncingBy
-				? formatLocaleText(t, 'Project is currently being synced by {0}', [syncingBy])
-				: lastSyncedAt
-					? formatLocaleText(
+	const activityLabel = isSyncing
+		? null
+		: syncingBy
+			? formatLocaleText(t, 'Project is currently being synced by {0}', [syncingBy])
+			: lastSyncedAt
+				? formatLocaleText(
 						t,
 						lastSyncedBy ? 'Last synced {0} by {1}' : 'Last synced {0}',
 						lastSyncedBy
 							? [formatSyncTimeAgo(getTimeAgo(lastSyncedAt.getTime()).humanReadable, t), lastSyncedBy]
 							: [formatSyncTimeAgo(getTimeAgo(lastSyncedAt.getTime()).humanReadable, t)],
 					)
-					: null;
+				: null;
 
 	useEffect(() => {
 		if (
@@ -105,25 +104,37 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 	return (
 		<div className='flex min-w-0 flex-col gap-3 px-2 py-3'>
 			<p className='break-words pr-2 pl-[13px] text-[11px] text-muted-foreground'>
-				{isAdmin
-					? <LocalizedText text={"Refresh this project's configured databases, repositories, and documentation."} />
-					: <LocalizedText text={"Only project admins can start or stop a sync. You can view its status here."} />}
+				{isAdmin ? (
+					<LocalizedText
+						text={t("Refresh this project's configured databases, repositories, and documentation.")}
+					/>
+				) : (
+					<LocalizedText
+						text={t('Only project admins can start or stop a sync. You can view its status here.')}
+					/>
+				)}
 			</p>
 			{run && syncState.data?.available && isAdmin && (
 				<div className='mx-2 min-w-0 overflow-hidden rounded-md border border-white/10 bg-zinc-950 shadow-sm'>
 					<div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-white/10 px-2.5 py-1.5'>
 						<div className='flex min-w-0 items-center gap-1.5 text-[10px] text-zinc-400'>
-							<Terminal className='size-3' /><LocalizedText text={"nao sync"} /></div>
+							<Terminal className='size-3' />
+							<LocalizedText text={t('nao sync')} />
+						</div>
 						<div className='flex shrink-0 items-center gap-1.5 text-[10px]'>
 							{isCancelling ? (
 								<>
 									<span className='size-1.5 animate-pulse rounded-full bg-violet' />
-									<span className='text-zinc-400'><LocalizedText text={"Cancelling"} /></span>
+									<span className='text-zinc-400'>
+										<LocalizedText text={t('Cancelling')} />
+									</span>
 								</>
 							) : isSyncing ? (
 								<>
 									<span className='size-1.5 animate-pulse rounded-full bg-violet' />
-									<span className='text-zinc-400'><LocalizedText text={"Running"} /></span>
+									<span className='text-zinc-400'>
+										<LocalizedText text={t('Running')} />
+									</span>
 									<button
 										type='button'
 										className='ml-1 text-zinc-500 hover:text-zinc-200'
@@ -132,27 +143,37 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 											setCancellingRunId(run.id);
 											cancelSync.mutate();
 										}}
-									><LocalizedText text={"Stop"} /></button>
+									>
+										<LocalizedText text={t('Stop')} />
+									</button>
 								</>
 							) : isCompletedWithErrors ? (
 								<>
 									<CircleDot className='size-3 text-amber-400' />
-									<span className='text-amber-400'><LocalizedText text={"Completed with errors"} /></span>
+									<span className='text-amber-400'>
+										<LocalizedText text={t('Completed with errors')} />
+									</span>
 								</>
 							) : isFailed ? (
 								<>
 									<CircleAlert className='size-3 text-red-400' />
-									<span className='text-red-400'><LocalizedText text={"Failed"} /></span>
+									<span className='text-red-400'>
+										<LocalizedText text={t('Failed')} />
+									</span>
 								</>
 							) : isCancelled ? (
 								<>
 									<X className='size-3' />
-									<span><LocalizedText text={"Cancelled"} /></span>
+									<span>
+										<LocalizedText text={t('Cancelled')} />
+									</span>
 								</>
 							) : (
 								<>
 									<CheckCircle2 className='size-3 text-emerald-400' />
-									<span className='text-emerald-400'><LocalizedText text={"Complete"} /></span>
+									<span className='text-emerald-400'>
+										<LocalizedText text={t('Complete')} />
+									</span>
 								</>
 							)}
 						</div>
@@ -170,13 +191,16 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 						{isCancelling ? (
 							<>
 								{run.logs ? `${run.logs}\n` : ''}
-								<LocalizedText text={'Cancelling sync... This may take a minute.'} />
+								<LocalizedText text={t('Cancelling sync... This may take a minute.')} />
 							</>
-						) : run.logs || (
-							isSyncing
-								? <LocalizedText text={'Waiting for sync to start...'} />
-								: <LocalizedText text={'No logs available.'} />
-							)}
+						) : (
+							run.logs ||
+							(isSyncing ? (
+								<LocalizedText text={t('Waiting for sync to start...')} />
+							) : (
+								<LocalizedText text={t('No logs available.')} />
+							))
+						)}
 					</pre>
 				</div>
 			)}
@@ -190,9 +214,7 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 				</p>
 			)}
 			<div className='flex flex-wrap items-center justify-end gap-2 px-2'>
-				<span className='min-w-0 flex-1 break-words text-[10px] text-muted-foreground'>
-					{activityLabel}
-				</span>
+				<span className='min-w-0 flex-1 break-words text-[10px] text-muted-foreground'>{activityLabel}</span>
 				{isAdmin && (
 					<Button
 						type='button'
@@ -207,7 +229,13 @@ export function CloudSyncPanel({ isAdmin }: { isAdmin: boolean }) {
 							startSync.mutate();
 						}}
 					>
-						{isComplete ? <LocalizedText text={"Sync again"} /> : isFailed || isCompletedWithErrors ? <LocalizedText text={"Retry sync"} /> : <LocalizedText text={"Sync project"} />}
+						{isComplete ? (
+							<LocalizedText text={t('Sync again')} />
+						) : isFailed || isCompletedWithErrors ? (
+							<LocalizedText text={t('Retry sync')} />
+						) : (
+							<LocalizedText text={t('Sync project')} />
+						)}
 					</Button>
 				)}
 			</div>

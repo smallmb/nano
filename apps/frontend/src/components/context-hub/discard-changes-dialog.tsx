@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -19,17 +20,26 @@ export function DiscardChangesDialog({
 	onKeepEditing: () => void;
 	onDiscard: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onKeepEditing()}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+					<AlertDialogTitle>
+						<LocalizedText text={translateVisible('Discard unsaved changes?')} />
+					</AlertDialogTitle>
 					<AlertDialogDescription>
-						You have edits that are not saved yet. Continuing will discard them.
+						<LocalizedText
+							text={translateVisible(
+								'You have edits that are not saved yet. Continuing will discard them.',
+							)}
+						/>
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>Keep editing</AlertDialogCancel>
+					<AlertDialogCancel>
+						<LocalizedText text={translateVisible('Keep editing')} />
+					</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						onClick={(event) => {
@@ -37,7 +47,7 @@ export function DiscardChangesDialog({
 							onDiscard();
 						}}
 					>
-						Discard changes
+						<LocalizedText text={translateVisible('Discard changes')} />
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

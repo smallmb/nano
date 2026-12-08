@@ -62,17 +62,31 @@ export function UserGroupRowSecurity({
 		<section className='flex flex-col gap-4'>
 			<div className='flex items-start justify-between gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Record access"} /></h3>
-					<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"Choose which records this group can see. Tables without a rule show no records."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={t('Record access')} />
+					</h3>
+					<p className='mt-1 text-xs text-muted-foreground'>
+						<LocalizedText
+							text={t('Choose which records this group can see. Tables without a rule show no records.')}
+						/>
+					</p>
 				</div>
 				{!isLicensed && <UpgradeToEnterprise />}
 			</div>
 			{registry.tables.length === 0 ? (
-				<p className='rounded-md bg-muted/40 p-3 text-sm text-muted-foreground'><LocalizedText text={"No record access rules are configured in project Data protection."} /></p>
+				<p className='rounded-md bg-muted/40 p-3 text-sm text-muted-foreground'>
+					<LocalizedText text={t('No record access rules are configured in project Data protection.')} />
+				</p>
 			) : accessibleRegistry.tables.length === 0 ? (
-				<p className='rounded-md bg-muted/40 p-3 text-sm text-muted-foreground'><LocalizedText text={"No tables with record rules are available to this group."} /></p>
+				<p className='rounded-md bg-muted/40 p-3 text-sm text-muted-foreground'>
+					<LocalizedText text={t('No tables with record rules are available to this group.')} />
+				</p>
 			) : (
-				<div className='flex flex-col divide-y rounded-lg border' role='region' aria-label={t("Table row policies")}>
+				<div
+					className='flex flex-col divide-y rounded-lg border'
+					role='region'
+					aria-label={t('Table row policies')}
+				>
 					{accessibleRegistry.tables.map((table) => (
 						<TablePolicyEditor
 							key={rowSecurityTableKey(table)}
@@ -165,9 +179,16 @@ function TablePolicyEditor({
 			<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
 				<div className='min-w-0 flex-1'>
 					<p className='truncate text-sm font-medium'>
-						{showTableName ? `${table.database}/${table.schema}/${table.table}` : <LocalizedText text={"Records"} />}
+						{showTableName ? (
+							`${table.database}/${table.schema}/${table.table}`
+						) : (
+							<LocalizedText text={translateSettingsTemplate('Records')} />
+						)}
 					</p>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Rule fields: "} />{table.constraintColumns.join(', ')}</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateSettingsTemplate('Rule fields: ')} />
+						{table.constraintColumns.join(', ')}
+					</p>
 				</div>
 				<Select
 					value={policy?.access ?? 'none'}
@@ -190,13 +211,22 @@ function TablePolicyEditor({
 						}
 					}}
 				>
-					<SelectTrigger className='w-full sm:w-52' aria-label={formatLocaleText(translateSettingsTemplate, "Record access for {0}", [table.table])}>
+					<SelectTrigger
+						className='w-full sm:w-52'
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Record access for {0}', [table.table])}
+					>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value='none'><LocalizedText text={"No records"} /></SelectItem>
-						<SelectItem value='predicate'><LocalizedText text={"Only matching records"} /></SelectItem>
-						<SelectItem value='full'><LocalizedText text={"All records"} /></SelectItem>
+						<SelectItem value='none'>
+							<LocalizedText text={translateSettingsTemplate('No records')} />
+						</SelectItem>
+						<SelectItem value='predicate'>
+							<LocalizedText text={translateSettingsTemplate('Only matching records')} />
+						</SelectItem>
+						<SelectItem value='full'>
+							<LocalizedText text={translateSettingsTemplate('All records')} />
+						</SelectItem>
 					</SelectContent>
 				</Select>
 			</div>
@@ -226,12 +256,16 @@ function TablePolicyEditor({
 								className='w-fit rounded-full'
 								disabled={disabled}
 								onClick={() => onChange(createSqlPolicy(table, policy))}
-							><LocalizedText text={"Advanced SQL rule"} /></Button>
+							>
+								<LocalizedText text={translateSettingsTemplate('Advanced SQL rule')} />
+							</Button>
 						</>
 					) : (
 						<>
 							<div className='flex flex-wrap items-center justify-between gap-2'>
-								<p className='text-xs font-medium'><LocalizedText text={"Advanced SQL rule"} /></p>
+								<p className='text-xs font-medium'>
+									<LocalizedText text={translateSettingsTemplate('Advanced SQL rule')} />
+								</p>
 								<Button
 									type='button'
 									variant='ghost-muted'
@@ -239,7 +273,9 @@ function TablePolicyEditor({
 									className='rounded-full'
 									disabled={disabled}
 									onClick={() => onChange(createGuidedPolicy(table))}
-								><LocalizedText text={"Use guided rules"} /></Button>
+								>
+									<LocalizedText text={translateSettingsTemplate('Use guided rules')} />
+								</Button>
 							</div>
 							<SqlPolicyEditor
 								table={table}
@@ -272,7 +308,7 @@ function ConditionCombinatorSelector({
 		<div
 			className='flex rounded-md border bg-muted/30 p-0.5'
 			role='group'
-			aria-label={formatLocaleText(translateSettingsTemplate, "Condition combination for {0}", [table.table])}
+			aria-label={formatLocaleText(translateSettingsTemplate, 'Condition combination for {0}', [table.table])}
 		>
 			{(['and', 'or'] as const).map((value) => (
 				<SegmentButton
@@ -301,6 +337,7 @@ function GuidedPolicyEditor({
 	showValidationErrors: boolean;
 	onChange: (policy: UserGroupTablePolicy) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-2'>
 			{policy.conditions.map((condition, index) => (
@@ -326,7 +363,9 @@ function GuidedPolicyEditor({
 				/>
 			))}
 			{showValidationErrors && policy.conditions.length === 0 && (
-				<p className='text-xs text-destructive'><LocalizedText text={"Add at least one condition."} /></p>
+				<p className='text-xs text-destructive'>
+					<LocalizedText text={translateVisible('Add at least one condition.')} />
+				</p>
 			)}
 			<Button
 				type='button'
@@ -341,7 +380,9 @@ function GuidedPolicyEditor({
 					})
 				}
 			>
-				<Plus /><LocalizedText text={"Add condition"} /></Button>
+				<Plus />
+				<LocalizedText text={translateVisible('Add condition')} />
+			</Button>
 		</div>
 	);
 }
@@ -366,7 +407,7 @@ function SqlPolicyEditor({
 			<Textarea
 				value={policy.predicate}
 				disabled={disabled}
-				aria-label={formatLocaleText(translateSettingsTemplate, "SQL predicate for {0}", [table.table])}
+				aria-label={formatLocaleText(translateSettingsTemplate, 'SQL predicate for {0}', [table.table])}
 				aria-invalid={showValidationErrors && error !== null}
 				className='min-h-20 resize-y font-mono text-xs'
 				placeholder={createSqlExample(table)}
@@ -375,7 +416,13 @@ function SqlPolicyEditor({
 			{showValidationErrors && error ? (
 				<p className='text-xs text-destructive'>{error}</p>
 			) : (
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Enter a WHERE clause. Only configured rule fields may be used."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateSettingsTemplate(
+							'Enter a WHERE clause. Only configured rule fields may be used.',
+						)}
+					/>
+				</p>
 			)}
 		</div>
 	);
@@ -440,7 +487,10 @@ function ConditionEditor({
 				>
 					<SelectTrigger
 						className='w-full sm:min-w-36 sm:flex-1'
-						aria-label={formatLocaleText(translateSettingsTemplate, "Column for {0} condition {1}", [table.table, conditionNumber])}
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Column for {0} condition {1}', [
+							table.table,
+							conditionNumber,
+						])}
 					>
 						<SelectValue />
 					</SelectTrigger>
@@ -465,7 +515,10 @@ function ConditionEditor({
 				>
 					<SelectTrigger
 						className='w-full sm:w-52'
-						aria-label={formatLocaleText(translateSettingsTemplate, "Operator for {0} condition {1}", [table.table, conditionNumber])}
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Operator for {0} condition {1}', [
+							table.table,
+							conditionNumber,
+						])}
 					>
 						<SelectValue />
 					</SelectTrigger>
@@ -481,9 +534,12 @@ function ConditionEditor({
 					<Input
 						value={condition.value ?? ''}
 						disabled={disabled}
-						aria-label={formatLocaleText(translateSettingsTemplate, "Value for {0} condition {1}", [table.table, conditionNumber])}
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Value for {0} condition {1}', [
+							table.table,
+							conditionNumber,
+						])}
 						aria-invalid={showValidationErrors && error !== null}
-						placeholder={isListOperator(condition.operator) ? t("value 1, value 2") : t("Enter value")}
+						placeholder={isListOperator(condition.operator) ? t('value 1, value 2') : t('Enter value')}
 						className='w-full sm:min-w-36 sm:flex-1'
 						onChange={(event) => onChange({ ...condition, value: event.target.value })}
 					/>
@@ -494,7 +550,10 @@ function ConditionEditor({
 					size='icon-sm'
 					className='self-end rounded-full sm:self-auto'
 					disabled={disabled}
-					aria-label={formatLocaleText(translateSettingsTemplate, "Remove condition {0} from {1}", [conditionNumber, table.table])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Remove condition {0} from {1}', [
+						conditionNumber,
+						table.table,
+					])}
 					onClick={onRemove}
 				>
 					<X />

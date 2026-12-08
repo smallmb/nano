@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from '@tanstack/react-router';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -74,6 +75,7 @@ export function ContextFileTreeView({
 	/** Absent for people who only get the doc view. */
 	onSwitchView?: (view: ContextHubView, openPath: string | null) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const isCloud = useIsCloud();
@@ -511,9 +513,11 @@ export function ContextFileTreeView({
 									</div>
 								) : fileTree.isError ? (
 									<div className='flex flex-col items-center justify-center h-32 text-muted-foreground text-sm gap-2'>
-										<p>Failed to load files</p>
+										<p>
+											<LocalizedText text={translateVisible('Failed to load files')} />
+										</p>
 										<Button variant='outline' size='sm' onClick={() => fileTree.refetch()}>
-											Retry
+											<LocalizedText text={translateVisible('Retry')} />
 										</Button>
 									</div>
 								) : (
@@ -589,7 +593,7 @@ export function ContextFileTreeView({
 						>
 							<div className='flex h-full flex-col bg-background'>
 								{openedFileTabs.paths.length > 0 && (
-									<TabBar label='Opened files'>
+									<TabBar label={translateVisible('Opened files')}>
 										<SortableTabs
 											paths={openedFileTabs.paths}
 											activePath={shownFilePath}
@@ -711,17 +715,24 @@ function DiscardChangesDialog({
 	onOpenChange: (open: boolean) => void;
 	onDiscard: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+					<AlertDialogTitle>
+						<LocalizedText text={translateVisible('Discard unsaved changes?')} />
+					</AlertDialogTitle>
 					<AlertDialogDescription>
-						Continuing will discard the changes you made to this file.
+						<LocalizedText
+							text={translateVisible('Continuing will discard the changes you made to this file.')}
+						/>
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>Keep editing</AlertDialogCancel>
+					<AlertDialogCancel>
+						<LocalizedText text={translateVisible('Keep editing')} />
+					</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						onClick={(event) => {
@@ -729,7 +740,7 @@ function DiscardChangesDialog({
 							onDiscard();
 						}}
 					>
-						Discard changes
+						<LocalizedText text={translateVisible('Discard changes')} />
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

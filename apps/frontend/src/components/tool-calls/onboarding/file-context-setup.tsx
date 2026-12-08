@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	BUSINESS_CONTEXT_FILE_ACCEPT,
 	BUSINESS_CONTEXT_FILE_EXTENSIONS,
@@ -25,6 +26,7 @@ interface FileContextSetupProps {
 }
 
 export function FileContextSetup({ files, disabled, error, onFilesChange, onProcessingChange }: FileContextSetupProps) {
+	const { t: translateVisible } = useLocale();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [isDragging, setIsDragging] = useState(false);
 	const [rejection, setRejection] = useState<string | null>(null);
@@ -122,12 +124,16 @@ export function FileContextSetup({ files, disabled, error, onFilesChange, onProc
 				</div>
 				<div className='min-w-0 flex-1'>
 					<div className='flex items-center gap-2'>
-						<h3 className='text-sm font-medium'>Files</h3>
+						<h3 className='text-sm font-medium'>
+							<LocalizedText text={translateVisible('Files')} />
+						</h3>
 						<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-							Optional
+							<LocalizedText text={translateVisible('Optional')} />
 						</Badge>
 					</div>
-					<p className='text-xs text-muted-foreground'>Add Markdown or text documents as business context.</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Add Markdown or text documents as business context.')} />
+					</p>
 				</div>
 				<Button
 					type='button'
@@ -136,7 +142,7 @@ export function FileContextSetup({ files, disabled, error, onFilesChange, onProc
 					onClick={() => inputRef.current?.click()}
 					disabled={disabled}
 				>
-					Add files
+					<LocalizedText text={translateVisible('Add files')} />
 				</Button>
 				<input
 					ref={inputRef}
@@ -144,7 +150,7 @@ export function FileContextSetup({ files, disabled, error, onFilesChange, onProc
 					accept={BUSINESS_CONTEXT_FILE_ACCEPT}
 					multiple
 					disabled={disabled}
-					aria-label='Upload business context files'
+					aria-label={translateVisible('Upload business context files')}
 					className='sr-only'
 					onChange={(event) => {
 						if (event.target.files) {
@@ -161,10 +167,13 @@ export function FileContextSetup({ files, disabled, error, onFilesChange, onProc
 					isDragging && 'border-primary text-foreground',
 				)}
 			>
-				{isDragging ? 'Drop files here' : 'Drop .md or .txt files here'}
+				<LocalizedText
+					text={translateVisible(isDragging ? 'Drop files here' : 'Drop .md or .txt files here')}
+				/>
 				<span className='ml-1 text-muted-foreground/70'>
-					· {MAX_BUSINESS_CONTEXT_FILE_SIZE_MB} MB each · {MAX_BUSINESS_CONTEXT_FILES} files /{' '}
-					{MAX_BUSINESS_CONTEXT_TOTAL_SIZE_MB} MB total
+					· {MAX_BUSINESS_CONTEXT_FILE_SIZE_MB} <LocalizedText text={translateVisible(' MB each · ')} />
+					{MAX_BUSINESS_CONTEXT_FILES} <LocalizedText text={translateVisible(' files /')} />{' '}
+					{MAX_BUSINESS_CONTEXT_TOTAL_SIZE_MB} <LocalizedText text={translateVisible(' MB total')} />
 				</span>
 			</div>
 

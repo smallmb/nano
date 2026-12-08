@@ -117,21 +117,23 @@ export function Login() {
 	return (
 		<AuthForm
 			form={form}
-			title={
+			title={t(
 				pendingEmail
 					? 'Check your inbox'
 					: challengeMethod
 						? 'Two-factor authentication'
 						: isSsoMode
 							? 'Log in with SSO'
-							: 'Log in'
-			}
-			submitText='Log in'
+							: 'Log in',
+			)}
+			submitText={t('Log in')}
 			serverError={serverError}
 			displaySocialProviders={isFirstStep && !isSsoMode}
 			socialCallbackUrl={oauthAuthorizeUrl ?? safeRedirect ?? undefined}
 			displayEmailPasswordForm={isUserLoginEnabled}
-			emailPasswordDisabledMessage='Email and password login is disabled. Use a configured sign-in provider to continue.'
+			emailPasswordDisabledMessage={t(
+				'Email and password login is disabled. Use a configured sign-in provider to continue.',
+			)}
 			content={
 				pendingEmail ? (
 					<EmailVerificationPending
@@ -173,15 +175,15 @@ export function Login() {
 				form={form}
 				name='email'
 				type='email'
-				title={t("Email")}
-				placeholder={t("joe@gmail.com")}
+				title={t('Email')}
+				placeholder={t('joe@gmail.com')}
 				className='mb-4'
 			/>
 			<FormTextField
 				form={form}
 				name='password'
 				type='password'
-				title={t("Password")}
+				title={t('Password')}
 				className={isUserLoginEnabled && isSmtpSetup.data ? 'mb-2' : 'mb-8'}
 			/>
 			{isUserLoginEnabled && isSmtpSetup.data && (
@@ -243,7 +245,7 @@ function SsoSignInForm({ callbackURL, onError }: { callbackURL: string; onError:
 				type='email'
 				required
 				autoFocus
-				placeholder={t("you@company.com")}
+				placeholder={t('you@company.com')}
 				value={email}
 				onChange={(event) => setEmail(event.target.value)}
 			/>

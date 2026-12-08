@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { RotateCcw, TriangleAlert } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -45,6 +46,7 @@ export function OnboardingProgress({
 	warehouseStatus?: WarehouseProvisioningStatus;
 	canRestart?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const progress = useOnboardingProgress();
 	const steps = progress ? ONBOARDING_STEPS[progress.flow] : [''];
 	const completedSteps = getCompletedSteps(progress, steps.length, complete, warehouseStatus);
@@ -52,7 +54,9 @@ export function OnboardingProgress({
 	return (
 		<div className='flex flex-col'>
 			<div className='mb-2 flex items-center justify-between gap-4'>
-				<span className='text-sm font-medium'>Onboarding progress</span>
+				<span className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Onboarding progress')} />
+				</span>
 				<div className='flex min-w-0 items-center gap-3'>
 					<span className='text-xs text-muted-foreground'>
 						{progress ? `${completedSteps} of ${steps.length} complete` : 'Choose your setup path'}
@@ -62,7 +66,7 @@ export function OnboardingProgress({
 			</div>
 			<div
 				role='progressbar'
-				aria-label='Onboarding progress'
+				aria-label={translateVisible('Onboarding progress')}
 				aria-valuemin={0}
 				aria-valuemax={steps.length}
 				aria-valuenow={completedSteps}
@@ -86,6 +90,7 @@ export function OnboardingProgress({
 }
 
 function RestartOnboardingControl() {
+	const { t: translateVisible } = useLocale();
 	const { isRunning } = useAgentContext();
 	const { restart, isPending, error } = useRestartOnboarding();
 	const [isConfirming, setIsConfirming] = useState(false);
@@ -101,13 +106,13 @@ function RestartOnboardingControl() {
 				onClick={() => setIsConfirming(true)}
 			>
 				<RotateCcw className='size-3' />
-				Start over
+				<LocalizedText text={translateVisible('Start over')} />
 			</Button>
 		);
 	}
 
 	return (
-		<div role='group' aria-label='Restart the onboarding' className='flex items-center gap-1.5'>
+		<div role='group' aria-label={translateVisible('Restart the onboarding')} className='flex items-center gap-1.5'>
 			<span className={cn('truncate text-xs', error ? 'text-destructive' : 'text-muted-foreground')}>
 				{error ? error.message : 'Cancel the current setup and start over?'}
 			</span>
@@ -118,7 +123,7 @@ function RestartOnboardingControl() {
 				disabled={isPending}
 				onClick={() => setIsConfirming(false)}
 			>
-				Keep going
+				<LocalizedText text={translateVisible('Keep going')} />
 			</Button>
 			<Button
 				variant='destructive'
@@ -128,7 +133,7 @@ function RestartOnboardingControl() {
 				disabled={isPending || isRunning}
 				onClick={() => restart().catch(console.error)}
 			>
-				Start over
+				<LocalizedText text={translateVisible('Start over')} />
 			</Button>
 		</div>
 	);
@@ -143,6 +148,7 @@ export function WarehouseProvisioningWarnings({
 }: {
 	warnings?: Array<{ source: string; message: string }> | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (!warnings?.length) {
 		return null;
 	}
@@ -155,7 +161,9 @@ export function WarehouseProvisioningWarnings({
 			<div className='flex items-start gap-2'>
 				<TriangleAlert className='mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400' />
 				<div className='space-y-1'>
-					<p className='text-xs font-medium'>Some optional business context was not synced</p>
+					<p className='text-xs font-medium'>
+						<LocalizedText text={translateVisible('Some optional business context was not synced')} />
+					</p>
 					<ul className='space-y-0.5 text-xs text-muted-foreground'>
 						{warnings.map((warning) => (
 							<li key={warning.source}>{warning.message}</li>

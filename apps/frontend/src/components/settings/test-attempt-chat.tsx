@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 
 import type { TestRunResult } from '@/components/settings/test-run-types';
@@ -14,11 +14,13 @@ import { trpc } from '@/main';
 const REPLAY_CONTENT_CLASS = 'px-3 py-3 [zoom:0.85]';
 
 export function AttemptAnswer({ result }: { result: TestRunResult }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-h-0 flex-1 flex-col'>
 			{result.errorMessage && (
 				<p className='shrink-0 border-b bg-destructive/5 px-3 py-1.5 text-destructive'>
-					<LocalizedText text={"The attempt failed before it could answer: "} />{result.errorMessage}
+					<LocalizedText text={translateVisible('The attempt failed before it could answer: ')} />
+					{result.errorMessage}
 				</p>
 			)}
 			{result.chatId ? (
@@ -60,13 +62,16 @@ function AttemptChat({ chatId, result }: { chatId: string; result: TestRunResult
 
 /** The answer text the run stored, for attempts whose chat is gone or cannot be opened. */
 function RecordedAnswer({ result }: { result: TestRunResult }) {
+	const { t: translateVisible } = useLocale();
 	const answer = result.details?.responseText;
 	return (
 		<div className='min-h-0 flex-1 overflow-auto p-3 text-sm'>
 			{answer ? (
 				<StreamingMarkdown text={answer} />
 			) : (
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"No answer recorded."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('No answer recorded.')} />
+				</p>
 			)}
 		</div>
 	);

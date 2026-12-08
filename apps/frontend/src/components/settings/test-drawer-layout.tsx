@@ -68,9 +68,12 @@ export function RecentRunsHeader({
 	filters: RunFilters;
 	onChange: (filters: RunFilters) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<PanelHeader>
-			<span className='text-[10px] font-medium tracking-wide uppercase'><LocalizedText text={"Recent runs"} /></span>
+			<span className='text-[10px] font-medium tracking-wide uppercase'>
+				<LocalizedText text={translateVisible('Recent runs')} />
+			</span>
 			<RunFilterMenu filters={filters} onChange={onChange} />
 		</PanelHeader>
 	);
@@ -78,12 +81,17 @@ export function RecentRunsHeader({
 
 /** Heads the runs going on or waiting, with the threads they use when the project caps them. */
 export function InProgressRunsHeader({ queue }: { queue: RunQueue }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<PanelHeader className='justify-between'>
-			<span className='text-[10px] font-medium tracking-wide uppercase'><LocalizedText text={"In progress"} /></span>
+			<span className='text-[10px] font-medium tracking-wide uppercase'>
+				<LocalizedText text={translateVisible('In progress')} />
+			</span>
 			{queue.maxConcurrentThreads !== null && (
 				<span className='text-[10px] tabular-nums'>
-					{countThreadsInUse(queue)}/{queue.maxConcurrentThreads} <LocalizedText text={"threads "} /></span>
+					{countThreadsInUse(queue)}/{queue.maxConcurrentThreads}{' '}
+					<LocalizedText text={translateVisible('threads ')} />
+				</span>
 			)}
 		</PanelHeader>
 	);
@@ -132,7 +140,7 @@ function RunsColumnResizeHandle() {
 		<div
 			role='separator'
 			aria-orientation='vertical'
-			aria-label={translateSettingsText("Resize the runs column")}
+			aria-label={translateSettingsText('Resize the runs column')}
 			aria-valuenow={width}
 			aria-valuemin={MIN_RUNS_COLUMN_WIDTH}
 			aria-valuemax={MAX_RUNS_COLUMN_WIDTH}

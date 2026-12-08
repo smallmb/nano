@@ -1,4 +1,4 @@
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -132,15 +132,18 @@ export function ModelLeaderboard({ run }: { run: TestRunWithResults }) {
 									<ModelName models={run.models} model={summary} isBold />
 									{summary === mostAccurate && summaries.length > 1 && (
 										<LeaderboardBadge
-											label={translateSettingsText("Most accurate")}
+											label={translateSettingsText('Most accurate')}
 											className='bg-green-600/10 text-green-700 dark:text-green-400'
 										>
-											MA
+											<LocalizedText text={translateSettingsText('MA')} />
 										</LeaderboardBadge>
 									)}
 									{summary === bestValue && summary !== mostAccurate && (
-										<LeaderboardBadge label={translateSettingsText("Best value")} className='bg-primary/10 text-primary'>
-											BV
+										<LeaderboardBadge
+											label={translateSettingsText('Best value')}
+											className='bg-primary/10 text-primary'
+										>
+											<LocalizedText text={translateSettingsText('BV')} />
 										</LeaderboardBadge>
 									)}
 								</span>

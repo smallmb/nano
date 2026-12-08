@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { SavedPrompt } from '@nao/backend/saved-prompts';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ interface SavedPromptProps {
 }
 
 export function SavedPromptItem({ prompt, onEdit, onDelete, className }: SavedPromptProps) {
+	const { t: translateVisible } = useLocale();
 	const handleDelete = (e: React.MouseEvent) => {
 		e.stopPropagation();
 		onDelete(prompt.id);
@@ -30,7 +31,9 @@ export function SavedPromptItem({ prompt, onEdit, onDelete, className }: SavedPr
 		>
 			<div className='flex-1 min-w-0'>
 				<div className='flex items-center gap-2'>
-					<span className='text-sm font-medium text-foreground'>{prompt.title || <LocalizedText text={"Untitled Prompt"} />}</span>
+					<span className='text-sm font-medium text-foreground'>
+						{prompt.title || <LocalizedText text={translateVisible('Untitled Prompt')} />}
+					</span>
 				</div>
 				<div className='text-sm text-muted-foreground line-clamp-2'>{prompt.prompt}</div>
 			</div>

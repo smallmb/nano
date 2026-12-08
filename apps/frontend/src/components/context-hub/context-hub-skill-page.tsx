@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Hammer, Inbox, User } from 'lucide-react';
 import { useState } from 'react';
@@ -37,17 +38,18 @@ export function ContextHubSkillPage({
 	newSkillAction,
 	onDirtyChange,
 }: ContextHubSkillPageProps) {
+	const { t: translateVisible } = useLocale();
 	const label = useSkillPageLabel(page);
 
 	return (
 		<div className='flex h-full flex-col'>
 			<TabBar
-				label='Opened skill page'
+				label={translateVisible('Opened skill page')}
 				trailing={
 					page.type !== 'all' && (
 						<span className='flex items-center gap-1.5 px-3 text-xs whitespace-nowrap text-muted-foreground'>
 							<PageIcon page={page} />
-							Stored in nao, not in the context files
+							<LocalizedText text={translateVisible('Stored in nao, not in the context files')} />
 						</span>
 					)
 				}
@@ -69,6 +71,7 @@ export function ContextHubSkillPage({
 
 /** The Context Hub of members whose groups grant personal skills: their skills and the team's, without the files. */
 export function ContextHubSkillsView() {
+	const { t: translateVisible } = useLocale();
 	const [page, setPage] = useState<SkillPage>({ type: 'all' });
 	const [isNewSkillOpen, setIsNewSkillOpen] = useState(false);
 	const [isDirty, setIsDirty] = useState(false);
@@ -79,7 +82,9 @@ export function ContextHubSkillsView() {
 	return (
 		<div className='flex h-full min-h-0'>
 			<aside className='flex w-64 shrink-0 flex-col border-r bg-panel'>
-				<p className='flex h-10 shrink-0 items-center border-b px-4 text-sm font-medium'>Context Hub</p>
+				<p className='flex h-10 shrink-0 items-center border-b px-4 text-sm font-medium'>
+					<LocalizedText text={translateVisible('Context Hub')} />
+				</p>
 				<ContextHubSkillsNavigator skillPage={page} onOpenSkillPage={openPage} onNewSkill={openNewSkill} />
 			</aside>
 			<div className='min-w-0 flex-1 bg-background'>

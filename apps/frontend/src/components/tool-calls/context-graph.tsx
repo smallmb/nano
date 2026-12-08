@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ShowInGraphResult } from '@nao/shared/context-editor';
 import type { ToolCallComponentProps } from '.';
@@ -31,15 +32,17 @@ export const ListGraphNodesToolCall = ({ toolPart }: ToolCallComponentProps) => 
 };
 
 export const GetGraphNodeToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const name = (toolPart.output as { name?: string } | undefined)?.name;
 	if (!isSettled) {
-		return <ToolCallWrapper title='Reading the graph...' />;
+		return <ToolCallWrapper title={translateVisible('Reading the graph...')} />;
 	}
 	return <ToolCallWrapper title={name ? `Read the links of ${name}` : 'Could not find the node'} />;
 };
 
 export const ShowInGraphToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const output = toolPart.output as ShowInGraphResult | undefined;
 	if (!isSettled || !output) {
@@ -52,7 +55,10 @@ export const ShowInGraphToolCall = ({ toolPart }: ToolCallComponentProps) => {
 			badge={highlightedIds.length > 0 ? `${highlightedIds.length}` : undefined}
 		>
 			{output.notFound.length > 0 && (
-				<p className='p-3 text-xs text-muted-foreground'>Not in the graph: {output.notFound.join(', ')}</p>
+				<p className='p-3 text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Not in the graph: ')} />
+					{output.notFound.join(', ')}
+				</p>
 			)}
 		</ToolCallWrapper>
 	);

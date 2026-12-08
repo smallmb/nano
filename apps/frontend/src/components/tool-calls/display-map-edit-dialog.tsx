@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { DEFAULT_MARKER_COLOR, DEFAULT_MARKER_RADIUS } from '@nao/shared';
 import { displayMap } from '@nao/shared/tools';
 import { ArrowRight } from 'lucide-react';
@@ -30,6 +31,7 @@ export function MapConfigEditDialog({
 	description,
 	boundarySource,
 }: MapConfigEditDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const [draft, setDraft] = useState<displayMap.Input>(config);
 	const [primaryHex, setPrimaryHex] = useState(DEFAULT_MARKER_COLOR);
 	const [error, setError] = useState<string | null>(null);
@@ -76,7 +78,9 @@ export function MapConfigEditDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle>Edit map</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Edit map')} />
+					</DialogTitle>
 					<DialogDescription className='text-sm text-muted-foreground font-medium'>
 						{description}
 					</DialogDescription>
@@ -85,20 +89,22 @@ export function MapConfigEditDialog({
 				<form onSubmit={handleSubmit} className='flex flex-col gap-4'>
 					<div className='grid gap-2'>
 						<label htmlFor='map-title' className='text-sm font-semibold text-foreground'>
-							Title
+							<LocalizedText text={translateVisible('Title')} />
 						</label>
 						<Input
 							id='map-title'
 							className='h-8 bg-panel'
 							value={draft.title}
 							onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
-							placeholder='Map title'
+							placeholder={translateVisible('Map title')}
 						/>
 					</div>
 
 					{boundarySource && (
 						<div className='grid gap-2'>
-							<span className='text-sm font-semibold text-foreground'>GeoJSON boundaries</span>
+							<span className='text-sm font-semibold text-foreground'>
+								<LocalizedText text={translateVisible('GeoJSON boundaries')} />
+							</span>
 							{boundarySource.kind === 'url' ? (
 								<Input
 									className='h-8 bg-panel font-mono text-xs'
@@ -163,19 +169,25 @@ export function MapConfigEditDialog({
 								}
 								disabled={!draft.color && !(showRadius && draft.radius)}
 							>
-								Reset
+								<LocalizedText text={translateVisible('Reset')} />
 							</Button>
 						</div>
 					</div>
 
 					{isChoropleth && (
 						<div className='grid gap-2'>
-							<span className='text-sm font-semibold text-foreground'>Scale</span>
+							<span className='text-sm font-semibold text-foreground'>
+								<LocalizedText text={translateVisible('Scale')} />
+							</span>
 							<Select
 								value={draft.color_scale ?? 'linear'}
 								onValueChange={(value) => updateColorScale(value as displayMap.ColorScale)}
 							>
-								<SelectTrigger size='input' aria-label='Color scale' className='bg-panel'>
+								<SelectTrigger
+									size='input'
+									aria-label={translateVisible('Color scale')}
+									className='bg-panel'
+								>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
@@ -198,7 +210,7 @@ export function MapConfigEditDialog({
 							className='rounded-full border'
 							onClick={() => onOpenChange(false)}
 						>
-							Cancel
+							<LocalizedText text={translateVisible('Cancel')} />
 						</Button>
 						<Button
 							variant='primary-gradient'
@@ -207,7 +219,7 @@ export function MapConfigEditDialog({
 							isLoading={isSaving}
 							disabled={isSaving}
 						>
-							Save
+							<LocalizedText text={translateVisible('Save')} />
 						</Button>
 					</DialogFooter>
 				</form>

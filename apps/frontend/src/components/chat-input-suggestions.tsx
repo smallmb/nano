@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MessageSquare, X, ThumbsDown, ThumbsUp, Check, Plug } from 'lucide-react';
 import { FeedbackDialog } from './chat-messages/assistant-message-actions';
@@ -47,12 +48,13 @@ export function ChatInputSuggestions({
 	storyCreationEnabled: boolean;
 	isHidden?: boolean;
 }) {
+	const { t } = useLocale();
 	const { isReadonly } = useAgentContext();
 	const mcpAuth = useMcpAuthSuggestion();
 	const story = useStorySuggestion();
 	const feedback = useConversationFeedback();
 
-	const content = renderSuggestion({ isReadonly, storyCreationEnabled, mcpAuth, story, feedback });
+	const content = renderSuggestion({ isReadonly, storyCreationEnabled, mcpAuth, story, feedback, t });
 	const isCollapsed = isHidden || !content;
 	const { ref, height } = useMeasuredHeight();
 
@@ -98,12 +100,14 @@ function renderSuggestion({
 	mcpAuth,
 	story,
 	feedback,
+	t,
 }: {
 	isReadonly: boolean | undefined;
 	storyCreationEnabled: boolean;
 	mcpAuth: McpAuthSuggestion;
 	story: StorySuggestion;
 	feedback: ConversationFeedback;
+	t: (text: string) => string;
 }) {
 	if (isReadonly) {
 		return null;
@@ -113,7 +117,7 @@ function renderSuggestion({
 		return (
 			<SuggestionCard
 				icon={<Plug className='size-4 text-primary' />}
-				message={`Connect your account to "${mcpAuth.server}" to continue`}
+				message={t('Connect your account to "{0}" to continue').replace('{0}', mcpAuth.server)}
 				description={mcpAuth.error}
 			>
 				<Button
@@ -122,7 +126,7 @@ function renderSuggestion({
 					className='rounded-full text-muted-foreground'
 					onClick={mcpAuth.dismiss}
 				>
-					Not now
+					<LocalizedText text={'Not now'} />
 				</Button>
 				<Button
 					variant='primary-gradient'
@@ -131,7 +135,7 @@ function renderSuggestion({
 					onClick={mcpAuth.connect}
 					disabled={mcpAuth.connecting}
 				>
-					{mcpAuth.connecting ? 'Connecting…' : 'Connect'}
+					{t(mcpAuth.connecting ? 'Connecting…' : 'Connect')}
 				</Button>
 			</SuggestionCard>
 		);
@@ -141,7 +145,7 @@ function renderSuggestion({
 		return (
 			<SuggestionCard
 				icon={<StoryIcon className='size-5 text-primary' />}
-				message='Would you want to create a story?'
+				message={t('Would you want to create a story?')}
 			>
 				<Button
 					variant='ghost'
@@ -149,20 +153,22 @@ function renderSuggestion({
 					className='rounded-full text-muted-foreground'
 					onClick={story.neverPropose}
 				>
-					Do not propose again
+					<LocalizedText text={'Do not propose again'} />
 				</Button>
 				<Button variant='ghost' size='sm' className='rounded-full' onClick={story.dismiss}>
-					No
+					<LocalizedText text={'No'} />
 				</Button>
 				<Button variant='primary-gradient' size='sm' className='rounded-full' onClick={story.accept}>
-					Yes
+					<LocalizedText text={'Yes'} />
 				</Button>
 			</SuggestionCard>
 		);
 	}
 
 	if (feedback.showThanks) {
-		return <SuggestionCard icon={<Check className='size-4 text-primary' />} message='Thanks for your feedback!' />;
+		return (
+			<SuggestionCard icon={<Check className='size-4 text-primary' />} message={t('Thanks for your feedback!')} />
+		);
 	}
 
 	if (feedback.isVisible) {
@@ -170,7 +176,7 @@ function renderSuggestion({
 			<>
 				<SuggestionCard
 					icon={<MessageSquare className='size-4 text-muted-foreground' />}
-					message='How did this conversation go?'
+					message={t('How did this conversation go?')}
 					keepActionsInline
 				>
 					<Button
@@ -179,7 +185,7 @@ function renderSuggestion({
 						className='hover:rounded-full'
 						onClick={() => feedback.openFeedbackDialog('up')}
 						disabled={feedback.isPending}
-						aria-label='Good conversation'
+						aria-label={t('Good conversation')}
 					>
 						<ThumbsUp className='size-4' />
 					</Button>
@@ -189,7 +195,7 @@ function renderSuggestion({
 						className='hover:rounded-full'
 						onClick={() => feedback.openFeedbackDialog('down')}
 						disabled={feedback.isPending}
-						aria-label='Bad conversation'
+						aria-label={t('Bad conversation')}
 					>
 						<ThumbsDown className='size-4' />
 					</Button>
@@ -198,7 +204,7 @@ function renderSuggestion({
 						size='icon-sm'
 						className='hover:rounded-full text-muted-foreground'
 						onClick={feedback.dismiss}
-						aria-label='Dismiss'
+						aria-label={t('Dismiss')}
 					>
 						<X className='size-4' />
 					</Button>

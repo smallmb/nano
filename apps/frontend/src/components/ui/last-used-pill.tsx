@@ -1,6 +1,8 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { cn } from '@/lib/utils';
 
 export function LastUsedPill({ className }: { className?: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<span
 			className={cn(
@@ -9,7 +11,7 @@ export function LastUsedPill({ className }: { className?: string }) {
 				className,
 			)}
 		>
-			Last used
+			<LocalizedText text={translateVisible('Last used')} />
 		</span>
 	);
 }

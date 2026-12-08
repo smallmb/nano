@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -19,6 +20,7 @@ type EmailRecipientsInputProps = {
 
 /** Recipients as removable pills, completed from the project members the user can share with. */
 export function EmailRecipientsInput({ recipients, error, disabled, onChange }: EmailRecipientsInputProps) {
+	const { t: translateVisible } = useLocale();
 	const [draft, setDraft] = useState('');
 	const [isDraftAppended, setIsDraftAppended] = useState(false);
 	const members = useQuery(trpc.automation.listEmailRecipients.queryOptions());
@@ -104,7 +106,7 @@ export function EmailRecipientsInput({ recipients, error, disabled, onChange }: 
 			<CompletionInput
 				value={draft}
 				disabled={disabled}
-				aria-label='Email recipients'
+				aria-label={translateVisible('Email recipients')}
 				aria-describedby={error ? 'automation-email-recipients-error' : undefined}
 				placeholder={tokens.length === 0 ? 'Type a project member’s name or email' : ''}
 				className='h-6 min-w-32 flex-1 border-0 bg-transparent px-1 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent'

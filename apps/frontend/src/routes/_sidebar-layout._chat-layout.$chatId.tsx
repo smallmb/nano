@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Folder, GitFork, Info, TimerIcon, Upload } from 'lucide-react';
 import { SYSTEM_EXAMPLE_PROJECT_ID } from '@nao/shared';
 import type { ForkMetadata, UIMessage } from '@nao/backend/chat';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import type { SelectionData } from '@/components/highlight-bubble';
 import type { Chat } from '@/queries/use-chat-query';
 import { NEW_CHAT_ID } from '@/lib/ai';
@@ -213,7 +213,9 @@ function ChatPage() {
 								{showAutomationLinks && isAutomationRunning && (
 									<Badge variant='secondary' className='gap-1 text-muted-foreground w-fit'>
 										<Spinner className='size-3' />
-										<span>Running...</span>
+										<span>
+											<LocalizedText text={t('Running...')} />
+										</span>
 									</Badge>
 								)}
 								{showAutomationLinks && automationId && (
@@ -231,11 +233,15 @@ function ChatPage() {
 									>
 										<GitFork />
 										<span className='truncate'>
-											{chat.data.forkMetadata.type === 'story' ||
-											chat.data.forkMetadata.type === 'story_selection'
-												? 'Story'
-												: 'Chat'}{' '}
-											thread from{' '}
+											<LocalizedText
+												text={t(
+													chat.data.forkMetadata.type === 'story' ||
+														chat.data.forkMetadata.type === 'story_selection'
+														? 'Story'
+														: 'Chat',
+												)}
+											/>{' '}
+											<LocalizedText text={t('thread from')} />{' '}
 										</span>
 										<span className='text-xs text-foreground'>
 											{chat.data.forkMetadata.authorName}
@@ -313,7 +319,7 @@ function ChatPage() {
 									onboardingComplete ? (
 										<div className='flex flex-col items-center gap-2 pb-4'>
 											<p className='text-center text-sm font-medium text-violet'>
-												Project setup successful!
+												<LocalizedText text={t('Project setup successful!')} />
 											</p>
 											<Button
 												asChild
@@ -325,7 +331,7 @@ function ChatPage() {
 												</Link>
 											</Button>
 											<p className='text-center text-sm text-muted-foreground'>
-												This onboarding conversation is complete.
+												<LocalizedText text={t('This onboarding conversation is complete.')} />
 											</p>
 										</div>
 									) : (

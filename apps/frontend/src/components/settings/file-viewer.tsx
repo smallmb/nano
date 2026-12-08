@@ -134,11 +134,14 @@ export function FileViewer({
 	onReload,
 	rulesPreviewGroups,
 }: FileViewerProps) {
+	const { t: translateVisible } = useLocale();
 	if (!filePath) {
 		return (
 			<div className='flex flex-col items-center justify-center h-full text-muted-foreground gap-2'>
 				<File className='size-10 opacity-20' />
-				<p className='text-sm'><LocalizedText text={"Select a file to view its contents"} /></p>
+				<p className='text-sm'>
+					<LocalizedText text={translateVisible('Select a file to view its contents')} />
+				</p>
 			</div>
 		);
 	}
@@ -154,7 +157,9 @@ export function FileViewer({
 	if (isError || content === undefined || hash === undefined) {
 		return (
 			<div className='flex flex-col items-center justify-center h-full text-muted-foreground gap-2'>
-				<p className='text-sm'><LocalizedText text={"Failed to load file"} /></p>
+				<p className='text-sm'>
+					<LocalizedText text={translateVisible('Failed to load file')} />
+				</p>
 			</div>
 		);
 	}
@@ -488,7 +493,9 @@ function EditableFileViewer({
 					<FileSaveStatus
 						isDirty={isDirty}
 						isSaving={saveMutation.isPending}
-						disabledReason={isSyncWritingFiles ? t("Saving is paused until the project sync finishes.") : null}
+						disabledReason={
+							isSyncWritingFiles ? t('Saving is paused until the project sync finishes.') : null
+						}
 						savedAt={savedAt}
 						onSave={handleSave}
 					/>
@@ -499,7 +506,7 @@ function EditableFileViewer({
 				)}
 				{isMarkdown && hasMarkdownSourceViews && (
 					<SegmentedControl
-						label={t("Markdown view")}
+						label={t('Markdown view')}
 						options={MARKDOWN_VIEWS}
 						value={markdownView}
 						onChange={handleMarkdownViewChange}
@@ -507,7 +514,9 @@ function EditableFileViewer({
 				)}
 				{!isEditable && (
 					<span className='flex shrink-0 items-center gap-1.5'>
-						<Lock className='size-3' /><LocalizedText text={"Read-only"} /></span>
+						<Lock className='size-3' />
+						<LocalizedText text={t('Read-only')} />
+					</span>
 				)}
 			</div>
 			{showRulesPreviewToolbar && (
@@ -526,7 +535,9 @@ function EditableFileViewer({
 						<ErrorMessage message={saveError.message} />
 					</div>
 					{saveError.isConflict && (
-						<Button type='button' variant='outline' size='sm' onClick={() => setIsReloadDialogOpen(true)}><LocalizedText text={"Reload file"} /></Button>
+						<Button type='button' variant='outline' size='sm' onClick={() => setIsReloadDialogOpen(true)}>
+							<LocalizedText text={t('Reload file')} />
+						</Button>
 					)}
 				</div>
 			)}
@@ -567,11 +578,19 @@ function EditableFileViewer({
 			<AlertDialog open={isReloadDialogOpen} onOpenChange={setIsReloadDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle><LocalizedText text={"Reload this file?"} /></AlertDialogTitle>
-						<AlertDialogDescription><LocalizedText text={"The file changed on disk. Reloading it will discard your unsaved changes."} /></AlertDialogDescription>
+						<AlertDialogTitle>
+							<LocalizedText text={t('Reload this file?')} />
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							<LocalizedText
+								text={t('The file changed on disk. Reloading it will discard your unsaved changes.')}
+							/>
+						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={isReloading}><LocalizedText text={"Keep editing"} /></AlertDialogCancel>
+						<AlertDialogCancel disabled={isReloading}>
+							<LocalizedText text={t('Keep editing')} />
+						</AlertDialogCancel>
 						<AlertDialogAction
 							variant='destructive'
 							isLoading={isReloading}
@@ -580,7 +599,9 @@ function EditableFileViewer({
 								event.preventDefault();
 								void handleReload();
 							}}
-						><LocalizedText text={"Discard and reload"} /></AlertDialogAction>
+						>
+							<LocalizedText text={t('Discard and reload')} />
+						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
@@ -607,6 +628,7 @@ function ReadOnlyNote({
 	guidance: FileEditabilityGuidance;
 	onOpenPath: (path: string, kind: 'file' | 'route') => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const handleOpenPath = () => {
 		if (guidance.actionPath) {
 			onOpenPath(guidance.actionPath, guidance.actionKind);
@@ -623,7 +645,7 @@ function ReadOnlyNote({
 					className='ml-1 text-primary underline-offset-4 hover:underline'
 					onClick={handleOpenPath}
 				>
-					{guidance.actionLabel ?? <LocalizedText text={"Open file"} />}
+					{guidance.actionLabel ?? <LocalizedText text={translateVisible('Open file')} />}
 				</button>
 			)}
 		</div>
@@ -663,15 +685,17 @@ function MarkdownPreview({
 	});
 
 	return (
-		<section aria-label={t("Markdown preview")} className='flex h-full min-h-0 flex-col'>
+		<section aria-label={t('Markdown preview')} className='flex h-full min-h-0 flex-col'>
 			<div ref={containerRef} className='relative min-h-0 flex-1 overflow-auto'>
 				{linesHighlight}
 				<div className='max-w-3xl mx-auto px-8 py-6'>
 					{header}
 					{status === 'loading' ? (
-						<p className='text-sm text-muted-foreground'><LocalizedText text={"Loading RULES.md preview access..."} /></p>
+						<p className='text-sm text-muted-foreground'>
+							<LocalizedText text={t('Loading RULES.md preview access...')} />
+						</p>
 					) : status === 'error' ? (
-						<ErrorMessage message='Failed to load RULES.md preview access.' />
+						<ErrorMessage message={t('Failed to load RULES.md preview access.')} />
 					) : error ? (
 						<ErrorMessage message={error} />
 					) : (
@@ -705,10 +729,12 @@ function RulesPreviewToolbar({
 	return (
 		<div
 			role='toolbar'
-			aria-label={t("Rules preview options")}
+			aria-label={t('Rules preview options')}
 			className='flex w-full shrink-0 items-center gap-2 border-b border-border bg-muted/20 px-4 py-1'
 		>
-			<span className='shrink-0 text-xs font-medium text-muted-foreground'><LocalizedText text={"Preview as"} /></span>
+			<span className='shrink-0 text-xs font-medium text-muted-foreground'>
+				<LocalizedText text={t('Preview as')} />
+			</span>
 			<UserGroupPicker
 				groups={groups}
 				selectedGroupIds={selectedGroupIds}
@@ -726,7 +752,7 @@ function FilePathBreadcrumb({ filePath }: { filePath: string }) {
 	const fileName = segments.pop() ?? filePath;
 
 	return (
-		<nav aria-label={t("File path")} title={filePath} className='flex min-w-0 flex-1 items-center gap-1 text-xs'>
+		<nav aria-label={t('File path')} title={filePath} className='flex min-w-0 flex-1 items-center gap-1 text-xs'>
 			<FileExplorerIcon name={fileName} type='file' path={filePath} className='mr-1 size-3 shrink-0' />
 			{segments.map((segment, index) => (
 				<span key={index} className='flex min-w-0 items-center gap-1'>
@@ -740,10 +766,17 @@ function FilePathBreadcrumb({ filePath }: { filePath: string }) {
 }
 
 function TokenEstimate({ count }: { count: number }) {
+	const { t: translateVisible } = useLocale();
 	return (
-		<SimpleTooltip content="Estimated tokens this file uses in the agent's context. It is approximated from the character count, not counted exactly.">
+		<SimpleTooltip
+			content={translateVisible(
+				"Estimated tokens this file uses in the agent's context. It is approximated from the character count, not counted exactly.",
+			)}
+		>
 			<span className='shrink-0 whitespace-nowrap text-muted-foreground tabular-nums'>
-				{formatTokenCount(count)}<LocalizedText text={" tokens"} /></span>
+				{formatTokenCount(count)}
+				<LocalizedText text={translateVisible(' tokens')} />
+			</span>
 		</SimpleTooltip>
 	);
 }

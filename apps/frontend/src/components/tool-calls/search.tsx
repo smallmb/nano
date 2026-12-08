@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { File } from 'lucide-react';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ToolCallComponentProps } from '.';
@@ -5,6 +6,7 @@ import { formatBytes } from '@/lib/utils';
 import { useToolCallContext } from '@/contexts/tool-call';
 
 export const SearchToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'search'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const files = Array.isArray(output) ? output : output?.files || [];
 
@@ -13,10 +15,15 @@ export const SearchToolCall = ({ toolPart: { output, input } }: ToolCallComponen
 			<ToolCallWrapper
 				title={
 					<>
-						Searching <code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{input?.pattern}</code>
+						<LocalizedText text={translateVisible('Searching ')} />
+						<code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{input?.pattern}</code>
 					</>
 				}
-				children={<div className='p-4 text-center text-foreground/50 text-sm'>Searching...</div>}
+				children={
+					<div className='p-4 text-center text-foreground/50 text-sm'>
+						<LocalizedText text={translateVisible('Searching...')} />
+					</div>
+				}
 			/>
 		);
 	}
@@ -25,7 +32,8 @@ export const SearchToolCall = ({ toolPart: { output, input } }: ToolCallComponen
 		<ToolCallWrapper
 			title={
 				<>
-					Searched <code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{input?.pattern}</code>
+					<LocalizedText text={translateVisible('Searched ')} />
+					<code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{input?.pattern}</code>
 				</>
 			}
 			badge={files && `(${files.length} files)`}
@@ -51,7 +59,9 @@ export const SearchToolCall = ({ toolPart: { output, input } }: ToolCallComponen
 						))}
 					</div>
 					{files.length === 0 && (
-						<div className='p-4 text-center text-foreground/50 text-sm'>No files found</div>
+						<div className='p-4 text-center text-foreground/50 text-sm'>
+							<LocalizedText text={translateVisible('No files found')} />
+						</div>
 					)}
 				</div>
 			)}

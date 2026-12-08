@@ -23,18 +23,24 @@ export function AttemptSql({ result }: { result: TestRunResult }) {
 	const { t: translateSettingsText } = useLocale();
 	const referenceSql = result.details?.referenceSql;
 	if (!agentQueryOf(result) && !referenceSql) {
-		return <p className='text-muted-foreground'><LocalizedText text={"No SQL recorded for this answer."} /></p>;
+		return (
+			<p className='text-muted-foreground'>
+				<LocalizedText text={translateSettingsText('No SQL recorded for this answer.')} />
+			</p>
+		);
 	}
 	return (
 		<div className='grid gap-3 lg:grid-cols-2'>
 			<SqlColumn title={translateSettingsText("Agent's query")}>
 				<AgentQuery result={result} />
 			</SqlColumn>
-			<SqlColumn title={translateSettingsText("Reference SQL")}>
+			<SqlColumn title={translateSettingsText('Reference SQL')}>
 				{referenceSql ? (
 					<SqlCode code={formatSQLInAnyDialect(referenceSql)} />
 				) : (
-					<p className='text-muted-foreground'><LocalizedText text={"This test has no reference SQL."} /></p>
+					<p className='text-muted-foreground'>
+						<LocalizedText text={translateSettingsText('This test has no reference SQL.')} />
+					</p>
 				)}
 			</SqlColumn>
 		</div>
@@ -62,7 +68,11 @@ export function ComparedAttemptSql({
 	const referenceSql = (draft ?? production)?.details?.referenceSql;
 	return (
 		<div className='flex flex-col gap-3'>
-			{isSameQuery && <p className='text-muted-foreground'><LocalizedText text={"Both branches ran the same query."} /></p>}
+			{isSameQuery && (
+				<p className='text-muted-foreground'>
+					<LocalizedText text={translateSettingsText('Both branches ran the same query.')} />
+				</p>
+			)}
 			<div className='grid gap-3 lg:grid-cols-2'>
 				<SqlColumn title={<AttemptSideHeader result={production} branch={branches.main} />}>
 					{production && (
@@ -73,7 +83,9 @@ export function ComparedAttemptSql({
 					{draft && <AgentQuery result={draft} changedLines={changedLines?.after} lineChange='added' />}
 				</SqlColumn>
 			</div>
-			{referenceSql && <FoldedSql label={translateSettingsText("Reference SQL")} sql={formatSQLInAnyDialect(referenceSql)} />}
+			{referenceSql && (
+				<FoldedSql label={translateSettingsText('Reference SQL')} sql={formatSQLInAnyDialect(referenceSql)} />
+			)}
 		</div>
 	);
 }
@@ -97,9 +109,14 @@ function AgentQuery({
 	changedLines?: ChangedLines;
 	lineChange?: LineChange;
 }) {
+	const { t: translateVisible } = useLocale();
 	const query = agentQueryOf(result);
 	if (!query) {
-		return <p className='text-muted-foreground'><LocalizedText text={"The agent ran no query."} /></p>;
+		return (
+			<p className='text-muted-foreground'>
+				<LocalizedText text={translateVisible('The agent ran no query.')} />
+			</p>
+		);
 	}
 	return <SqlCode code={query} changedLines={changedLines} lineChange={lineChange} />;
 }

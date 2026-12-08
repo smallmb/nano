@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { buildMapPoints, MAX_MAP_POINTS, resolveMapConfig } from '@nao/shared';
 import { lazy, Suspense, useMemo } from 'react';
 import { mapBlockToInput } from '@nao/shared/story-segments';
@@ -10,17 +11,26 @@ const MapView = lazy(() => import('@/components/tool-calls/display-map-view'));
 
 /** Renders a parsed story `<map>` block from resolved query rows, shared by the live and static embeds. */
 export function StoryMapRender({ map, data }: { map: ParsedMapBlock; data: Record<string, unknown>[] }) {
+	const { t: translateVisible } = useLocale();
 	const config = useMemo(() => resolveMapConfig(data, mapBlockToInput(map)), [map, data]);
 	const points = useMemo<MapPoint[]>(() => buildMapPoints(data, config), [data, config]);
 	const visiblePoints = useMemo(() => points.slice(0, MAX_MAP_POINTS), [points]);
 	const isChoropleth = config.map_type === 'choropleth';
 
 	if (!isChoropleth && config.latitude_key === config.longitude_key) {
-		return <StoryMapFallback>The latitude and longitude keys resolve to the same column.</StoryMapFallback>;
+		return (
+			<StoryMapFallback>
+				<LocalizedText text={translateVisible('The latitude and longitude keys resolve to the same column.')} />
+			</StoryMapFallback>
+		);
 	}
 
 	if (!isChoropleth && points.length === 0) {
-		return <StoryMapFallback>No rows contain valid coordinates.</StoryMapFallback>;
+		return (
+			<StoryMapFallback>
+				<LocalizedText text={translateVisible('No rows contain valid coordinates.')} />
+			</StoryMapFallback>
+		);
 	}
 
 	return (
@@ -30,7 +40,9 @@ export function StoryMapRender({ map, data }: { map: ParsedMapBlock; data: Recor
 			</Suspense>
 			{!isChoropleth && points.length > MAX_MAP_POINTS && (
 				<span className='text-xs text-foreground/50'>
-					Showing the first {MAX_MAP_POINTS.toLocaleString()} of {points.length.toLocaleString()} points.
+					<LocalizedText text={translateVisible('Showing the first ')} />
+					{MAX_MAP_POINTS.toLocaleString()} <LocalizedText text={translateVisible(' of ')} />
+					{points.length.toLocaleString()} <LocalizedText text={translateVisible(' points.')} />
 				</span>
 			)}
 		</div>

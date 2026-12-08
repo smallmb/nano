@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { DEFAULT_STORY_THEME_PAIR } from '@nao/shared/story-theme';
 import { AlertTriangle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -192,6 +193,7 @@ function useRuntimeErrors(versionId: string | undefined) {
 }
 
 function RuntimeErrorBanner({ errors, count }: { errors: CustomStoryRuntimeError[]; count: number }) {
+	const { t: translateVisible } = useLocale();
 	const latest = errors[errors.length - 1];
 	return (
 		<div className='flex items-start gap-2 border-b bg-red-500/5 px-4 py-2 text-xs text-red-600 dark:text-red-400'>
@@ -199,7 +201,11 @@ function RuntimeErrorBanner({ errors, count }: { errors: CustomStoryRuntimeError
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<span className='min-w-0 flex-1 truncate'>
-						{count > 1 && <span className='mr-1 font-medium'>{count} errors ·</span>}
+						{count > 1 && (
+							<span className='mr-1 font-medium'>
+								{count} <LocalizedText text={translateVisible(' errors ·')} />
+							</span>
+						)}
 						{latest.message}
 					</span>
 				</TooltipTrigger>
@@ -212,20 +218,22 @@ function RuntimeErrorBanner({ errors, count }: { errors: CustomStoryRuntimeError
 }
 
 function DraftPreviewPendingMark() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-2 rounded-full bg-background/80 px-2 py-1 text-xs text-muted-foreground shadow-sm'>
 			<Spinner className='size-3' />
-			Updating preview
+			<LocalizedText text={translateVisible('Updating preview')} />
 		</div>
 	);
 }
 
 function BuildFailure({ message }: { message: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex h-full flex-col gap-3 overflow-auto p-6 text-sm'>
 			<div className='flex items-center gap-2 font-medium text-red-600 dark:text-red-400'>
 				<AlertTriangle className='size-4' />
-				This version did not build
+				<LocalizedText text={translateVisible('This version did not build')} />
 			</div>
 			<pre className='whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground'>
 				{message}

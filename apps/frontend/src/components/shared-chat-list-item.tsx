@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from './ui/link';
 import type { ComponentProps } from 'react';
 import type { SharedChatWithDetails } from '@nao/backend/shared-chat';
@@ -8,6 +9,7 @@ export interface Props extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 export function SharedChatListItem({ sharedChat }: Props) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Link
 			params={{ shareId: sharedChat.id }}
@@ -25,7 +27,8 @@ export function SharedChatListItem({ sharedChat }: Props) {
 			<div className='truncate text-sm mr-auto'>{sharedChat.title}</div>
 			<div className='flex flex-col items-end gap-0.5 shrink-0'>
 				<div className='text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis max-w-[60px]'>
-					by {sharedChat.authorName}
+					<LocalizedText text={translateVisible('by ')} />
+					{sharedChat.authorName}
 				</div>
 			</div>
 		</Link>

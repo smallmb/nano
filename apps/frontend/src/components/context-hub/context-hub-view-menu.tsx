@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Ellipsis } from 'lucide-react';
 
 import type { ContextHubView } from '@/hooks/use-context-hub-view';
@@ -29,15 +30,18 @@ export function ContextHubViewMenu({
 	isDirty: boolean;
 	onSwitchView: (view: ContextHubView) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant='ghost' size={size} aria-label='Context Hub options'>
+				<Button variant='ghost' size={size} aria-label={translateVisible('Context Hub options')}>
 					<Ellipsis />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' className='w-60'>
-				<DropdownMenuLabel>View</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('View')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={view}
 					onValueChange={(value) => {
@@ -57,7 +61,7 @@ export function ContextHubViewMenu({
 				</DropdownMenuRadioGroup>
 				{isDirty && (
 					<p className='px-2 py-1 text-xs text-muted-foreground'>
-						Save or discard your edits to switch views.
+						<LocalizedText text={translateVisible('Save or discard your edits to switch views.')} />
 					</p>
 				)}
 			</DropdownMenuContent>

@@ -1,9 +1,11 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { CornerDownRight } from 'lucide-react';
 import { Button } from '../ui/button';
 import type { UIToolPart } from '@nao/backend/chat';
 import { useSetChatInputCallback } from '@/contexts/set-chat-input-callback';
 
 export const FollowUpSuggestions = ({ toolPart }: { toolPart: UIToolPart<'suggest_follow_ups'> }) => {
+	const { t: translateVisible } = useLocale();
 	const setPromptCallback = useSetChatInputCallback();
 
 	if (toolPart.state === 'input-streaming' || !toolPart.input?.suggestions.length) {
@@ -13,7 +15,9 @@ export const FollowUpSuggestions = ({ toolPart }: { toolPart: UIToolPart<'sugges
 	return (
 		<div key={'suggestions'} className='flex flex-col gap-1 stagger-children'>
 			<p className='px-3 pb-1 text-sm text-muted-foreground'>
-				Pick a suggestion below to keep going, or ask me anything else.
+				<LocalizedText
+					text={translateVisible('Pick a suggestion below to keep going, or ask me anything else.')}
+				/>
 			</p>
 			{toolPart.input.suggestions.map((suggestion, index) => (
 				<Button

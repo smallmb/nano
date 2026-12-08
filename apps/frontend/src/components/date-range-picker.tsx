@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ArrowRight, CalendarIcon, Check, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { isSameDay, startOfDay, startOfMonth } from 'date-fns';
@@ -48,6 +49,7 @@ export function DateRangePicker({
 	placeholder?: string;
 	className?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const isMobile = useIsMobile();
 	const numberOfMonths = isMobile ? 1 : 2;
 	const [isOpen, setIsOpen] = useState(false);
@@ -183,10 +185,10 @@ export function DateRangePicker({
 					<DateRangeHint selection={selection} typedDateError={typedDateError} />
 					<div className='flex items-center gap-2'>
 						<Button variant='ghost' size='sm' className='h-8' onClick={() => setIsOpen(false)}>
-							Cancel
+							<LocalizedText text={translateVisible('Cancel')} />
 						</Button>
 						<Button size='sm' className='h-8 px-4' disabled={!canApply} onClick={handleApply}>
-							Apply
+							<LocalizedText text={translateVisible('Apply')} />
 						</Button>
 					</div>
 				</div>
@@ -220,12 +222,13 @@ function DateRangePresetList({
 	selection: DateRangeSelection;
 	onSelect: (preset: DateRangePreset) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const selectedPresetId = selection.presetId ?? findMatchingPreset(selection.range)?.id;
 
 	return (
 		<div className='grid grid-cols-2 gap-0.5 border-b bg-muted/30 p-2 md:flex md:w-44 md:flex-col md:border-r md:border-b-0'>
 			<span className='col-span-2 px-2 pt-1 pb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase'>
-				Quick select
+				<LocalizedText text={translateVisible('Quick select')} />
 			</span>
 			{DATE_RANGE_PRESETS.map((preset) => {
 				const isSelected = selectedPresetId === preset.id;
@@ -269,11 +272,12 @@ function DateRangeFields({
 	onDateEdited: (field: DateRangeField, text: string) => void;
 	onDateTyped: (field: DateRangeField, text: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-end gap-2 border-b px-3 pt-3 pb-3'>
 			<DateRangeFieldInput
 				key={`start-${resetCount}-${range?.from?.getTime()}`}
-				label='Start date'
+				label={translateVisible('Start date')}
 				date={range?.from}
 				order={order}
 				bounds={bounds}
@@ -286,7 +290,7 @@ function DateRangeFields({
 			<ArrowRight className='mb-2.5 size-4 shrink-0 text-muted-foreground' />
 			<DateRangeFieldInput
 				key={`end-${resetCount}-${range?.to?.getTime()}`}
-				label='End date'
+				label={translateVisible('End date')}
 				date={range?.to}
 				order={order}
 				bounds={bounds}
@@ -380,6 +384,7 @@ function DateRangeHint({
 	selection: DateRangeSelection;
 	typedDateError: string | undefined;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { range, activeField } = selection;
 	const dayCount = countRangeDays(range);
 
@@ -391,17 +396,21 @@ function DateRangeHint({
 		);
 	}
 	if (activeField === 'start') {
-		return <DateRangeStep step={1} message='Type a date or click a day to set the start date' />;
+		return (
+			<DateRangeStep step={1} message={translateVisible('Type a date or click a day to set the start date')} />
+		);
 	}
 	if (activeField === 'end') {
-		return <DateRangeStep step={2} message='Now type a date or click a day to set the end date' />;
+		return (
+			<DateRangeStep step={2} message={translateVisible('Now type a date or click a day to set the end date')} />
+		);
 	}
 	return (
 		<span className='text-xs text-muted-foreground'>
 			<span className='font-medium text-foreground'>
-				{dayCount} {dayCount === 1 ? 'day' : 'days'}
+				{dayCount} <LocalizedText text={translateVisible(dayCount === 1 ? 'day' : 'days')} />
 			</span>{' '}
-			selected · click a day to start over
+			<LocalizedText text={translateVisible('selected · click a day to start over')} />
 		</span>
 	);
 }

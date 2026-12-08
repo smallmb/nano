@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { bucketPieData, buildChart, buildStoryChartBlock, labelize, resolveDataKey, useChartStyle } from '@nao/shared';
 import {
 	applyBreakdown,
@@ -66,6 +67,7 @@ const LEGEND_SCROLL_OFFSET = 120;
 type ViewMode = 'chart' | 'data' | 'query';
 
 export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'display_chart'>) => {
+	const { t: translateVisible } = useLocale();
 	const { state, input, output, toolCallId } = toolPart;
 	const agent = useOptionalAgentContext();
 	const chatId = useChatId();
@@ -173,7 +175,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 
 	if (state === 'output-error' || hasInvalidInput) {
 		return (
-			<ToolCallWrapper defaultExpanded title='Chart unavailable'>
+			<ToolCallWrapper defaultExpanded title={translateVisible('Chart unavailable')}>
 				<div className='p-4 text-red-400 text-sm'>
 					{toolPart.errorText ?? 'The chart configuration is invalid.'}
 				</div>
@@ -187,7 +189,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 
 	if (output && output.error) {
 		return (
-			<ToolCallWrapper defaultExpanded title='Could not display the chart'>
+			<ToolCallWrapper defaultExpanded title={translateVisible('Could not display the chart')}>
 				<div className='p-4 text-red-400 text-sm'>{output.error}</div>
 			</ToolCallWrapper>
 		);
@@ -200,25 +202,27 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 		if (state !== 'input-streaming' || isSettled) {
 			return null;
 		}
-		return <VisualizationSkeleton label='Loading chart' />;
+		return <VisualizationSkeleton label={translateVisible('Loading chart')} />;
 	}
 
 	if (!chartConfig.series?.length) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the chart because no series are configured.
+				<LocalizedText
+					text={translateVisible('Could not display the chart because no series are configured.')}
+				/>
 			</div>
 		);
 	}
 
 	if (isLoadingRows) {
-		return <VisualizationSkeleton label='Loading chart data' />;
+		return <VisualizationSkeleton label={translateVisible('Loading chart data')} />;
 	}
 
 	if (!sourceData) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the chart because the data is missing.
+				<LocalizedText text={translateVisible('Could not display the chart because the data is missing.')} />
 			</div>
 		);
 	}
@@ -226,7 +230,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 	if (!sourceData.data || sourceData.data.length === 0) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the chart because the data is empty.
+				<LocalizedText text={translateVisible('Could not display the chart because the data is empty.')} />
 			</div>
 		);
 	}
@@ -340,7 +344,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 								viewMode === 'chart' ? 'bg-accent/70' : '',
 							)}
 							onClick={() => setViewMode('chart')}
-							title='View chart'
+							title={translateVisible('View chart')}
 						>
 							<ChartNoAxesColumn className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 						</Button>
@@ -349,7 +353,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 							size='icon-xs'
 							className={cn('rounded-full hover:bg-accent/70', viewMode === 'data' ? 'bg-accent/70' : '')}
 							onClick={() => setViewMode('data')}
-							title='View data'
+							title={translateVisible('View data')}
 						>
 							<TableIcon className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 						</Button>
@@ -362,7 +366,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 									viewMode === 'query' ? 'bg-accent/70' : '',
 								)}
 								onClick={() => setViewMode('query')}
-								title='View SQL query'
+								title={translateVisible('View SQL query')}
 							>
 								<Code className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 							</Button>
@@ -373,7 +377,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 								size='icon-xs'
 								className='rounded-full hover:bg-accent/70'
 								onClick={handleAddToStory}
-								title='Add to story'
+								title={translateVisible('Add to story')}
 							>
 								<FilePlus className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 							</Button>
@@ -388,7 +392,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 									className='rounded-full hover:bg-accent/70'
 									onClick={handleDownloadPng}
 									disabled={isDownloading}
-									title='Download as PNG'
+									title={translateVisible('Download as PNG')}
 								>
 									<Download className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 								</Button>
@@ -404,7 +408,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 									variant='ghost-muted'
 									size='icon-xs'
 									className='rounded-full hover:bg-accent/70'
-									title='Export data'
+									title={translateVisible('Export data')}
 								>
 									<Download className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 								</Button>
@@ -417,7 +421,7 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 							size='icon-xs'
 							className='rounded-full hover:bg-accent/70'
 							onClick={() => setIsEditOpen(true)}
-							title='Edit chart'
+							title={translateVisible('Edit chart')}
 						>
 							<Pencil className='size-3 text-muted-foreground/70' strokeWidth={2.25} />
 						</Button>
@@ -427,7 +431,8 @@ export const DisplayChartToolCall = ({ toolPart }: ToolCallComponentProps<'displ
 
 			{(classicStoryError || addToCustomStoryError) && (
 				<div className='text-xs text-red-400' role='alert'>
-					Could not add the chart to the story: {classicStoryError ?? addToCustomStoryError?.message}
+					<LocalizedText text={translateVisible('Could not add the chart to the story: ')} />
+					{classicStoryError ?? addToCustomStoryError?.message}
 				</div>
 			)}
 
@@ -547,6 +552,7 @@ export const ChartDisplay = memo(function ChartDisplay({
 	kpiLeadingSlot,
 	disableTooltip = false,
 }: ChartDisplayProps) {
+	const { t: translateVisible } = useLocale();
 	const dateFormat = useDateFormat();
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [width, setWidth] = useState(0);
@@ -800,7 +806,7 @@ export const ChartDisplay = memo(function ChartDisplay({
 					variant='ghost-muted'
 					size='icon-xs'
 					onClick={() => scrollLegend('left')}
-					aria-label='Scroll legend left'
+					aria-label={translateVisible('Scroll legend left')}
 					className='shrink-0'
 				>
 					<ChevronLeft className='size-3.5' />
@@ -825,7 +831,7 @@ export const ChartDisplay = memo(function ChartDisplay({
 					variant='ghost-muted'
 					size='icon-xs'
 					onClick={() => scrollLegend('right')}
-					aria-label='Scroll legend right'
+					aria-label={translateVisible('Scroll legend right')}
 					className='shrink-0'
 				>
 					<ChevronRight className='size-3.5' />

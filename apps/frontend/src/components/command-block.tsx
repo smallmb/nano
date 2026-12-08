@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 export function CommandBlock({ command }: { command: string }) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 	const [copyFailed, setCopyFailed] = useState(false);
 	const copyLabel = copyFailed ? 'Copy failed' : isCopied ? 'Copied' : 'Copy command';
@@ -28,7 +30,7 @@ export function CommandBlock({ command }: { command: string }) {
 			</code>
 			{copyFailed && (
 				<span role='status' className='text-xs text-destructive'>
-					Command was not copied
+					<LocalizedText text={translateVisible('Command was not copied')} />
 				</span>
 			)}
 			<Button

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { Clock3, Info, X } from 'lucide-react';
@@ -17,6 +18,7 @@ const TRIAL_WARNING_MS = 3 * DAY_MS;
 const dismissedTrialBannerStorage = createLocalStorage<string | string[]>('nao-dismissed-trial-banner', []);
 
 export function CloudBillingAccessBanner() {
+	const { t: translateVisible } = useLocale();
 	const openOrganizationBilling = useOpenOrganizationBilling();
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const [dismissedTrials, setDismissedTrials] = useState(getDismissedTrialKeys);
@@ -58,16 +60,18 @@ export function CloudBillingAccessBanner() {
 				</div>
 				{access.data?.canManageBilling ? (
 					<Button size='sm' onClick={() => void openOrganizationBilling(access.data!.organizationId)}>
-						Manage billing
+						<LocalizedText text={translateVisible('Manage billing')} />
 					</Button>
 				) : (
-					<span className='text-xs text-muted-foreground'>Ask an organization admin to manage billing.</span>
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Ask an organization admin to manage billing.')} />
+					</span>
 				)}
 				{notice.dismissible && trialKey && (
 					<Button
 						variant='ghost'
 						size='icon-sm'
-						aria-label='Dismiss trial banner'
+						aria-label={translateVisible('Dismiss trial banner')}
 						onClick={() => {
 							const nextDismissedTrials = [...new Set([...getDismissedTrialKeys(), trialKey])];
 							dismissedTrialBannerStorage.set(nextDismissedTrials);

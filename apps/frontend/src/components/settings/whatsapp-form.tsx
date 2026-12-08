@@ -48,7 +48,9 @@ export function WhatsappForm({ hasProjectConfig, onSubmit, onCancel, isPending }
 				}}
 				className='flex flex-col gap-4'
 			>
-				<span className='text-sm font-medium text-foreground'><LocalizedText text={"WhatsApp"} /></span>
+				<span className='text-sm font-medium text-foreground'>
+					<LocalizedText text={'WhatsApp'} />
+				</span>
 
 				<div className='grid gap-3'>
 					<p className='text-[11px] text-muted-foreground leading-relaxed'>
@@ -57,35 +59,37 @@ export function WhatsappForm({ hasProjectConfig, onSubmit, onCancel, isPending }
 							target='_blank'
 							rel='noopener noreferrer'
 							className='inline-flex items-center gap-1 underline hover:text-foreground'
-						><LocalizedText text={"See how to set up the WhatsApp integration"} /><ExternalLink className='size-3' />
+						>
+							<LocalizedText text={t('See how to set up the WhatsApp integration')} />
+							<ExternalLink className='size-3' />
 						</a>
 					</p>
 					<PasswordField
 						form={form}
 						name='accessToken'
-						label={t("Access Token")}
-						placeholder={t("Enter your WhatsApp access token")}
+						label={t('Access Token')}
+						placeholder={t('Enter your WhatsApp access token')}
 						required
 					/>
 					<PasswordField
 						form={form}
 						name='appSecret'
-						label={t("App Secret")}
-						placeholder={t("Enter your Meta app secret")}
+						label={t('App Secret')}
+						placeholder={t('Enter your Meta app secret')}
 						required
 					/>
 					<TextField
 						form={form}
 						name='phoneNumberId'
-						label={t("Phone Number ID")}
-						placeholder={t("Enter your WhatsApp phone number ID")}
+						label={t('Phone Number ID')}
+						placeholder={t('Enter your WhatsApp phone number ID')}
 						required
 					/>
 					<TextField
 						form={form}
 						name='verifyToken'
-						label={t("Verify Token")}
-						placeholder={t("A secret string you choose for webhook verification")}
+						label={t('Verify Token')}
+						placeholder={t('A secret string you choose for webhook verification')}
 						required
 					/>
 				</div>
@@ -93,7 +97,9 @@ export function WhatsappForm({ hasProjectConfig, onSubmit, onCancel, isPending }
 				{submitError && <ErrorMessage message={submitError} />}
 
 				<div className='flex justify-end gap-2 pt-2'>
-					<Button variant='ghost' size='sm' type='button' onClick={handleCancel}><LocalizedText text={"Cancel"} /></Button>
+					<Button variant='ghost' size='sm' type='button' onClick={handleCancel}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
 					<form.Subscribe selector={(state) => [state.canSubmit, state.values] as const}>
 						{([canSubmit, values]) => (
 							<Button
@@ -102,7 +108,11 @@ export function WhatsappForm({ hasProjectConfig, onSubmit, onCancel, isPending }
 								variant='primary-gradient'
 								disabled={!canSubmit || !hasRequiredWhatsappValues(values) || isPending}
 							>
-								{hasProjectConfig ? <LocalizedText text={"Update"} /> : <LocalizedText text={"Save"} />}
+								{hasProjectConfig ? (
+									<LocalizedText text={t('Update')} />
+								) : (
+									<LocalizedText text={t('Save')} />
+								)}
 							</Button>
 						)}
 					</form.Subscribe>

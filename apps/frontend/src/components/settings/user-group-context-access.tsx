@@ -166,11 +166,17 @@ export function UserGroupDataAccess({
 
 	return (
 		<div className='flex flex-col gap-4'>
-			<p className='text-sm text-muted-foreground'><LocalizedText text={"Choose the tables, records, sensitive fields, docs, and project files this group can access. A person may receive additional access through other groups."} /></p>
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText
+					text={t(
+						'Choose the tables, records, sensitive fields, docs, and project files this group can access. A person may receive additional access through other groups.',
+					)}
+				/>
+			</p>
 			<UserGroupContextModeSelector
 				mode={combinedMode}
-				everythingDescription='All current and future tables, docs, and project files.'
-				specificDescription='Choose tables, folders, and files.'
+				everythingDescription={t('All current and future tables, docs, and project files.')}
+				specificDescription={t('Choose tables, folders, and files.')}
 				onEverything={() => {
 					onDatabaseAccessChange({ mode: 'all', strict: databaseAccess.strict });
 					if (docsAccess !== undefined) {
@@ -202,8 +208,8 @@ export function UserGroupDataAccess({
 					<Input
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
-						placeholder={t("Search tables, columns, docs, and files")}
-						aria-label={t("Search context")}
+						placeholder={t('Search tables, columns, docs, and files')}
+						aria-label={t('Search context')}
 						className='min-w-0'
 					/>
 				)}
@@ -220,11 +226,11 @@ export function UserGroupDataAccess({
 			<div data-testid='combined-context-tree' className='h-80 overflow-auto rounded-lg border'>
 				<ul>
 					{catalog.isLoading ? (
-						<ContextTreeStatusRow label={t("Database tables")} status='Loading...' />
+						<ContextTreeStatusRow label={t('Database tables')} status={t('Loading...')} />
 					) : catalog.isError ? (
 						<ContextTreeStatusRow
-							label={t("Database tables")}
-							status='Failed to load'
+							label={t('Database tables')}
+							status={t('Failed to load')}
 							onRetry={() => catalog.refetch()}
 						/>
 					) : treeObjects.length > 0 ? (
@@ -249,21 +255,21 @@ export function UserGroupDataAccess({
 						/>
 					) : (
 						<ContextTreeStatusRow
-							label={t("Database tables")}
+							label={t('Database tables')}
 							status={isSearching ? 'No matches' : 'No synced tables'}
 						/>
 					)}
 					{isColumnSecurityLicensed && columnSecurityState !== 'ready' && (
 						<ContextTreeStatusRow
-							label={t("Hidden columns")}
-							status={columnSecurityState === 'loading' ? 'Loading...' : 'Failed to load'}
+							label={t('Hidden columns')}
+							status={t(columnSecurityState === 'loading' ? 'Loading...' : 'Failed to load')}
 							onRetry={columnSecurityState === 'error' ? onRetryColumnSecurity : undefined}
 						/>
 					)}
 					{isColumnSecurityLicensed && rowSecurityState !== 'ready' && (
 						<ContextTreeStatusRow
-							label={t("Record access rules")}
-							status={rowSecurityState === 'loading' ? 'Loading...' : 'Failed to load'}
+							label={t('Record access rules')}
+							status={t(rowSecurityState === 'loading' ? 'Loading...' : 'Failed to load')}
 							onRetry={rowSecurityState === 'error' ? onRetryRowSecurity : undefined}
 						/>
 					)}
@@ -352,7 +358,7 @@ export function UserGroupDataAccess({
 			<div className='border-t pt-5'>
 				<UserGroupSwitchRow
 					id='user-group-context-strict'
-					label={t("Strict mode")}
+					label={t('Strict mode')}
 					description={t("Block SQL queries to tables outside the user's combined group access.")}
 					checked={databaseAccess.strict}
 					onCheckedChange={(strict) => onDatabaseAccessChange({ ...databaseAccess, strict })}
@@ -363,12 +369,15 @@ export function UserGroupDataAccess({
 }
 
 function ContextTreeStatusRow({ label, status, onRetry }: { label: string; status: string; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<li className='flex h-8 items-center gap-2 px-3 text-sm text-muted-foreground'>
 			<span className='min-w-0 flex-1 truncate'>{label}</span>
 			<span className={cn('text-xs', status === 'Failed to load' && 'text-destructive')}>{status}</span>
 			{onRetry && (
-				<Button type='button' size='sm' variant='ghost' className='h-6 px-2 text-xs' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' size='sm' variant='ghost' className='h-6 px-2 text-xs' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</li>
 	);
@@ -408,8 +417,16 @@ function DynamicPatterns({
 	return (
 		<div className='flex flex-col gap-3 border-t pt-4'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Dynamic table patterns"} /></h3>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Match schema.table across every configured database. New matching tables are included after sync."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('Dynamic table patterns')} />
+				</h3>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={t(
+							'Match schema.table across every configured database. New matching tables are included after sync.',
+						)}
+					/>
+				</p>
 			</div>
 			<div className='flex gap-2'>
 				<Input
@@ -421,16 +438,26 @@ function DynamicPatterns({
 							addPattern();
 						}
 					}}
-					placeholder={t("main.* or sales.customer_*")}
-					aria-label={t("Dynamic table pattern")}
+					placeholder={t('main.* or sales.customer_*')}
+					aria-label={t('Dynamic table pattern')}
 					maxLength={255}
 					className='min-w-0'
 				/>
-				<Button type='button' variant='outline' className='shrink-0 rounded-full' onClick={addPattern}><LocalizedText text={"Add pattern"} /></Button>
+				<Button type='button' variant='outline' className='shrink-0 rounded-full' onClick={addPattern}>
+					<LocalizedText text={t('Add pattern')} />
+				</Button>
 			</div>
 			{normalizedDraft && (
 				<p className='text-xs text-primary'>
-					{draftMatchCount}<LocalizedText text={" current "} />{draftMatchCount === 1 ? <LocalizedText text={"match"} /> : <LocalizedText text={"matches"} />}<LocalizedText text={" · future matching tables are included"} /></p>
+					{draftMatchCount}
+					<LocalizedText text={t(' current ')} />
+					{draftMatchCount === 1 ? (
+						<LocalizedText text={t('match')} />
+					) : (
+						<LocalizedText text={t('matches')} />
+					)}
+					<LocalizedText text={t(' · future matching tables are included')} />
+				</p>
 			)}
 			{access.patterns.length > 0 && (
 				<ul className='mt-1 rounded-lg border'>
@@ -443,14 +470,23 @@ function DynamicPatterns({
 							>
 								<span className='min-w-0 flex-1 break-all font-mono text-xs'>{pattern}</span>
 								<span className='shrink-0 text-xs text-muted-foreground'>
-									{matchCount} {matchCount === 1 ? <LocalizedText text={"table"} /> : <LocalizedText text={"tables"} />}
+									{matchCount}{' '}
+									{matchCount === 1 ? (
+										<LocalizedText text={t('table')} />
+									) : (
+										<LocalizedText text={t('tables')} />
+									)}
 								</span>
 								<Button
 									type='button'
 									size='icon'
 									variant='ghost'
 									className='size-7 shrink-0 rounded-full'
-									aria-label={formatLocaleText(translateSettingsTemplate, "Remove dynamic pattern {0}", [pattern])}
+									aria-label={formatLocaleText(
+										translateSettingsTemplate,
+										'Remove dynamic pattern {0}',
+										[pattern],
+									)}
 									onClick={() =>
 										onChange(
 											normalizeDatabaseContextAccess({
@@ -685,7 +721,7 @@ function DatabaseNode({
 		return (
 			<SchemaRow
 				schema={compactSchema}
-				label={formatLocaleText(translateSettingsText, "{0}/{1}", [database.database, compactSchema.schema])}
+				label={formatLocaleText(translateSettingsText, '{0}/{1}', [database.database, compactSchema.schema])}
 				databaseType={database.databaseType}
 				depth={0}
 				open={isSearching || expandedKeys.has(compactSchema.key)}
@@ -730,7 +766,10 @@ function DatabaseNode({
 					inherited && 'bg-primary/10 text-primary hover:bg-primary/15',
 				)}
 				style={{ paddingLeft: `${getTreeNodePadding(0)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} database", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), database.database])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} database', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					database.database,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={() => onToggle(database)}
@@ -746,7 +785,11 @@ function DatabaseNode({
 				<span className='min-w-0 flex-1 truncate font-medium' title={database.database}>
 					{database.database}
 				</span>
-				{partial && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Partial"} /></span>}
+				{partial && (
+					<span className='shrink-0 text-[10px] text-muted-foreground'>
+						<LocalizedText text={translateSettingsText('Partial')} />
+					</span>
+				)}
 				<Badge variant='secondary' className='h-5 shrink-0 px-1.5 text-[10px] font-normal'>
 					{database.databaseType}
 				</Badge>
@@ -860,7 +903,10 @@ function SchemaRow({
 				<button
 					type='button'
 					className='flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-					aria-label={formatLocaleText(translateSettingsText, "{0} {1} folder", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), label])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} {1} folder', [
+						open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+						label,
+					])}
 					aria-expanded={open}
 					aria-controls={panelId}
 					onClick={onToggle}
@@ -869,7 +915,7 @@ function SchemaRow({
 				</button>
 				<Checkbox
 					checked={partial ? 'indeterminate' : selected}
-					aria-label={formatLocaleText(translateSettingsText, "{0} schema access", [label])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} schema access', [label])}
 					disabled={inherited}
 					className={cn('disabled:cursor-default', PARTIAL_CHECKBOX_CLASS)}
 					onCheckedChange={(checked) =>
@@ -892,9 +938,15 @@ function SchemaRow({
 						{label}
 					</span>
 					{inherited && showSelectionSourceLabels && (
-						<span className='shrink-0 text-[10px] text-primary/80'><LocalizedText text={"Inherited"} /></span>
+						<span className='shrink-0 text-[10px] text-primary/80'>
+							<LocalizedText text={translateSettingsText('Inherited')} />
+						</span>
 					)}
-					{partial && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Partial"} /></span>}
+					{partial && (
+						<span className='shrink-0 text-[10px] text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Partial')} />
+						</span>
+					)}
 					{databaseType && (
 						<Badge variant='secondary' className='h-5 shrink-0 px-1.5 text-[10px] font-normal'>
 							{databaseType}
@@ -1011,7 +1063,10 @@ function TableRow({
 					<button
 						type='button'
 						className='flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-						aria-label={formatLocaleText(translateSettingsText, "{0} {1} data access", [detailsOpen ? translateSettingsText("Collapse") : translateSettingsText("Expand"), object.table])}
+						aria-label={formatLocaleText(translateSettingsText, '{0} {1} data access', [
+							detailsOpen ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+							object.table,
+						])}
 						aria-expanded={detailsOpen}
 						aria-controls={detailsPanelId}
 						onClick={() => setDetailsExpanded((current) => !current)}
@@ -1023,11 +1078,11 @@ function TableRow({
 				)}
 				<Checkbox
 					checked={selected}
-					aria-label={formatLocaleText(translateSettingsText, "{0} table access", [object.table])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} table access', [object.table])}
 					disabled={inherited}
 					title={
 						patternDerived
-							? t("Allowed by a dynamic pattern. Remove the pattern to revoke access.")
+							? t('Allowed by a dynamic pattern. Remove the pattern to revoke access.')
 							: undefined
 					}
 					className='disabled:cursor-default'
@@ -1040,24 +1095,34 @@ function TableRow({
 					{object.table}
 				</span>
 				{hasProtectedData && !selected && (
-					<span className='hidden shrink-0 text-[10px] text-muted-foreground sm:inline'><LocalizedText text={"Enable to configure"} /></span>
+					<span className='hidden shrink-0 text-[10px] text-muted-foreground sm:inline'>
+						<LocalizedText text={t('Enable to configure')} />
+					</span>
 				)}
 				{filteredTable && selected && (
 					<span className='hidden shrink-0 text-[10px] text-muted-foreground sm:inline'>
-						{rowPolicy?.access === 'full'
-							? <LocalizedText text={"All records"} />
-							: rowPolicy?.access === 'predicate'
-								? <LocalizedText text={"Matching records"} />
-								: <LocalizedText text={"No records"} />}
+						{rowPolicy?.access === 'full' ? (
+							<LocalizedText text={t('All records')} />
+						) : rowPolicy?.access === 'predicate' ? (
+							<LocalizedText text={t('Matching records')} />
+						) : (
+							<LocalizedText text={t('No records')} />
+						)}
 					</span>
 				)}
 				{restrictedTable && selected && (
 					<span className='hidden shrink-0 text-[10px] text-muted-foreground sm:inline'>
-						{visibleSensitiveFields}/{restrictedTable.restrictedColumns.length}<LocalizedText text={" sensitive visible"} /></span>
+						{visibleSensitiveFields}/{restrictedTable.restrictedColumns.length}
+						<LocalizedText text={t(' sensitive visible')} />
+					</span>
 				)}
 				{inherited && showSelectionSourceLabels && (
 					<span className='shrink-0 text-[10px] text-primary/80'>
-						{patternDerived ? <LocalizedText text={"Pattern"} /> : <LocalizedText text={"Inherited"} />}
+						{patternDerived ? (
+							<LocalizedText text={t('Pattern')} />
+						) : (
+							<LocalizedText text={t('Inherited')} />
+						)}
 					</span>
 				)}
 			</div>
@@ -1075,8 +1140,14 @@ function TableRow({
 					{restrictedTable && (
 						<div className={cn('flex flex-col gap-2', filteredTable && 'border-t pt-4')}>
 							<div>
-								<p className='text-sm font-medium'><LocalizedText text={"Sensitive fields"} /></p>
-								<p className='text-xs text-muted-foreground'><LocalizedText text={"Hidden by default. Select fields to make them visible to this group."} /></p>
+								<p className='text-sm font-medium'>
+									<LocalizedText text={t('Sensitive fields')} />
+								</p>
+								<p className='text-xs text-muted-foreground'>
+									<LocalizedText
+										text={t('Hidden by default. Select fields to make them visible to this group.')}
+									/>
+								</p>
 							</div>
 							<UserGroupColumnRows
 								table={restrictedTable}
@@ -1108,13 +1179,17 @@ function UnavailableColumnPolicies({
 	return (
 		<section className='flex flex-col gap-2'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Sensitive field access"} /></h3>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"These saved grants belong to tables that are not in the latest sync."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('Sensitive field access')} />
+				</h3>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('These saved grants belong to tables that are not in the latest sync.')} />
+				</p>
 			</div>
 			<div
 				className='flex flex-col divide-y rounded-lg border'
 				role='region'
-				aria-label={t("Unavailable column grants")}
+				aria-label={t('Unavailable column grants')}
 			>
 				{tables.map((table) => (
 					<div key={columnSecurityTableKey(table)} className='py-2'>
@@ -1148,8 +1223,14 @@ function UnavailableSelections({
 	return (
 		<div className='flex flex-col gap-2 border-t pt-4'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Unavailable table selections"} /></h3>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"These saved selections are not in the latest sync."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={translateSettingsTemplate('Unavailable table selections')} />
+				</h3>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateSettingsTemplate('These saved selections are not in the latest sync.')}
+					/>
+				</p>
 			</div>
 			<ul className='rounded-lg border'>
 				{grants.map((grant) => (
@@ -1159,7 +1240,11 @@ function UnavailableSelections({
 					>
 						<Checkbox
 							checked
-							aria-label={formatLocaleText(translateSettingsTemplate, "Remove unavailable selection {0}", [formatGrant(grant)])}
+							aria-label={formatLocaleText(
+								translateSettingsTemplate,
+								'Remove unavailable selection {0}',
+								[formatGrant(grant)],
+							)}
 							onCheckedChange={(checked) => {
 								if (checked !== true) {
 									onChange(removeDatabaseContextGrant(databaseAccess, grant));

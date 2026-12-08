@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Eye, FileDown, GitFork, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AUDIENCE_EVENT_TYPES } from '@nao/backend/asset-audience';
@@ -36,6 +37,7 @@ export function AssetAudienceView({ assetType, audience }: { assetType: Analytic
 }
 
 function StoryAudienceTiles({ audience }: { audience: AssetAudience }) {
+	const { t: translateVisible } = useLocale();
 	const { totals, days, daily, activity } = audience;
 	const favorites = activity.filter(isFavorited).length;
 	const raters = activity.filter((row) => row.type === 'feedback');
@@ -45,7 +47,7 @@ function StoryAudienceTiles({ audience }: { audience: AssetAudience }) {
 			<ViewsTile audience={audience} />
 			<DownloadsTile audience={audience} />
 			<SparkTile
-				label='Forks and favorites'
+				label={translateVisible('Forks and favorites')}
 				value={formatInteger(totals.fork.current + favorites)}
 				detail={countLabel(
 					countPeople(activity, (row) => row.type === 'fork' || isFavorited(row)),
@@ -64,9 +66,9 @@ function StoryAudienceTiles({ audience }: { audience: AssetAudience }) {
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Feedback · 14d'
+				label={translateVisible('Feedback · 14d')}
 				value={formatInteger(raters.length - negative)}
-				detail='positive'
+				detail={translateVisible('positive')}
 				secondary={{ value: formatInteger(negative), detail: 'negative' }}
 				delta={null}
 			>
@@ -80,13 +82,14 @@ function StoryAudienceTiles({ audience }: { audience: AssetAudience }) {
 }
 
 function ChatAudienceTiles({ audience }: { audience: AssetAudience }) {
+	const { t: translateVisible } = useLocale();
 	const { totals, days, daily, activity } = audience;
 	return (
 		<div className='grid grid-cols-3 gap-2'>
 			<ViewsTile audience={audience} />
 			<DownloadsTile audience={audience} />
 			<SparkTile
-				label='Forks · 14d'
+				label={translateVisible('Forks · 14d')}
 				value={formatInteger(totals.fork.current)}
 				detail={countLabel(
 					countPeople(activity, (row) => row.type === 'fork'),
@@ -105,11 +108,12 @@ function ChatAudienceTiles({ audience }: { audience: AssetAudience }) {
 }
 
 function ViewsTile({ audience }: { audience: AssetAudience }) {
+	const { t: translateVisible } = useLocale();
 	const { page_view: views } = audience.totals;
 	const { page_view } = audience.daily;
 	return (
 		<SparkTile
-			label='Views · 14d'
+			label={translateVisible('Views · 14d')}
 			value={formatInteger(views.current)}
 			detail={countLabel(
 				countPeople(audience.activity, (row) => row.type === 'page_view'),
@@ -126,11 +130,12 @@ function ViewsTile({ audience }: { audience: AssetAudience }) {
 }
 
 function DownloadsTile({ audience }: { audience: AssetAudience }) {
+	const { t: translateVisible } = useLocale();
 	const { download: downloads } = audience.totals;
 	const { download } = audience.daily;
 	return (
 		<SparkTile
-			label='Downloads · 14d'
+			label={translateVisible('Downloads · 14d')}
 			value={formatInteger(downloads.current)}
 			detail={countLabel(
 				countPeople(audience.activity, (row) => row.type === 'download'),
@@ -148,6 +153,7 @@ function DownloadsTile({ audience }: { audience: AssetAudience }) {
 }
 
 function AudienceActivityList({ activity }: { activity: AudienceActivity[] }) {
+	const { t: translateVisible } = useLocale();
 	const [types, setTypes] = useState<AudienceEventType[]>([]);
 	const [people, setPeople] = useState<string[]>([]);
 	const typeCounts = useMemo(() => sumCountsBy(activity, (row) => row.type), [activity]);
@@ -160,7 +166,9 @@ function AudienceActivityList({ activity }: { activity: AudienceActivity[] }) {
 	return (
 		<section className='flex flex-col gap-1'>
 			<div className='flex items-center justify-between'>
-				<h3 className='text-sm font-medium'>Activity</h3>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Activity')} />
+				</h3>
 				<FilterMenu
 					hasActiveFilters={types.length > 0 || people.length > 0}
 					onClear={() => {
@@ -169,7 +177,7 @@ function AudienceActivityList({ activity }: { activity: AudienceActivity[] }) {
 					}}
 				>
 					<FilterMenuSection
-						label='Type'
+						label={translateVisible('Type')}
 						options={AUDIENCE_EVENT_TYPES.filter((type) => typeCounts.has(type)).map((type) => ({
 							key: type,
 							label: TYPE_LABELS[type],
@@ -180,7 +188,7 @@ function AudienceActivityList({ activity }: { activity: AudienceActivity[] }) {
 					/>
 					<FilterMenuSection
 						separated
-						label='People'
+						label={translateVisible('People')}
 						options={[...personCounts]
 							.sort(([left], [right]) => left.localeCompare(right))
 							.map(([person, count]) => ({ key: person, label: person, count }))}
@@ -191,7 +199,13 @@ function AudienceActivityList({ activity }: { activity: AudienceActivity[] }) {
 			</div>
 			{shown.length === 0 ? (
 				<p className='py-6 text-center text-xs text-muted-foreground'>
-					{activity.length === 0 ? 'No activity in the last 14 days.' : 'No activity matches these filters.'}
+					<LocalizedText
+						text={translateVisible(
+							activity.length === 0
+								? 'No activity in the last 14 days.'
+								: 'No activity matches these filters.',
+						)}
+					/>
 				</p>
 			) : (
 				<ul className='divide-y divide-border'>

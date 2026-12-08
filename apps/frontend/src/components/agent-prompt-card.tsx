@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ScrollText, Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 export function AgentPromptCard({ prompt }: { prompt: string }) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 	const [copyFailed, setCopyFailed] = useState(false);
 	const copyLabel = copyFailed ? 'Copy failed' : isCopied ? 'Copied' : 'Copy prompt';
@@ -23,9 +25,15 @@ export function AgentPromptCard({ prompt }: { prompt: string }) {
 			<div className='flex items-start gap-2'>
 				<ScrollText className='size-4 shrink-0' />
 				<div className='flex min-w-0 flex-1 flex-col gap-0.5'>
-					<span className='text-xs font-medium uppercase tracking-wide'>Local agent prompt</span>
+					<span className='text-xs font-medium uppercase tracking-wide'>
+						<LocalizedText text={translateVisible('Local agent prompt')} />
+					</span>
 					<p className='text-xs text-muted-foreground leading-relaxed'>
-						Open your coding agent in the project folder, then paste this prompt.
+						<LocalizedText
+							text={translateVisible(
+								'Open your coding agent in the project folder, then paste this prompt.',
+							)}
+						/>
 					</p>
 				</div>
 				<Button
@@ -44,7 +52,7 @@ export function AgentPromptCard({ prompt }: { prompt: string }) {
 			</div>
 			{copyFailed && (
 				<p role='status' className='mt-2 text-xs text-destructive'>
-					Prompt was not copied
+					<LocalizedText text={translateVisible('Prompt was not copied')} />
 				</p>
 			)}
 		</div>

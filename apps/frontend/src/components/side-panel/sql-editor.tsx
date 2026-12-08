@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { validateSqlFilterTemplate } from '@nao/shared/sql-template';
 import { useMutation } from '@tanstack/react-query';
@@ -48,6 +49,7 @@ interface SqlQueryEditorProps extends SqlEditorProps {
 
 /** SQL editor with run / save & run actions and the result table underneath. */
 export function SqlQueryEditor({ input, output, toolCallId, editable = false, onOutputChange }: SqlQueryEditorProps) {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	const publishSavedQuery = usePublishSavedQuery();
 	const queryId = output.id;
@@ -214,7 +216,9 @@ export function SqlQueryEditor({ input, output, toolCallId, editable = false, on
 			{canEdit && (
 				<div className='flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2'>
 					<div className='text-xs text-muted-foreground'>
-						{isDirty ? 'Unsaved changes' : 'Edit SQL, then run or save'}
+						<LocalizedText
+							text={translateVisible(isDirty ? 'Unsaved changes' : 'Edit SQL, then run or save')}
+						/>
 					</div>
 					<div className='flex items-center gap-2'>
 						<Button
@@ -230,7 +234,9 @@ export function SqlQueryEditor({ input, output, toolCallId, editable = false, on
 							) : (
 								<Play className='size-3.5' />
 							)}
-							<span>Run</span>
+							<span>
+								<LocalizedText text={translateVisible('Run')} />
+							</span>
 							<kbd className='text-[10px] opacity-60 font-sans'>⌘↵</kbd>
 						</Button>
 						<Button
@@ -245,7 +251,9 @@ export function SqlQueryEditor({ input, output, toolCallId, editable = false, on
 							) : (
 								<Save className='size-3.5' />
 							)}
-							<span>Save & run</span>
+							<span>
+								<LocalizedText text={translateVisible('Save & run')} />
+							</span>
 							<kbd className='text-[10px] opacity-60 font-sans'>⌘S</kbd>
 						</Button>
 					</div>
@@ -299,6 +307,7 @@ export function SqlQueryEditor({ input, output, toolCallId, editable = false, on
 }
 
 function SqlValidationBanner({ queryId, issues }: { queryId: string | undefined; issues: string[] }) {
+	const { t: translateVisible } = useLocale();
 	const fixMessage = [
 		`I'm seeing SQL template validation warnings${queryId ? ` for query ${queryId}` : ''}:`,
 		...issues.map((issue) => `- ${issue}`),
@@ -312,7 +321,8 @@ function SqlValidationBanner({ queryId, issues }: { queryId: string | undefined;
 				<div className='flex items-center gap-1.5 font-medium'>
 					<AlertTriangle className='size-3.5 shrink-0' />
 					<span>
-						{issues.length} SQL template {issues.length === 1 ? 'warning' : 'warnings'}
+						{issues.length} <LocalizedText text={translateVisible(' SQL template ')} />
+						<LocalizedText text={translateVisible(issues.length === 1 ? 'warning' : 'warnings')} />
 					</span>
 				</div>
 				<ul className='mt-1 flex flex-col gap-0.5'>
@@ -321,7 +331,12 @@ function SqlValidationBanner({ queryId, issues }: { queryId: string | undefined;
 							{issue}
 						</li>
 					))}
-					{issues.length > 5 && <li className='opacity-70'>and {issues.length - 5} more...</li>}
+					{issues.length > 5 && (
+						<li className='opacity-70'>
+							<LocalizedText text={translateVisible('and ')} />
+							{issues.length - 5} <LocalizedText text={translateVisible(' more...')} />
+						</li>
+					)}
 				</ul>
 			</div>
 			<FixInChatButton message={fixMessage} className='shrink-0 gap-1.5' />

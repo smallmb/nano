@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { parseChartBlock } from '@nao/shared/story-segments';
 import { Streamdown } from 'streamdown';
 import { ChartDisplay } from './display-chart';
@@ -61,6 +62,7 @@ const findSqlData = (messages: UIMessage[], queryId: string): SqlData | null => 
 };
 
 const McpChartOutput = ({ chartBlock }: { chartBlock: string }) => {
+	const { t: translateVisible } = useLocale();
 	const attrString = chartBlock.match(/^<chart\s+([\s\S]*?)\s*\/?>$/)?.[1] ?? '';
 	const chart = parseChartBlock(attrString);
 	const data = useAgentMessagesSelector((messages) => (chart ? findSqlData(messages, chart.queryId) : null));
@@ -72,7 +74,7 @@ const McpChartOutput = ({ chartBlock }: { chartBlock: string }) => {
 	if (!data || data.length === 0) {
 		return (
 			<div className='my-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground'>
-				Chart data unavailable
+				<LocalizedText text={translateVisible('Chart data unavailable')} />
 			</div>
 		);
 	}
@@ -185,11 +187,18 @@ const getMcpTitle = (toolPart: UIToolPart, fallback: string, appName: string): R
 		return fallback;
 	}
 	if (!input.tool) {
-		return <McpTitle server={input.server}>Connecting to {getMcpServerLabel(input.server, appName)}</McpTitle>;
+		return (
+			<McpTitle server={input.server}>
+				<LocalizedText text={'Connecting to '} />
+				{getMcpServerLabel(input.server, appName)}
+			</McpTitle>
+		);
 	}
 	return (
 		<McpTitle server={input.server}>
-			Using <em>{input.tool}</em> from {getMcpServerLabel(input.server, appName)}
+			<LocalizedText text={'Using '} />
+			<em>{input.tool}</em> <LocalizedText text={' from '} />
+			{getMcpServerLabel(input.server, appName)}
 		</McpTitle>
 	);
 };
@@ -208,6 +217,7 @@ const getAuthRequiredServer = (output: unknown): string | null => {
 };
 
 export const McpToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const title = getMcpTitle(toolPart, getToolName(toolPart), useAppName());
 
@@ -217,7 +227,8 @@ export const McpToolCall = ({ toolPart }: ToolCallComponentProps) => {
 			return (
 				<ToolCallWrapper title={title}>
 					<div className='px-3 py-2 text-sm text-muted-foreground'>
-						Waiting for you to connect to <span className='font-medium text-foreground'>{authServer}</span>.
+						<LocalizedText text={translateVisible('Waiting for you to connect to ')} />
+						<span className='font-medium text-foreground'>{authServer}</span>.
 					</div>
 				</ToolCallWrapper>
 			);

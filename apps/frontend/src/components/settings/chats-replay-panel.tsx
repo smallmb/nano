@@ -187,7 +187,10 @@ export function ChatsReplayPanel({ chatId, origin, highlightOnLoad, targetId, st
 											</span>
 										)}
 										<ReplayContextWindowRing chatId={chatId} />
-										<ReplayIconButton label={t("Analytics")} onClick={() => setIsAnalyticsOpen(true)}>
+										<ReplayIconButton
+											label={t('Analytics')}
+											onClick={() => setIsAnalyticsOpen(true)}
+										>
 											<Info className='size-3.5' />
 										</ReplayIconButton>
 										<CopyReplayLinkButton />
@@ -202,7 +205,9 @@ export function ChatsReplayPanel({ chatId, origin, highlightOnLoad, targetId, st
 										<Spinner />
 									</div>
 								) : chatReplayQuery.isError ? (
-									<div className='flex-1 overflow-auto p-4 text-sm text-destructive'><LocalizedText text={"Failed to load chat."} /></div>
+									<div className='flex-1 overflow-auto p-4 text-sm text-destructive'>
+										<LocalizedText text={t('Failed to load chat.')} />
+									</div>
 								) : replay ? (
 									<div ref={containerRef} className='flex h-full min-h-0'>
 										<div ref={scrollContainerRef} className='flex-1 overflow-auto p-4'>
@@ -229,7 +234,9 @@ export function ChatsReplayPanel({ chatId, origin, highlightOnLoad, targetId, st
 										)}
 									</div>
 								) : (
-									<div className='flex-1 overflow-auto p-4 text-sm text-muted-foreground'><LocalizedText text={"Select a chat to preview."} /></div>
+									<div className='flex-1 overflow-auto p-4 text-sm text-muted-foreground'>
+										<LocalizedText text={t('Select a chat to preview.')} />
+									</div>
 								)}
 							</div>
 

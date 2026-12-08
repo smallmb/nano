@@ -188,21 +188,37 @@ export function BudgetSettings() {
 
 	return (
 		<>
-			<SettingsCard title={t("Budgets")} description={t("Limit the budgets of your most expensive providers.")} flush>
+			<SettingsCard
+				title={t('Budgets')}
+				description={t('Limit the budgets of your most expensive providers.')}
+				flush
+			>
 				<Table className='w-auto[&_td]:px-0.5 [&_th]:px-0.5'>
 					<TableHeader>
 						<TableRow>
-							<TableHead><LocalizedText text={"Provider"} /></TableHead>
-							<TableHead className='text-center'><LocalizedText text={"Project limit"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Provider')} />
+							</TableHead>
+							<TableHead className='text-center'>
+								<LocalizedText text={t('Project limit')} />
+							</TableHead>
 							<TableHead className='text-center'>
 								<div className='flex items-center justify-center gap-1.5'>
-									<span className={cn(!hasUserBudget && 'opacity-60')}><LocalizedText text={"User limit"} /></span>
+									<span className={cn(!hasUserBudget && 'opacity-60')}>
+										<LocalizedText text={t('User limit')} />
+									</span>
 									{!hasUserBudget && <UpgradeToEnterprise iconOnly />}
 								</div>
 							</TableHead>
-							<TableHead className='text-center'><LocalizedText text={"Period"} /></TableHead>
-							<TableHead className='text-center'><LocalizedText text={"Cost"} /></TableHead>
-							<TableHead className='text-center'><LocalizedText text={"Reset on"} /></TableHead>
+							<TableHead className='text-center'>
+								<LocalizedText text={t('Period')} />
+							</TableHead>
+							<TableHead className='text-center'>
+								<LocalizedText text={t('Cost')} />
+							</TableHead>
+							<TableHead className='text-center'>
+								<LocalizedText text={t('Reset on')} />
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -216,12 +232,21 @@ export function BudgetSettings() {
 										<TableCell colSpan={5} className='whitespace-normal'>
 											<span className='flex items-start gap-1.5 text-muted-foreground text-sm'>
 												<TriangleAlert className='size-4 shrink-0' />
-												<span><LocalizedText text={"No token prices known for this provider. Set the costs of its models in"} />{' '}
+												<span>
+													<LocalizedText
+														text={t(
+															'No token prices known for this provider. Set the costs of its models in',
+														)}
+													/>{' '}
 													<Link
 														to='/settings/project/agent'
 														search={{ tab: 'models', provider }}
 														className='underline underline-offset-2 hover:text-foreground'
-													><LocalizedText text={"Models"} /></Link>{' '}<LocalizedText text={"to enable budget tracking."} /></span>
+													>
+														<LocalizedText text={t('Models')} />
+													</Link>{' '}
+													<LocalizedText text={t('to enable budget tracking.')} />
+												</span>
 											</span>
 										</TableCell>
 									</TableRow>
@@ -242,8 +267,10 @@ export function BudgetSettings() {
 											{isConfigManaged && (
 												<span
 													className='px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted text-muted-foreground'
-													title={t("This budget is set in nao_config.yaml")}
-												><LocalizedText text={"nao_config.yaml"} /></span>
+													title={t('This budget is set in nao_config.yaml')}
+												>
+													<LocalizedText text={t('nao_config.yaml')} />
+												</span>
 											)}
 										</span>
 									</TableCell>
@@ -307,13 +334,15 @@ export function BudgetSettings() {
 
 			{showPerUserSpend && perUserProviders.length > 0 && (
 				<SettingsCard
-					title={t("Spend per user")}
-					description={t("Current-period spend for each member, broken down by provider.")}
+					title={t('Spend per user')}
+					description={t('Current-period spend for each member, broken down by provider.')}
 				>
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead><LocalizedText text={"Member"} /></TableHead>
+								<TableHead>
+									<LocalizedText text={t('Member')} />
+								</TableHead>
 								{perUserProviders.map((row) => (
 									<TableHead key={row.provider} className='text-center'>
 										{providerLabel(row.provider)}
@@ -327,7 +356,9 @@ export function BudgetSettings() {
 									<TableCell className='font-medium'>
 										{member.name}
 										{member.id === session?.user?.id && (
-											<span className='text-muted-foreground ml-1'><LocalizedText text={"(you)"} /></span>
+											<span className='text-muted-foreground ml-1'>
+												<LocalizedText text={t('(you)')} />
+											</span>
 										)}
 									</TableCell>
 									{perUserProviders.map((row) => {

@@ -1,9 +1,11 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { FilePenLine } from 'lucide-react';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ToolCallComponentProps } from '.';
 import { useToolCallContext } from '@/contexts/tool-call';
 
 export const StrReplaceToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'str_replace'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	const filePath = output?.path ?? input?.file_path;
@@ -14,7 +16,7 @@ export const StrReplaceToolCall = ({ toolPart: { output, input } }: ToolCallComp
 			title={
 				<>
 					<FilePenLine size={13} className='inline-block mr-1.5 -mt-0.5 text-primary-muted' />
-					{isSettled ? 'Edited' : 'Editing...'}{' '}
+					<LocalizedText text={translateVisible(isSettled ? 'Edited' : 'Editing...')} />{' '}
 					<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{fileName}</code>
 				</>
 			}

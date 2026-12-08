@@ -33,6 +33,7 @@ interface StoryThemeTypographyEditorProps {
 
 /** One row per text role, each previewed in its own voice, so the admin sees what a change does as they make it. */
 export function StoryThemeTypographyEditor({ theme, onChange }: StoryThemeTypographyEditorProps) {
+	const { t: translateVisible } = useLocale();
 	const { typography } = theme.text;
 	const updateRole = (role: StoryTextRole, patch: Partial<StoryTextRoleStyle>) =>
 		onChange({ ...typography, [role]: { ...typography[role], ...patch } });
@@ -40,13 +41,27 @@ export function StoryThemeTypographyEditor({ theme, onChange }: StoryThemeTypogr
 	return (
 		<div className='flex flex-col gap-2 overflow-x-auto'>
 			<div className={cn(GRID_CLASS, 'min-w-[44rem] text-xs text-muted-foreground')}>
-				<span><LocalizedText text={"Role"} /></span>
-				<span><LocalizedText text={"Font"} /></span>
-				<span><LocalizedText text={"Weight"} /></span>
-				<span><LocalizedText text={"Case"} /></span>
-				<span><LocalizedText text={"Italic"} /></span>
-				<span><LocalizedText text={"Spacing"} /></span>
-				<span><LocalizedText text={"Size"} /></span>
+				<span>
+					<LocalizedText text={translateVisible('Role')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Font')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Weight')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Case')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Italic')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Spacing')} />
+				</span>
+				<span>
+					<LocalizedText text={translateVisible('Size')} />
+				</span>
 			</div>
 			{STORY_TEXT_ROLES.map((role) => (
 				<TypographyRow
@@ -80,26 +95,26 @@ function TypographyRow({ role, style, theme, onChange }: TypographyRowProps) {
 				<p className='truncate text-xs text-muted-foreground'>{label}</p>
 			</div>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, "{0} font", [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} font', [label])}
 				value={style.font}
 				options={FONT_OPTIONS}
 				onChange={(font) => onChange({ font })}
 			/>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, "{0} weight", [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} weight', [label])}
 				value={style.weight}
 				options={WEIGHT_OPTIONS}
 				onChange={(weight) => onChange({ weight })}
 			/>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, "{0} case", [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} case', [label])}
 				value={style.case}
 				options={CASE_OPTIONS}
 				onChange={(textCase) => onChange({ case: textCase })}
 			/>
 			<button
 				type='button'
-				aria-label={formatLocaleText(translateSettingsTemplate, "{0} in italics", [label])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0} in italics', [label])}
 				aria-pressed={style.italic}
 				onClick={() => onChange({ italic: !style.italic })}
 				className={cn(
@@ -110,14 +125,14 @@ function TypographyRow({ role, style, theme, onChange }: TypographyRowProps) {
 				<Italic className='size-3.5' />
 			</button>
 			<CompactNumber
-				label={formatLocaleText(translateSettingsTemplate, "{0} letter spacing (em)", [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} letter spacing (em)', [label])}
 				value={style.tracking}
 				onChange={(tracking) => onChange({ tracking })}
 				{...ROLE_LIMITS.tracking}
 				step={0.01}
 			/>
 			<CompactNumber
-				label={formatLocaleText(translateSettingsTemplate, "{0} size multiplier", [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} size multiplier', [label])}
 				value={style.size}
 				onChange={(size) => onChange({ size })}
 				{...ROLE_LIMITS.size}

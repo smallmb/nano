@@ -55,6 +55,7 @@ const SOURCE_KIND_LABELS: Record<StoryThemeSourceKind, string> = {
 
 /** The inputs an earlier version was generated from, shown in the wells they were dropped into, read-only. */
 export function RecordedSources({ version, onLeave }: { version: ViewedThemeVersion; onLeave: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const sources = version.generation?.sources ?? [];
 	return (
 		<div className='flex flex-col gap-2'>
@@ -67,11 +68,23 @@ export function RecordedSources({ version, onLeave }: { version: ViewedThemeVers
 			))}
 			{sources.length === 0 && (
 				<p className='rounded-md border border-dashed px-3 py-4 text-center text-sm text-muted-foreground'>
-					{version.label}<LocalizedText text={" was set by hand, or saved before sources were recorded."} /></p>
+					{version.label}
+					<LocalizedText
+						text={translateVisible(' was set by hand, or saved before sources were recorded.')}
+					/>
+				</p>
 			)}
 			<div className='flex items-center justify-between gap-3'>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Files are not kept: their names and sizes are, so a good theme can be traced back to its inputs."} /></p>
-				<Button variant='outline' className='rounded-full' onClick={onLeave}><LocalizedText text={"Back to the latest"} /></Button>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible(
+							'Files are not kept: their names and sizes are, so a good theme can be traced back to its inputs.',
+						)}
+					/>
+				</p>
+				<Button variant='outline' className='rounded-full' onClick={onLeave}>
+					<LocalizedText text={translateVisible('Back to the latest')} />
+				</Button>
 			</div>
 		</div>
 	);
@@ -123,7 +136,7 @@ export function GenerationSummary({ sentence, generation, onDismiss }: Generatio
 						className='-mt-1 size-7 shrink-0'
 						onClick={() => setExpanded((current) => !current)}
 						aria-expanded={expanded}
-						aria-label={expanded ? t("Hide what the generation kept") : t("Show what the generation kept")}
+						aria-label={expanded ? t('Hide what the generation kept') : t('Show what the generation kept')}
 					>
 						<ChevronDown className={cn('size-3.5 transition-transform', expanded && 'rotate-180')} />
 					</Button>
@@ -134,7 +147,7 @@ export function GenerationSummary({ sentence, generation, onDismiss }: Generatio
 						size='icon'
 						className='-mr-1 -mt-1 size-7 shrink-0'
 						onClick={onDismiss}
-						aria-label={t("Dismiss")}
+						aria-label={t('Dismiss')}
 					>
 						<X className='size-3.5' />
 					</Button>
@@ -152,6 +165,7 @@ export function GenerationSummary({ sentence, generation, onDismiss }: Generatio
 }
 
 function GenerationDetails({ generation }: { generation: StoryThemeGeneration }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='mt-2 flex flex-col gap-2 text-xs text-muted-foreground'>
 			{generation.rationale && <p className='text-foreground'>{generation.rationale}</p>}
@@ -162,7 +176,11 @@ function GenerationDetails({ generation }: { generation: StoryThemeGeneration })
 					))}
 				</ul>
 			)}
-			{generation.editedByHand && <p><LocalizedText text={"Settings were then edited by hand before saving."} /></p>}
+			{generation.editedByHand && (
+				<p>
+					<LocalizedText text={translateVisible('Settings were then edited by hand before saving.')} />
+				</p>
+			)}
 		</div>
 	);
 }

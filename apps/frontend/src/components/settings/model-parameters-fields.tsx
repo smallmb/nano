@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import type { ModelInferenceSettings, ParamControl, ParamKey, ReasoningEffort } from '@nao/backend/llm';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,6 +19,7 @@ interface ModelParametersFieldsProps {
 }
 
 export function ModelParametersFields({ controls, values, onValueChange, errors = {} }: ModelParametersFieldsProps) {
+	const { t: translateVisible } = useLocale();
 	const thinkingActive = isThinkingActive(controls, values);
 	const effortControls = controls.filter((c): c is Extract<ParamControl, { kind: 'effort' }> => c.kind === 'effort');
 	// Some models (Claude, direct or on Vertex/Bedrock) ignore sampling params while thinking is on.
@@ -47,7 +48,11 @@ export function ModelParametersFields({ controls, values, onValueChange, errors 
 											${isActive ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}
 										`}
 									>
-										{option === 'off' ? <LocalizedText text={"Default"} /> : option}
+										{option === 'off' ? (
+											<LocalizedText text={translateVisible('Default')} />
+										) : (
+											option
+										)}
 									</button>
 								);
 							})}
@@ -83,9 +88,15 @@ export function ModelParametersFields({ controls, values, onValueChange, errors 
 			)}
 
 			<p className='text-xs text-muted-foreground'>
-				{hidesSamplingWhileThinking
-					? <LocalizedText text={"Temperature, Top P and Top K are hidden because this model ignores them while thinking is on."} />
-					: <LocalizedText text={"Leave a field empty to use the model default."} />}
+				{hidesSamplingWhileThinking ? (
+					<LocalizedText
+						text={translateVisible(
+							'Temperature, Top P and Top K are hidden because this model ignores them while thinking is on.',
+						)}
+					/>
+				) : (
+					<LocalizedText text={translateVisible('Leave a field empty to use the model default.')} />
+				)}
 			</p>
 		</div>
 	);
@@ -100,6 +111,7 @@ function SelectField({
 	value: string;
 	onValueChange: (key: ParamKey, value: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const options: Array<{ value: string; label: string }> =
 		control.kind === 'boolean'
 			? [
@@ -121,7 +133,9 @@ function SelectField({
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent>
-					<SelectItem value={DEFAULT_SENTINEL}><LocalizedText text={"Default"} /></SelectItem>
+					<SelectItem value={DEFAULT_SENTINEL}>
+						<LocalizedText text={translateVisible('Default')} />
+					</SelectItem>
 					{options.map((option) => (
 						<SelectItem key={option.value} value={option.value}>
 							{option.label}
@@ -144,6 +158,7 @@ function NumberField({
 	error: string | undefined;
 	onValueChange: (key: ParamKey, value: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const exclusiveActive = control.exclusiveWith !== undefined && (values[control.exclusiveWith] ?? '').trim() !== '';
 	return (
 		<div className='grid gap-1'>
@@ -167,7 +182,9 @@ function NumberField({
 			{error ? (
 				<span className='text-xs text-destructive'>{error}</span>
 			) : exclusiveActive ? (
-				<span className='text-xs text-muted-foreground'><LocalizedText text={"Ignored while Temperature is set."} /></span>
+				<span className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Ignored while Temperature is set.')} />
+				</span>
 			) : null}
 		</div>
 	);

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronDown } from 'lucide-react';
 import type { ShareRole } from '@nao/shared/types';
 
@@ -42,6 +43,7 @@ export function ShareRoleSelect({
 	className?: string;
 	descriptions?: Record<ShareRole, string>;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild disabled={disabled}>
@@ -72,7 +74,7 @@ export function ShareRoleSelect({
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem variant='destructive' className='text-xs' onSelect={onRemove}>
-							Remove access
+							<LocalizedText text={translateVisible('Remove access')} />
 						</DropdownMenuItem>
 					</>
 				)}

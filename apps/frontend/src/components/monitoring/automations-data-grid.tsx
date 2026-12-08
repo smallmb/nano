@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	flexRender,
 	getCoreRowModel,
@@ -80,6 +81,7 @@ export function AutomationsDataGrid({
 	quickFilters: AutomationQuickFilter[];
 	onQuickFiltersChange: (filters: AutomationQuickFilter[]) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const navigate = useNavigate();
 	const [search, setSearch] = useState('');
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -113,7 +115,7 @@ export function AutomationsDataGrid({
 
 	return (
 		<MonitoringTableSection
-			title='Automations'
+			title={translateVisible('Automations')}
 			shownCount={table.getFilteredRowModel().rows.length}
 			totalCount={automations.length}
 			controls={
@@ -121,8 +123,8 @@ export function AutomationsDataGrid({
 					<SearchBar
 						value={search}
 						onChange={setSearch}
-						placeholder='Search automations or owners...'
-						ariaLabel='Search automations or owners'
+						placeholder={translateVisible('Search automations or owners...')}
+						ariaLabel={translateVisible('Search automations or owners')}
 						className='sm:w-64'
 					/>
 					{QUICK_FILTERS.map((filter) => {
@@ -204,7 +206,7 @@ export function AutomationsDataGrid({
 								colSpan={COLUMNS.length}
 								className='py-10 text-center text-sm text-muted-foreground'
 							>
-								No automation matches your filters.
+								<LocalizedText text={translateVisible('No automation matches your filters.')} />
 							</TableCell>
 						</TableRow>
 					) : (
@@ -303,9 +305,14 @@ const COLUMNS: ColumnDef<GridAutomation>[] = [
 		accessorFn: (automation) => automation.lastRun?.startedAt.getTime(),
 		sortUndefined: 'last',
 		cell: ({ row }) => {
+			const { t: translateVisible } = useLocale();
 			const { lastRun } = row.original;
 			if (!lastRun) {
-				return <span className='text-muted-foreground'>never</span>;
+				return (
+					<span className='text-muted-foreground'>
+						<LocalizedText text={translateVisible('never')} />
+					</span>
+				);
 			}
 			return (
 				<span className='flex items-center gap-2 whitespace-nowrap text-muted-foreground'>

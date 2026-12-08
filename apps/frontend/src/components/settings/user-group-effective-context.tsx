@@ -191,7 +191,13 @@ export function UserGroupEffectiveContext({
 		<div className='flex flex-col gap-4'>
 			<div className='flex flex-wrap items-center gap-2'>
 				<Badge variant='secondary'>{mode}</Badge>
-				<Badge variant='outline'>{databaseAccess.strict ? <LocalizedText text={"Strict"} /> : <LocalizedText text={"Not strict"} />}</Badge>
+				<Badge variant='outline'>
+					{databaseAccess.strict ? (
+						<LocalizedText text={t('Strict')} />
+					) : (
+						<LocalizedText text={t('Not strict')} />
+					)}
+				</Badge>
 				<span className='text-xs text-muted-foreground'>
 					{formatCatalogCount(databaseCatalogState, allowedTables.length, 'table')} ·{' '}
 					{formatCatalogCount(docsCatalogState, allowedDocsFiles.length, 'doc')} ·{' '}
@@ -202,8 +208,8 @@ export function UserGroupEffectiveContext({
 				<Input
 					value={search}
 					onChange={(event) => setSearch(event.target.value)}
-					placeholder={t("Search available tables, docs, and files")}
-					aria-label={t("Search effective context")}
+					placeholder={t('Search available tables, docs, and files')}
+					aria-label={t('Search effective context')}
 				/>
 			)}
 			<div data-testid='effective-context-tree' className='h-80 overflow-auto rounded-lg border'>
@@ -221,8 +227,8 @@ export function UserGroupEffectiveContext({
 					)}
 					{showDocsTree && (
 						<ContextAccessTree
-							label={t("docs")}
-							statusLabel={t("Docs")}
+							label={t('docs')}
+							statusLabel={t('Docs')}
 							panelId='effective-docs-root'
 							nodes={docsNodes}
 							catalogState={docsCatalogState}
@@ -237,8 +243,8 @@ export function UserGroupEffectiveContext({
 					)}
 					{showFilesTree && (
 						<ContextAccessTree
-							label={t("files")}
-							statusLabel={t("Files")}
+							label={t('files')}
+							statusLabel={t('Files')}
 							panelId='effective-files-root'
 							nodes={filesNodes}
 							catalogState={filesCatalogState}
@@ -285,7 +291,7 @@ function DatabaseAccessTree({
 	if (status) {
 		return (
 			<ContextStatusRow
-				label={t("Database tables")}
+				label={t('Database tables')}
 				status={status}
 				onRetry={catalogState === 'error' ? onRetry : undefined}
 			/>
@@ -302,7 +308,10 @@ function DatabaseAccessTree({
 					<DatabaseSchemaNode
 						key={group.schemas[0].key}
 						schema={group.schemas[0]}
-						label={formatLocaleText(translateSettingsTemplate, "{0}/{1}", [group.database, group.schemas[0].schema])}
+						label={formatLocaleText(translateSettingsTemplate, '{0}/{1}', [
+							group.database,
+							group.schemas[0].schema,
+						])}
 						databaseType={group.databaseType}
 						depth={0}
 						searching={searching}
@@ -562,7 +571,10 @@ function FolderButton({
 			type='button'
 			className='flex h-8 w-full cursor-pointer items-center gap-1 pr-2 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
 			style={{ paddingLeft: `${getTreeNodePadding(depth)}px` }}
-			aria-label={formatLocaleText(translateSettingsText, "{0} {1} folder", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), label])}
+			aria-label={formatLocaleText(translateSettingsText, '{0} {1} folder', [
+				open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+				label,
+			])}
 			aria-expanded={open}
 			aria-controls={panelId}
 			onClick={onClick}
@@ -597,16 +609,19 @@ function ContextStatusRow({ label, status, onRetry }: { label: string; status: s
 					size='sm'
 					variant='ghost'
 					className='h-6 px-2 text-xs'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Retry {0}", [label.toLocaleLowerCase()])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Retry {0}', [label.toLocaleLowerCase()])}
 					onClick={onRetry}
-				><LocalizedText text={"Retry"} /></Button>
+				>
+					<LocalizedText text={translateSettingsTemplate('Retry')} />
+				</Button>
 			)}
 		</li>
 	);
 }
 
 function SearchEmptyState() {
-	return <ContextEmptyState message='No matches' />;
+	const { t: translateVisible } = useLocale();
+	return <ContextEmptyState message={translateVisible('No matches')} />;
 }
 
 function ContextEmptyState({ message = 'No context available' }: { message?: string }) {
@@ -614,11 +629,16 @@ function ContextEmptyState({ message = 'No context available' }: { message?: str
 }
 
 function DynamicPatternSummary({ patterns, objects }: { patterns: string[]; objects: DatabaseContextObject[] }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-2 border-t pt-4'>
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Dynamic table patterns"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Future matching tables will also be available."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Dynamic table patterns')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Future matching tables will also be available.')} />
+				</p>
 			</div>
 			<ul className='flex flex-wrap gap-2'>
 				{patterns.map((pattern) => {
@@ -628,7 +648,12 @@ function DynamicPatternSummary({ patterns, objects }: { patterns: string[]; obje
 							<Badge variant='secondary' className='gap-1.5 font-normal'>
 								<span className='font-mono'>{pattern}</span>
 								<span className='text-muted-foreground'>
-									{matchCount} {matchCount === 1 ? <LocalizedText text={"match"} /> : <LocalizedText text={"matches"} />}
+									{matchCount}{' '}
+									{matchCount === 1 ? (
+										<LocalizedText text={translateVisible('match')} />
+									) : (
+										<LocalizedText text={translateVisible('matches')} />
+									)}
 								</span>
 							</Badge>
 						</li>

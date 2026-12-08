@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { KeyboardEvent, MouseEvent } from 'react';
@@ -23,6 +24,7 @@ export function EditableStoryTitle({
 	className,
 	inputClassName,
 }: EditableStoryTitleProps) {
+	const { t: translateVisible } = useLocale();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const isEditingRef = useRef(false);
 	const submittingRef = useRef(false);
@@ -116,7 +118,7 @@ export function EditableStoryTitle({
 				ref={inputRef}
 				value={draft}
 				maxLength={255}
-				aria-label='Story title'
+				aria-label={translateVisible('Story title')}
 				onChange={(event) => setDraft(event.target.value)}
 				onBlur={() => void submit()}
 				onKeyDown={handleKeyDown}

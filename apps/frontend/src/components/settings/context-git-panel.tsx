@@ -378,15 +378,19 @@ export function ContextGitPanel({
 
 	return (
 		<div className='flex h-full min-h-0 flex-col overflow-y-auto pb-2'>
-			<section aria-label={isNaoDraft ? t("Your draft") : t("Your changes")} className='flex flex-col'>
+			<section aria-label={isNaoDraft ? t('Your draft') : t('Your changes')} className='flex flex-col'>
 				{repositoryStatus.isLoading ? (
 					<div className='flex justify-center py-6'>
 						<Spinner />
 					</div>
 				) : repositoryStatus.isError ? (
 					<div className='flex flex-col items-start gap-2 p-3'>
-						<ErrorMessage message={repositoryStatus.error.message || t("Failed to load repository status")} />
-						<Button variant='outline' size='pill' onClick={() => repositoryStatus.refetch()}><LocalizedText text={"Retry"} /></Button>
+						<ErrorMessage
+							message={repositoryStatus.error.message || t('Failed to load repository status')}
+						/>
+						<Button variant='outline' size='pill' onClick={() => repositoryStatus.refetch()}>
+							<LocalizedText text={t('Retry')} />
+						</Button>
 					</div>
 				) : isNaoDraft ? (
 					<NaoDraftChanges
@@ -405,7 +409,7 @@ export function ContextGitPanel({
 					/>
 				) : !isGitAvailable || !branches ? (
 					<UnavailableGit
-						message={status?.gitUnavailableMessage ?? t("Git actions are unavailable for this project.")}
+						message={status?.gitUnavailableMessage ?? t('Git actions are unavailable for this project.')}
 						onSetup={() => navigate({ to: '/settings/git' })}
 					/>
 				) : (
@@ -428,7 +432,11 @@ export function ContextGitPanel({
 								}}
 							/>
 							{hasDraftChanges && onOpenTests && (
-								<TestStatusButton label={t("Test your changes")} result={latestRun} onClick={onOpenTests} />
+								<TestStatusButton
+									label={t('Test your changes')}
+									result={latestRun}
+									onClick={onOpenTests}
+								/>
 							)}
 							{reviewRequestLink && <ReviewRequestLink link={reviewRequestLink} />}
 							{status?.fileExplorerUpdate?.updateNeeded === true ? (
@@ -478,7 +486,7 @@ export function ContextGitPanel({
 										variant='secondary'
 										size='sm'
 										className='mx-2 h-7 text-xs'
-										aria-label={t("Push commits")}
+										aria-label={t('Push commits')}
 										disabled={isProjectSyncing || pushBranch.isPending || undoLastCommit.isPending}
 										isLoading={pushBranch.isPending}
 										onClick={handlePush}
@@ -503,7 +511,7 @@ export function ContextGitPanel({
 							/>
 						</div>
 						<ChangesSection
-							title={t("Changes")}
+							title={t('Changes')}
 							count={changedFileList.length}
 							actions={
 								hasUncommittedChanges && (
@@ -518,7 +526,7 @@ export function ContextGitPanel({
 								discardDisabledReason={discardDisabledReason}
 								isLoading={changedFiles.isLoading}
 								error={changedFiles.error?.message}
-								emptyMessage={t("Nothing to commit")}
+								emptyMessage={t('Nothing to commit')}
 								onRetry={() => changedFiles.refetch()}
 								onViewDiff={onViewDiff}
 								onDiscard={openDiscard}
@@ -576,8 +584,12 @@ export function ContextGitPanel({
 			<ConfirmationDialog
 				open={discardFile !== null}
 				title={getSingleDiscardTitle(discardFile, t)}
-				description={formatLocaleText(translateSettingsText, "Are you sure you want to discard the {0} changes to this file?", [isNaoDraft ? translateSettingsText("draft") : translateSettingsText("uncommitted")])}
-				confirmLabel={translateSettingsText("Discard")}
+				description={formatLocaleText(
+					translateSettingsText,
+					'Are you sure you want to discard the {0} changes to this file?',
+					[isNaoDraft ? translateSettingsText('draft') : translateSettingsText('uncommitted')],
+				)}
+				confirmLabel={translateSettingsText('Discard')}
 				isPending={discardChange.isPending}
 				error={discardChange.error?.message}
 				preventCloseWhilePending
@@ -594,9 +606,9 @@ export function ContextGitPanel({
 			/>
 			<ConfirmationDialog
 				open={isDiscardAllOpen}
-				title={t("Discard all changes?")}
+				title={t('Discard all changes?')}
 				description={getDiscardAllDescription(changedFileList.length, isNaoDraft, t)}
-				confirmLabel={translateSettingsText("Discard all")}
+				confirmLabel={translateSettingsText('Discard all')}
 				isPending={discardAllChanges.isPending}
 				error={discardAllChanges.error?.message}
 				preventCloseWhilePending
@@ -645,8 +657,11 @@ function UpdateButton({
 			variant='ghost-muted'
 			size='icon-xs'
 			className='relative'
-			aria-label={t("Update File Explorer")}
-			title={disabledReason ?? formatLocaleText(translateSettingsTemplate, "{0} has new changes. Update File Explorer", [branch])}
+			aria-label={t('Update File Explorer')}
+			title={
+				disabledReason ??
+				formatLocaleText(translateSettingsTemplate, '{0} has new changes. Update File Explorer', [branch])
+			}
 			disabled={disabledReason !== null}
 			onClick={onUpdate}
 		>
@@ -674,8 +689,13 @@ function PullButton({
 		<Button
 			variant='ghost-muted'
 			size='icon-xs'
-			aria-label={t("Pull the latest commit")}
-			title={disabledReason ?? formatLocaleText(translateSettingsText, "Pull the latest commit of {0}", [branch ?? translateSettingsText("this branch")])}
+			aria-label={t('Pull the latest commit')}
+			title={
+				disabledReason ??
+				formatLocaleText(translateSettingsText, 'Pull the latest commit of {0}', [
+					branch ?? translateSettingsText('this branch'),
+				])
+			}
 			disabled={isPulling || disabledReason !== null}
 			onClick={onPull}
 		>
@@ -707,8 +727,8 @@ function DiscardAllButton({ disabledReason, onClick }: { disabledReason: string 
 			variant='ghost-muted'
 			size='icon-xs'
 			className='size-5 enabled:hover:text-destructive'
-			aria-label={t("Discard all changes")}
-			title={disabledReason ?? t("Discard all changes")}
+			aria-label={t('Discard all changes')}
+			title={disabledReason ?? t('Discard all changes')}
 			disabled={disabledReason !== null}
 			onClick={onClick}
 		>
@@ -719,8 +739,15 @@ function DiscardAllButton({ disabledReason, onClick }: { disabledReason: string 
 
 /** A branch of another user, shown as it is pushed: changes go to a branch of one's own. */
 function ReadOnlyBranchNote() {
+	const { t: translateVisible } = useLocale();
 	return (
-		<p className='px-3 pb-1 text-[11px] text-muted-foreground'><LocalizedText text={"This branch belongs to another user, so it is read-only here. Switch to one of your branches, or create one, to make changes."} /></p>
+		<p className='px-3 pb-1 text-[11px] text-muted-foreground'>
+			<LocalizedText
+				text={translateVisible(
+					'This branch belongs to another user, so it is read-only here. Switch to one of your branches, or create one, to make changes.',
+				)}
+			/>
+		</p>
 	);
 }
 
@@ -756,16 +783,24 @@ function NaoDraftChanges({
 		<>
 			<PanelBar>
 				<span className='flex min-w-0 flex-1 items-center gap-1.5 pl-1.5 text-xs'>
-					<PenLine className='size-3 shrink-0 text-muted-foreground' /><LocalizedText text={"Draft"} /><span className='truncate text-muted-foreground'><LocalizedText text={"· only you"} /></span>
+					<PenLine className='size-3 shrink-0 text-muted-foreground' />
+					<LocalizedText text={t('Draft')} />
+					<span className='truncate text-muted-foreground'>
+						<LocalizedText text={t('· only you')} />
+					</span>
 				</span>
-				{latestRun && onTest && <TestStatusButton label={t("Open tests")} result={latestRun} onClick={onTest} />}
+				{latestRun && onTest && (
+					<TestStatusButton label={t('Open tests')} result={latestRun} onClick={onTest} />
+				)}
 			</PanelBar>
 			{files.length > 0 && onTest && (
 				<Button variant='secondary' size='sm' className='mx-2 h-7 text-xs' onClick={onTest}>
-					<FlaskConical /><LocalizedText text={"Test vs production"} /></Button>
+					<FlaskConical />
+					<LocalizedText text={t('Test vs production')} />
+				</Button>
 			)}
 			<ChangesSection
-				title={t("Changes")}
+				title={t('Changes')}
 				count={files.length}
 				actions={
 					files.length > 0 && (
@@ -779,23 +814,31 @@ function NaoDraftChanges({
 					discardDisabledReason={discardDisabledReason}
 					isLoading={isLoading}
 					error={error}
-					emptyMessage={t("No draft changes")}
+					emptyMessage={t('No draft changes')}
 					onRetry={onRetry}
 					onViewDiff={onViewDiff}
 					onDiscard={onDiscard}
 				/>
 			</ChangesSection>
-			<p className='px-3 pt-1 pb-2 text-[11px] text-muted-foreground'><LocalizedText text={"Saved in nao."} />{' '}
-				<button type='button' className='cursor-pointer text-foreground hover:underline' onClick={onSetup}><LocalizedText text={"Connect a repository"} /></button>{' '}<LocalizedText text={"to commit it."} /></p>
+			<p className='px-3 pt-1 pb-2 text-[11px] text-muted-foreground'>
+				<LocalizedText text={t('Saved in nao.')} />{' '}
+				<button type='button' className='cursor-pointer text-foreground hover:underline' onClick={onSetup}>
+					<LocalizedText text={t('Connect a repository')} />
+				</button>{' '}
+				<LocalizedText text={t('to commit it.')} />
+			</p>
 		</>
 	);
 }
 
 function UnavailableGit({ message, onSetup }: { message: string; onSetup: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<p className='px-3 py-2.5 text-[11px] text-muted-foreground'>
 			{message}{' '}
-			<button type='button' className='cursor-pointer text-foreground hover:underline' onClick={onSetup}><LocalizedText text={"Set up git"} /></button>
+			<button type='button' className='cursor-pointer text-foreground hover:underline' onClick={onSetup}>
+				<LocalizedText text={translateVisible('Set up git')} />
+			</button>
 		</p>
 	);
 }
@@ -822,8 +865,12 @@ function CreateBranchDialog({
 		<Dialog open={open} onOpenChange={(nextOpen) => !isPending && onOpenChange(nextOpen)}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle><LocalizedText text={"Create a branch"} /></DialogTitle>
-					<DialogDescription><LocalizedText text={"The new branch starts from the repository's default branch."} /></DialogDescription>
+					<DialogTitle>
+						<LocalizedText text={t('Create a branch')} />
+					</DialogTitle>
+					<DialogDescription>
+						<LocalizedText text={t("The new branch starts from the repository's default branch.")} />
+					</DialogDescription>
 				</DialogHeader>
 				<form
 					className='flex flex-col gap-4'
@@ -837,13 +884,15 @@ function CreateBranchDialog({
 					}}
 				>
 					<div className='flex flex-col gap-2'>
-						<label htmlFor='branch-name' className='text-sm font-medium'><LocalizedText text={"Branch name"} /></label>
+						<label htmlFor='branch-name' className='text-sm font-medium'>
+							<LocalizedText text={t('Branch name')} />
+						</label>
 						<Input
 							id='branch-name'
 							type='text'
 							value={branchName}
 							onChange={(event) => onBranchNameChange(event.target.value)}
-							placeholder={t("nao/context-edits")}
+							placeholder={t('nao/context-edits')}
 							autoFocus
 						/>
 					</div>
@@ -855,14 +904,18 @@ function CreateBranchDialog({
 							className='rounded-full border'
 							disabled={isPending}
 							onClick={() => onOpenChange(false)}
-						><LocalizedText text={"Cancel"} /></Button>
+						>
+							<LocalizedText text={t('Cancel')} />
+						</Button>
 						<Button
 							type='submit'
 							variant='primary-gradient'
 							className='rounded-full'
 							disabled={!branchName.trim() || isPending}
 							isLoading={isPending}
-						><LocalizedText text={"Create branch"} /></Button>
+						>
+							<LocalizedText text={t('Create branch')} />
+						</Button>
 					</div>
 				</form>
 			</DialogContent>

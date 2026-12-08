@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Funnel, FunnelX, Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -32,12 +33,15 @@ export function StoryQueryFilterBadge({ status }: { status: StoryQueryFilterStat
 }
 
 export function StoryQueryFilterError({ error, onViewQuery }: { error: string; onViewQuery?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Callout variant='destructive'>
 			<div className='flex min-w-0 flex-1 flex-col gap-1'>
 				<span>
-					<strong className='font-semibold'>The story filters could not run on this chart.</strong> It shows
-					the data saved with the story, unfiltered.
+					<strong className='font-semibold'>
+						<LocalizedText text={translateVisible('The story filters could not run on this chart.')} />
+					</strong>{' '}
+					<LocalizedText text={translateVisible(' It shows the data saved with the story, unfiltered.')} />
 				</span>
 				<code className='break-words font-mono text-[11px] opacity-90'>{error}</code>
 			</div>
@@ -47,7 +51,7 @@ export function StoryQueryFilterError({ error, onViewQuery }: { error: string; o
 					onClick={onViewQuery}
 					className='shrink-0 self-start underline underline-offset-2'
 				>
-					View query
+					<LocalizedText text={translateVisible('View query')} />
 				</button>
 			)}
 		</Callout>
@@ -61,6 +65,7 @@ export function StoryChartFilterFailure({ queryId, children }: { queryId: string
 }
 
 export function StoryChartQueryView({ queryId, source }: { queryId: string; source: StoryQuerySqlSource }) {
+	const { t: translateVisible } = useLocale();
 	const ownedQuery = useQuery({
 		...trpc.story.getQuerySql.queryOptions({
 			chatId: source.api.kind === 'owned' ? source.api.chatId : '',
@@ -98,7 +103,7 @@ export function StoryChartQueryView({ queryId, source }: { queryId: string; sour
 		return (
 			<div className='flex items-center gap-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground'>
 				<Loader2 className='size-4 animate-spin' />
-				Loading query…
+				<LocalizedText text={translateVisible('Loading query…')} />
 			</div>
 		);
 	}
@@ -118,7 +123,7 @@ export function StoryChartQueryView({ queryId, source }: { queryId: string; sour
 				{header}
 				<section className='flex flex-col gap-1'>
 					<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-						Semantic query
+						<LocalizedText text={translateVisible('Semantic query')} />
 					</h4>
 					<SemanticQueryDefinition
 						query={data.effectiveSemanticQuery ?? data.semanticQuery}
@@ -126,9 +131,15 @@ export function StoryChartQueryView({ queryId, source }: { queryId: string; sour
 					/>
 				</section>
 				<section className='flex flex-col gap-1'>
-					<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Compiled SQL</h4>
+					<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
+						<LocalizedText text={translateVisible('Compiled SQL')} />
+					</h4>
 					<p className='text-xs text-muted-foreground'>
-						Compiled again from the current semantic layer each time the story refreshes.
+						<LocalizedText
+							text={translateVisible(
+								'Compiled again from the current semantic layer each time the story refreshes.',
+							)}
+						/>
 					</p>
 					<SqlQueryDisplay query={data.renderedSql} />
 				</section>
@@ -145,20 +156,22 @@ export function StoryChartQueryView({ queryId, source }: { queryId: string; sour
 				<>
 					<section className='flex flex-col gap-1'>
 						<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-							Template query
+							<LocalizedText text={translateVisible('Template query')} />
 						</h4>
 						<SqlQueryDisplay query={data.sqlQuery} />
 					</section>
 					<section className='flex flex-col gap-1'>
 						<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-							Rendered query
+							<LocalizedText text={translateVisible('Rendered query')} />
 						</h4>
 						<SqlQueryDisplay query={data.renderedSql} />
 					</section>
 				</>
 			) : (
 				<section className='flex flex-col gap-1'>
-					<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Query</h4>
+					<h4 className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
+						<LocalizedText text={translateVisible('Query')} />
+					</h4>
 					<SqlQueryDisplay query={data.renderedSql} />
 				</section>
 			)}

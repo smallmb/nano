@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { Table2 } from 'lucide-react';
 
 import type { ContextHubDoc, ContextHubTable } from '@/lib/context-hub';
@@ -31,6 +32,7 @@ export function ContextHubViewer({
 	onOpenFile,
 	onDirtyChange,
 }: ContextHubViewerProps) {
+	const { t: translateVisible } = useLocale();
 	if (diffPath) {
 		return <ContextFileDiff path={diffPath} />;
 	}
@@ -44,7 +46,7 @@ export function ContextHubViewer({
 				<TableTabs table={table} selectedPath={path} isDirty={isDirty} onOpenFile={onOpenFile} />
 			) : (
 				doc && (
-					<TabBar label='Opened doc'>
+					<TabBar label={translateVisible('Opened doc')}>
 						<EditorTab
 							label={doc.title}
 							isActive
@@ -78,11 +80,12 @@ function TableTabs({
 	isDirty: boolean;
 	onOpenFile: (path: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const location = formatTableLocation(table);
 
 	return (
 		<TabBar
-			label='Table pages'
+			label={translateVisible('Table pages')}
 			leading={
 				<div
 					className='flex min-w-0 shrink items-center gap-1.5 border-r pr-2.5 pl-1.5 text-[13px]'

@@ -80,8 +80,8 @@ export function SignUp() {
 	return (
 		<AuthForm
 			form={form}
-			title={pendingEmail ? 'Check your inbox' : 'Sign up'}
-			submitText='Sign up'
+			title={t(pendingEmail ? 'Check your inbox' : 'Sign up')}
+			submitText={t('Sign up')}
 			serverError={serverError}
 			displaySocialProviders={!pendingEmail}
 			socialCallbackUrl={safeRedirect ?? undefined}
@@ -107,16 +107,16 @@ export function SignUp() {
 				</>
 			}
 		>
-			<FormTextField form={form} name='name' title={t("Name")} placeholder={t("Joe")} className='mb-6' />
+			<FormTextField form={form} name='name' title={t('Name')} placeholder={t('Joe')} className='mb-6' />
 			<FormTextField
 				form={form}
 				name='email'
 				type='email'
-				title={t("Email")}
-				placeholder={t("joe@gmail.com")}
+				title={t('Email')}
+				placeholder={t('joe@gmail.com')}
 				className='mb-6'
 			/>
-			<FormTextField form={form} name='password' type='password' title={t("Password")} className='mb-10' />
+			<FormTextField form={form} name='password' type='password' title={t('Password')} className='mb-10' />
 		</AuthForm>
 	);
 }

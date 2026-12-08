@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { useLayoutEffect, useMemo } from 'react';
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/embed/map/$mapEmbedId')({
 });
 
 function MapEmbedPage() {
+	const { t: translateVisible } = useLocale();
 	const { mapEmbedId } = Route.useParams();
 	const searchStr = useRouterState({ select: (s) => s.location.searchStr });
 	const token = useMemo(() => readEmbedTokenFromLocation(searchStr), [searchStr]);
@@ -45,12 +47,22 @@ function MapEmbedPage() {
 	} else if (mapQuery.isError || !map) {
 		inner = (
 			<div className='flex min-h-[10rem] flex-col items-center justify-center gap-2 px-4 py-10 text-center text-sm text-muted-foreground'>
-				<p>Map unavailable or link expired.</p>
+				<p>
+					<LocalizedText text={translateVisible('Map unavailable or link expired.')} />
+				</p>
 				{usedWrongTokenFormat ? (
 					<p className='max-w-md text-xs'>
-						Open the full <span className='font-medium'>embedUrl</span> link from{' '}
-						<code className='text-foreground'>display_map</code> (or the &quot;Interactive app&quot;
-						markdown link), not the JSON tool payload.
+						<LocalizedText text={translateVisible('Open the full ')} />
+						<span className='font-medium'>
+							<LocalizedText text={translateVisible('embedUrl')} />
+						</span>{' '}
+						<LocalizedText text={translateVisible(' link from')} />{' '}
+						<code className='text-foreground'>display_map</code>{' '}
+						<LocalizedText
+							text={translateVisible(
+								' (or the "Interactive app" markdown link), not the JSON tool payload.',
+							)}
+						/>
 					</p>
 				) : null}
 			</div>

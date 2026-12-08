@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff, FileText, Folder, Hammer, Maximize2, Minus, Plus, Sparkles, Table2, X } from 'lucide-react';
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
@@ -151,6 +152,7 @@ const DOUBLE_TAP_ZOOM = 2;
  * shaded by how often the agent touched them in users' chats.
  */
 export function ContextGraphView({ search, onOpenFile }: { search: string; onOpenFile: (path: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	const graphQuery = useQuery({
 		...trpc.contextExplorer.getGraph.queryOptions(),
 		refetchInterval: (query) =>
@@ -175,11 +177,16 @@ export function ContextGraphView({ search, onOpenFile }: { search: string; onOpe
 	return (
 		<div className='flex h-full flex-col items-center justify-center gap-3 text-sm text-muted-foreground'>
 			{state?.status === 'failed' || graphQuery.isError ? (
-				<p>The graph could not be built: {state?.error ?? graphQuery.error?.message}</p>
+				<p>
+					<LocalizedText text={translateVisible('The graph could not be built: ')} />
+					{state?.error ?? graphQuery.error?.message}
+				</p>
 			) : (
 				<>
 					<Spinner />
-					<p>Mapping the context…</p>
+					<p>
+						<LocalizedText text={translateVisible('Mapping the context…')} />
+					</p>
 				</>
 			)}
 		</div>
@@ -201,6 +208,7 @@ function ContextGraphExplorer({
 	search: string;
 	onOpenFile: (path: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { lens, colorMode, signal, selectedId, highlightedIds, caption } = useContextGraphView();
 	const isDark = useIsDarkMode();
 	const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'context-graph', storage: localStorage });
@@ -250,26 +258,29 @@ function ContextGraphExplorer({
 	return (
 		<div className='flex h-full min-w-0 flex-col'>
 			<header className='flex h-10 shrink-0 items-center gap-3 border-b px-3'>
-				<h2 className='text-sm font-medium'>Graph</h2>
+				<h2 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Graph')} />
+				</h2>
 				<span className='text-xs text-muted-foreground tabular-nums'>
-					{layout.nodes.length} nodes · {shown.edges.length} links
+					{layout.nodes.length} <LocalizedText text={translateVisible(' nodes · ')} />
+					{shown.edges.length} <LocalizedText text={translateVisible(' links')} />
 				</span>
 				{addingDbtModels && (
 					<span className='flex items-center gap-1.5 text-xs text-muted-foreground'>
 						<Spinner className='size-3' />
-						Adding the dbt models…
+						<LocalizedText text={translateVisible('Adding the dbt models…')} />
 					</span>
 				)}
 				<div className='ml-auto flex items-center gap-2'>
 					<SegmentedControl
-						label='Show'
+						label={translateVisible('Show')}
 						options={LENS_OPTIONS}
 						value={lens}
 						onChange={(next) => updateContextGraphView({ lens: next, selectedId: null })}
 					/>
 					<span className='h-4 w-px bg-border' />
 					<SegmentedControl
-						label='Color by'
+						label={translateVisible('Color by')}
 						options={COLOR_OPTIONS}
 						value={colorMode}
 						onChange={(next) => updateContextGraphView({ colorMode: next })}
@@ -605,6 +616,7 @@ function GraphCanvas({
 }
 
 function NodeTooltip({ hovered, paint }: { hovered: HoveredNode; paint: NodePaint }) {
+	const { t: translateVisible } = useLocale();
 	const { node } = hovered;
 	const usage = usageOf(node, paint.signal);
 	return (
@@ -614,7 +626,8 @@ function NodeTooltip({ hovered, paint }: { hovered: HoveredNode; paint: NodePain
 		>
 			<p className='truncate font-medium'>{node.label}</p>
 			<p className='text-muted-foreground'>
-				{describeKind(node)} · {node.degree} {node.degree === 1 ? 'link' : 'links'}
+				{describeKind(node)} · {node.degree}{' '}
+				<LocalizedText text={translateVisible(node.degree === 1 ? 'link' : 'links')} />
 			</p>
 			{paint.colorMode === 'usage' && (
 				<p className='text-muted-foreground tabular-nums'>
@@ -644,6 +657,7 @@ function GraphLegend({
 	onToggleGroup: (group: GraphNodeGroup) => void;
 	onIsolateGroup: (group: GraphNodeGroup, sectionGroups: readonly GraphNodeGroup[]) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const ramp = [0, 0.25, 0.5, 0.75, 1].map((share) => usageColor(share, paint.isDark));
 	const kinds: Array<ContextGraphNode['type']> =
 		lens === 'tables' ? ['table'] : lens === 'files' ? ['file', 'folder'] : ['table', 'file', 'folder'];
@@ -676,12 +690,15 @@ function GraphLegend({
 					/>
 					<div className='flex justify-between tabular-nums'>
 						<span>1</span>
-						<span>last {usageWindowDays} days</span>
+						<span>
+							<LocalizedText text={translateVisible('last ')} />
+							{usageWindowDays} <LocalizedText text={translateVisible(' days')} />
+						</span>
 						<span>{paint.maxUsage}</span>
 					</div>
 					<LegendRow
 						mark={<circle cx={6} cy={6} r={3} fill='var(--background)' stroke='var(--muted-foreground)' />}
-						label='Never touched'
+						label={translateVisible('Never touched')}
 					/>
 				</div>
 			) : (
@@ -845,6 +862,7 @@ function GraphOverview({
 	usageWindowDays: number;
 	onSelect: (nodeId: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [isUntouchedExpanded, setIsUntouchedExpanded] = useState(false);
 	const ranked = nodes
 		.filter((node) => usageOf(node, paint.signal) > 0)
@@ -858,14 +876,15 @@ function GraphOverview({
 	return (
 		<div className='flex flex-col gap-5 p-4'>
 			<div className='grid grid-cols-3 gap-2'>
-				<StatTile value={nodes.length} label='nodes' />
-				<StatTile value={edgeCount} label='links' />
-				<StatTile value={untouched.length} label='untouched' />
+				<StatTile value={nodes.length} label={translateVisible('nodes')} />
+				<StatTile value={edgeCount} label={translateVisible('links')} />
+				<StatTile value={untouched.length} label={translateVisible('untouched')} />
 			</div>
-			<InspectorSection title='Most used'>
+			<InspectorSection title={translateVisible('Most used')}>
 				{ranked.length === 0 ? (
 					<p className='px-2 text-xs text-muted-foreground'>
-						No tool call in the last {usageWindowDays} days.
+						<LocalizedText text={translateVisible('No tool call in the last ')} />
+						{usageWindowDays} <LocalizedText text={translateVisible(' days.')} />
 					</p>
 				) : (
 					ranked
@@ -898,7 +917,10 @@ function GraphOverview({
 				</InspectorSection>
 			)}
 			<p className='text-[11px] leading-relaxed text-muted-foreground'>
-				Usage counts the agent’s tool calls in users’ chats over the last {usageWindowDays} days.
+				<LocalizedText
+					text={translateVisible('Usage counts the agent’s tool calls in users’ chats over the last ')}
+				/>
+				{usageWindowDays} <LocalizedText text={translateVisible(' days.')} />
 				{builtAt && ` Mapped ${formatTime(builtAt)}, and again whenever the context changes.`}
 			</p>
 		</div>
@@ -922,6 +944,7 @@ function NodeInspector({
 	onClose: () => void;
 	onOpenFile: (path: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const outgoing = graph.edges.filter((edge) => edge.source === node.id);
 	const incoming = graph.edges.filter((edge) => edge.target === node.id);
 	const usage = Object.entries(node.usage ?? {}).filter(([signal, count]) => count && signal !== 'chats');
@@ -948,13 +971,13 @@ function NodeInspector({
 							onClick={() => onOpenFile(node.path!)}
 							className='mt-1.5 cursor-pointer text-xs font-medium text-foreground/80 hover:text-foreground hover:underline'
 						>
-							Open file →
+							<LocalizedText text={translateVisible('Open file →')} />
 						</button>
 					)}
 				</div>
 				<button
 					type='button'
-					aria-label='Close'
+					aria-label={translateVisible('Close')}
 					onClick={onClose}
 					className='flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground'
 				>
@@ -978,11 +1001,13 @@ function NodeInspector({
 						))}
 					</div>
 				) : (
-					<p className='px-2 text-xs text-muted-foreground'>Not touched by the agent lately.</p>
+					<p className='px-2 text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Not touched by the agent lately.')} />
+					</p>
 				)}
 			</InspectorSection>
 			<LinkList
-				title='Links to'
+				title={translateVisible('Links to')}
 				edges={outgoing}
 				otherEnd={(edge) => edge.target}
 				nodesById={nodesById}
@@ -990,7 +1015,7 @@ function NodeInspector({
 				onSelect={onSelect}
 			/>
 			<LinkList
-				title='Linked from'
+				title={translateVisible('Linked from')}
 				edges={incoming}
 				otherEnd={(edge) => edge.source}
 				nodesById={nodesById}
@@ -1123,19 +1148,20 @@ function KindTile({ node, paint }: { node: ContextGraphNode; paint: NodePaint })
 
 /** A bar above the graph saying what the chat highlighted, which the user can clear. */
 function HighlightBar({ caption, count, onClear }: { caption: string | null; count: number; onClear: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex h-8 shrink-0 items-center gap-2 border-b bg-muted/40 px-3 text-xs'>
 			<Sparkles className='size-3.5 shrink-0 text-muted-foreground' />
 			<span className='min-w-0 truncate'>{caption ?? 'Highlighted by the chat'}</span>
 			<span className='shrink-0 text-muted-foreground tabular-nums'>
-				{count} {count === 1 ? 'node' : 'nodes'}
+				{count} <LocalizedText text={translateVisible(count === 1 ? 'node' : 'nodes')} />
 			</span>
 			<button
 				type='button'
 				onClick={onClear}
 				className='ml-auto cursor-pointer text-muted-foreground hover:text-foreground'
 			>
-				Clear
+				<LocalizedText text={translateVisible('Clear')} />
 			</button>
 		</div>
 	);

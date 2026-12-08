@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation } from '@tanstack/react-query';
 import { Loader2, Plus, RefreshCw } from 'lucide-react';
 import { useEffect } from 'react';
@@ -29,6 +29,7 @@ export function DatabricksServingEndpoints({
 	enabledModels,
 	onAdd,
 }: DatabricksServingEndpointsProps) {
+	const { t: translateVisible } = useLocale();
 	const listEndpoints = useMutation(trpc.project.listDatabricksServingEndpoints.mutationOptions());
 	const endpointsToAdd = listEndpoints.data?.filter((endpoint) => !enabledModels.includes(endpoint));
 
@@ -51,7 +52,9 @@ export function DatabricksServingEndpoints({
 	return (
 		<div className='grid gap-2'>
 			<div className='flex items-center justify-between gap-2'>
-				<span className='text-xs text-muted-foreground'><LocalizedText text={"Chat serving endpoints of the workspace"} /></span>
+				<span className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Chat serving endpoints of the workspace')} />
+				</span>
 				<Button
 					type='button'
 					variant='outline'
@@ -64,7 +67,11 @@ export function DatabricksServingEndpoints({
 					) : (
 						<RefreshCw className='size-3.5' />
 					)}
-					{listEndpoints.data ? <LocalizedText text={"Reload endpoints"} /> : <LocalizedText text={"Load endpoints"} />}
+					{listEndpoints.data ? (
+						<LocalizedText text={translateVisible('Reload endpoints')} />
+					) : (
+						<LocalizedText text={translateVisible('Load endpoints')} />
+					)}
 				</Button>
 			</div>
 
@@ -86,9 +93,11 @@ export function DatabricksServingEndpoints({
 
 			{endpointsToAdd?.length === 0 && (
 				<p className='text-xs text-muted-foreground'>
-					{listEndpoints.data?.length
-						? <LocalizedText text={"Every chat serving endpoint is enabled."} />
-						: <LocalizedText text={"This workspace has no chat serving endpoint."} />}
+					{listEndpoints.data?.length ? (
+						<LocalizedText text={translateVisible('Every chat serving endpoint is enabled.')} />
+					) : (
+						<LocalizedText text={translateVisible('This workspace has no chat serving endpoint.')} />
+					)}
 				</p>
 			)}
 

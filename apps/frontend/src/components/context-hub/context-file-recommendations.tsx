@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { Check, ChevronRight, ExternalLink, Lightbulb, Loader2, X } from 'lucide-react';
@@ -73,6 +74,7 @@ function RecommendationGroup({
 	isInitiallyExpanded: boolean;
 	children: React.ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [isExpanded, setIsExpanded] = useState(isInitiallyExpanded);
 
 	return (
@@ -90,7 +92,10 @@ function RecommendationGroup({
 					)}
 				/>
 				<Lightbulb className='size-4 shrink-0 text-amber-500' />
-				<span className='font-medium'>nao suggests {count} changes to this file</span>
+				<span className='font-medium'>
+					<LocalizedText text={translateVisible('nao suggests ')} />
+					{count} <LocalizedText text={translateVisible(' changes to this file')} />
+				</span>
 			</button>
 			<div hidden={!isExpanded} className='max-h-[40vh] overflow-y-auto border-t'>
 				{children}
@@ -140,6 +145,7 @@ function FileRecommendation({
 	isInitiallyExpanded: boolean;
 	hasSourceLabel: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [isExpanded, setIsExpanded] = useState(isInitiallyExpanded);
 	const { apply, dismiss, isPending, errorMessage } = useRecommendationActions(recommendation.id);
 
@@ -159,7 +165,11 @@ function FileRecommendation({
 						)}
 					/>
 					<Lightbulb className='size-4 shrink-0 text-amber-500' />
-					{hasSourceLabel && <span className='shrink-0 text-xs text-muted-foreground'>Suggested by nao</span>}
+					{hasSourceLabel && (
+						<span className='shrink-0 text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Suggested by nao')} />
+						</span>
+					)}
 					<span className='truncate font-medium' title={recommendation.title}>
 						{recommendation.title}
 					</span>
@@ -174,12 +184,14 @@ function FileRecommendation({
 								className='rounded-full text-muted-foreground hover:text-destructive'
 								disabled={isPending}
 								onClick={dismiss}
-								aria-label='Dismiss'
+								aria-label={translateVisible('Dismiss')}
 							>
 								<X />
 							</Button>
 						</TooltipTrigger>
-						<TooltipContent>Dismiss: nao stops suggesting it</TooltipContent>
+						<TooltipContent>
+							<LocalizedText text={translateVisible('Dismiss: nao stops suggesting it')} />
+						</TooltipContent>
 					</Tooltip>
 				</div>
 			</div>
@@ -226,6 +238,7 @@ function RecommendationDetails({
 	recommendation: ContextRecommendation;
 	edits: RecommendationFileEdit[];
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-2 pl-5.5'>
 			<p className='leading-relaxed text-muted-foreground'>
@@ -239,7 +252,7 @@ function RecommendationDetails({
 				search={{ tab: 'recommendations', openChats: undefined }}
 				className='flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground'
 			>
-				See the chats behind it
+				<LocalizedText text={translateVisible('See the chats behind it')} />
 				<ExternalLink className='size-3' />
 			</Link>
 		</div>
@@ -247,6 +260,7 @@ function RecommendationDetails({
 }
 
 function EditDiff({ edit, hasPathHeader }: { edit: RecommendationFileEdit; hasPathHeader: boolean }) {
+	const { t: translateVisible } = useLocale();
 	const diff = useMemo(() => computeLineDiff(edit.oldContent, edit.newContent), [edit]);
 
 	return (
@@ -254,7 +268,11 @@ function EditDiff({ edit, hasPathHeader }: { edit: RecommendationFileEdit; hasPa
 			{hasPathHeader && (
 				<div className='flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5 font-mono text-xs'>
 					<span className='truncate'>{edit.path}</span>
-					{edit.kind === 'create' && <span className='shrink-0 text-emerald-600'>new file</span>}
+					{edit.kind === 'create' && (
+						<span className='shrink-0 text-emerald-600'>
+							<LocalizedText text={translateVisible('new file')} />
+						</span>
+					)}
 				</div>
 			)}
 			<div className='max-h-80 overflow-auto'>

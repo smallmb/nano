@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
@@ -22,6 +23,7 @@ export function SearchBar({
 	size?: 'default' | 'lg';
 	focusShortcutKey?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const inputRef = useRef<HTMLInputElement>(null);
 	useFocusShortcut(inputRef, focusShortcutKey);
 
@@ -58,7 +60,7 @@ export function SearchBar({
 				<button
 					type='button'
 					onClick={() => onChange('')}
-					aria-label='Clear search'
+					aria-label={translateVisible('Clear search')}
 					className='text-muted-foreground hover:text-foreground shrink-0'
 				>
 					<X className='size-4' />

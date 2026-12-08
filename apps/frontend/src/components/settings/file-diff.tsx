@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Fragment, useMemo, useState } from 'react';
 import { UnfoldVertical } from 'lucide-react';
 
@@ -11,6 +11,7 @@ const MIN_COLLAPSE = 2;
 type DiffRow = { type: 'line'; line: DiffLine } | { type: 'gap'; lines: DiffLine[] };
 
 export function FileDiffBody({ lines }: { lines: DiffLine[] }) {
+	const { t: translateVisible } = useLocale();
 	const rows = useMemo(() => buildDiffRows(lines, CONTEXT_LINES), [lines]);
 	const [expandedGaps, setExpandedGaps] = useState<Set<number>>(() => new Set());
 
@@ -39,7 +40,15 @@ export function FileDiffBody({ lines }: { lines: DiffLine[] }) {
 						className='flex w-full select-none items-center gap-2 border-y bg-muted/40 px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted/70'
 					>
 						<UnfoldVertical className='size-3.5 shrink-0' />
-						<span><LocalizedText text={"Show "} />{row.lines.length}<LocalizedText text={" unchanged "} />{row.lines.length === 1 ? <LocalizedText text={"line"} /> : <LocalizedText text={"lines"} />}
+						<span>
+							<LocalizedText text={translateVisible('Show ')} />
+							{row.lines.length}
+							<LocalizedText text={translateVisible(' unchanged ')} />
+							{row.lines.length === 1 ? (
+								<LocalizedText text={translateVisible('line')} />
+							) : (
+								<LocalizedText text={translateVisible('lines')} />
+							)}
 						</span>
 					</button>
 				);

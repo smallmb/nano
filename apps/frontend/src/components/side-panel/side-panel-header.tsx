@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { X } from 'lucide-react';
 
 import { useSidePanelActions } from '@/contexts/side-panel';
@@ -10,6 +11,7 @@ interface SidePanelHeaderProps {
 }
 
 export function SidePanelHeader({ title, label, actions }: SidePanelHeaderProps) {
+	const { t: translateVisible } = useLocale();
 	const { close } = useSidePanelActions();
 
 	return (
@@ -19,7 +21,7 @@ export function SidePanelHeader({ title, label, actions }: SidePanelHeaderProps)
 				size='icon-sm'
 				className='mr-2 hover:rounded-full'
 				onClick={close}
-				aria-label='Close'
+				aria-label={translateVisible('Close')}
 			>
 				<X className='size-3.5' strokeWidth={2.25} />
 			</Button>

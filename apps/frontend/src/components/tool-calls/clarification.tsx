@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Check, HelpCircle } from 'lucide-react';
 import { memo } from 'react';
 import { Button } from '../ui/button';
@@ -31,6 +32,7 @@ export function ClarificationQuestion({
 	question: string | undefined;
 	options: readonly unknown[] | undefined;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const { queueOrSendMessage, isRunning } = useAgentContext();
 	const answer = useAgentMessagesSelector((messages) => findAnswerForToolCall(messages, toolCallId));
@@ -74,7 +76,7 @@ export function ClarificationQuestion({
 				<HelpCircle size={16} className='mt-0.5 shrink-0 text-muted-foreground' />
 				<div className='flex flex-col gap-0.5'>
 					<span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-						{isAnswered ? 'Answered' : 'Quick question'}
+						<LocalizedText text={translateVisible(isAnswered ? 'Answered' : 'Quick question')} />
 					</span>
 					<p className='text-sm leading-relaxed text-foreground whitespace-pre-wrap'>{question}</p>
 				</div>
@@ -104,9 +106,13 @@ export function ClarificationQuestion({
 
 			{!isAnswered && (
 				<p className='pl-6 text-xs text-muted-foreground'>
-					{options.length > 0
-						? 'Click an option to send it, or type your own answer below.'
-						: 'Type your answer below.'}
+					<LocalizedText
+						text={translateVisible(
+							options.length > 0
+								? 'Click an option to send it, or type your own answer below.'
+								: 'Type your answer below.',
+						)}
+					/>
 				</p>
 			)}
 		</div>

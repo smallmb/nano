@@ -29,7 +29,7 @@ export function FileHeaderProblems({
 
 	return (
 		<section
-			aria-label={t("File header problems")}
+			aria-label={t('File header problems')}
 			className='flex max-h-[40%] shrink-0 flex-col border-t bg-amber-500/5'
 		>
 			<button
@@ -44,7 +44,14 @@ export function FileHeaderProblems({
 				/>
 				<TriangleAlert aria-hidden='true' className='size-3.5 shrink-0' />
 				<span className='truncate'>
-					{problems.length} {problems.length === 1 ? <LocalizedText text={"file has"} /> : <LocalizedText text={"files have"} />}<LocalizedText text={" header problems"} /></span>
+					{problems.length}{' '}
+					{problems.length === 1 ? (
+						<LocalizedText text={t('file has')} />
+					) : (
+						<LocalizedText text={t('files have')} />
+					)}
+					<LocalizedText text={t(' header problems')} />
+				</span>
 			</button>
 			{isOpen && (
 				<ul className='min-h-0 overflow-auto pb-1.5'>

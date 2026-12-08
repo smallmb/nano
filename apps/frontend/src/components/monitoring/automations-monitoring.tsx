@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { CircleX, Loader2 } from 'lucide-react';
@@ -53,6 +54,7 @@ function FailedRunsCallout({
 	monitoring: AutomationsMonitoringData;
 	onShowFailing: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [latestFailure] = monitoring.recentFailures;
 	if (!latestFailure) {
 		return null;
@@ -61,7 +63,8 @@ function FailedRunsCallout({
 	const period = RANGE_LABELS[monitoring.range].toLowerCase();
 	const detail = (
 		<>
-			latest: {latestFailure.automationTitle}, {latestFailure.errorMessage ?? 'no error message'}
+			<LocalizedText text={translateVisible('latest: ')} />
+			{latestFailure.automationTitle}, {latestFailure.errorMessage ?? 'no error message'}
 			{latestFailure.chatId && (
 				<>
 					{' · '}
@@ -71,7 +74,7 @@ function FailedRunsCallout({
 						search={{ ...DEFAULT_USAGE_SEARCH, origin: 'monitoring', monitoringRange: monitoring.range }}
 						className='font-medium text-primary hover:underline'
 					>
-						Open run
+						<LocalizedText text={translateVisible('Open run')} />
 					</Link>
 				</>
 			)}

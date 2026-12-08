@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
@@ -60,6 +61,7 @@ export function TrialStartedDialogController() {
 }
 
 export function TrialStartedDialog({ open, onOpenChange, creditAmountMicroUsd, userName }: TrialStartedDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const firstName = userName?.trim().split(/\s+/)[0];
 	const formattedCreditAmount = formatCreditAmount(creditAmountMicroUsd, creditAmountMicroUsd);
 
@@ -80,13 +82,18 @@ export function TrialStartedDialog({ open, onOpenChange, creditAmountMicroUsd, u
 								'[animation-delay:80ms] font-borna text-3xl font-medium tracking-tight sm:text-4xl',
 							)}
 						>
-							Welcome to nao Cloud
+							<LocalizedText text={translateVisible('Welcome to nao Cloud')} />
 						</DialogTitle>
 						<DialogDescription
 							className={cn(enterClass, '[animation-delay:160ms] max-w-md text-center leading-relaxed')}
 						>
-							We’ve added {formattedCreditAmount} of nao credits so your team can start asking questions
-							right away.
+							<LocalizedText text={translateVisible('We’ve added ')} />
+							{formattedCreditAmount}{' '}
+							<LocalizedText
+								text={translateVisible(
+									' of nao credits so your team can start asking questions right away.',
+								)}
+							/>
 						</DialogDescription>
 					</DialogHeader>
 					<div className={cn(enterClass, '[animation-delay:260ms] relative my-8 flex flex-col items-center')}>
@@ -95,7 +102,7 @@ export function TrialStartedDialog({ open, onOpenChange, creditAmountMicroUsd, u
 							<CountUp toMicroUsd={creditAmountMicroUsd} durationMs={COUNT_UP_DURATION_MS} />
 						</span>
 						<span className='relative mt-1 text-sm font-medium text-foreground'>
-							Free nao credits, ready to use
+							<LocalizedText text={translateVisible('Free nao credits, ready to use')} />
 						</span>
 					</div>
 					<Button
@@ -105,7 +112,7 @@ export function TrialStartedDialog({ open, onOpenChange, creditAmountMicroUsd, u
 						className={cn(enterClass, '[animation-delay:380ms] group rounded-full px-8')}
 					>
 						<Link to='/' onClick={() => onOpenChange(false)}>
-							Ask your first question
+							<LocalizedText text={translateVisible('Ask your first question')} />
 							<ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
 						</Link>
 					</Button>

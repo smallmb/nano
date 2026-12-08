@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { AlertTriangle, ChartNoAxesColumn, FilterX, Info, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -43,6 +44,7 @@ export function StoryFilterBar({
 	api?: StoryFilterApi | null;
 	className?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [optionErrors, setOptionErrors] = useState<Record<string, string>>({});
 
 	useEffect(() => {
@@ -106,7 +108,7 @@ export function StoryFilterBar({
 				{hasActiveFilters && (
 					<Button variant='ghost' size='sm' className='nao-filter__clear h-8 gap-1.5' onClick={onClear}>
 						<FilterX className='size-3.5' />
-						Clear
+						<LocalizedText text={translateVisible('Clear')} />
 					</Button>
 				)}
 			</div>
@@ -133,6 +135,7 @@ export function StoryFilterBarPlaceholder({ labels }: { labels: string[] }) {
 }
 
 function SkippedFiltersNotice({ skippedFilters }: { skippedFilters: SkippedStoryFilter[] }) {
+	const { t: translateVisible } = useLocale();
 	if (skippedFilters.length === 0) {
 		return null;
 	}
@@ -142,8 +145,12 @@ function SkippedFiltersNotice({ skippedFilters }: { skippedFilters: SkippedStory
 				<li key={filter.id} className='flex items-center gap-1.5'>
 					<Info className='size-3.5 shrink-0' />
 					<span>
-						<span className='font-medium'>{filter.label}</span> is not applied to every chart: some metrics
-						can't be filtered by this field.
+						<span className='font-medium'>{filter.label}</span>{' '}
+						<LocalizedText
+							text={translateVisible(
+								" is not applied to every chart: some metrics can't be filtered by this field.",
+							)}
+						/>
 					</span>
 				</li>
 			))}
@@ -184,6 +191,7 @@ function StoryFilterControl({
 	onOptionError: (filterId: string, error: string | null) => void;
 	api?: StoryFilterApi | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	const debouncedParentSelection = useDebouncedValue(parentSelection, PARENT_SELECTION_DEBOUNCE_MS);
 	const isActive = isFilterSelectionActive(filter.filterType, selection, filter.valueType);
 	const hasSelection = isActive || (typeof selection === 'string' && selection !== '');
@@ -197,7 +205,11 @@ function StoryFilterControl({
 					<span className='nao-label text-xs font-medium text-muted-foreground'>{filter.label}</span>
 					{unfilterableCharts && <UnfilterableChartsHint {...unfilterableCharts} />}
 				</span>
-				{isInvalidNumber && <span className='text-xs text-destructive'>Numbers only</span>}
+				{isInvalidNumber && (
+					<span className='text-xs text-destructive'>
+						<LocalizedText text={translateVisible('Numbers only')} />
+					</span>
+				)}
 				{hasSelection && (
 					<button
 						type='button'
@@ -230,7 +242,7 @@ function StoryFilterControl({
 				<Input
 					type='search'
 					className='nao-filter__control h-8 min-w-44 bg-background'
-					placeholder='Search'
+					placeholder={translateVisible('Search')}
 					value={typeof selection === 'string' ? selection : ''}
 					onChange={(event) => onChange(event.target.value)}
 				/>
@@ -298,11 +310,12 @@ function emptySelection(filterType: ParsedFilterBlock['filterType']): StoryFilte
 }
 
 function RangeFilter({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DateRangePicker
 			value={toDateRange(value)}
 			onChange={(range) => onChange(fromDateRange(range))}
-			placeholder='All dates'
+			placeholder={translateVisible('All dates')}
 			className='nao-filter__control'
 		/>
 	);
@@ -341,6 +354,7 @@ function FilterOptionsErrorBanner({
 	filters: ParsedFilterBlock[];
 	errors: Record<string, string>;
 }) {
+	const { t: translateVisible } = useLocale();
 	const errorItems = filters
 		.map((filter) => {
 			const message = errors[filter.id];
@@ -364,7 +378,9 @@ function FilterOptionsErrorBanner({
 			<div className='min-w-0 flex-1'>
 				<div className='flex items-center gap-1.5 font-medium'>
 					<AlertTriangle className='size-3.5 shrink-0' />
-					<span>Failed to load filter options</span>
+					<span>
+						<LocalizedText text={translateVisible('Failed to load filter options')} />
+					</span>
 				</div>
 				<ul className='mt-1 flex flex-col gap-0.5'>
 					{errorItems.map((error) => (

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlarmClock, BotIcon, Check, ChevronRight, EllipsisVertical, Trash2, Undo2, UsersIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,6 +47,7 @@ export function SidebarTasks({
 	isViewer: boolean;
 	resumeOnboarding: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const tasks = useChatTasks();
 	const rowContext = {
 		onAction: useTaskAction(),
@@ -65,7 +67,11 @@ export function SidebarTasks({
 				<TaskSections sections={TOP_TASK_SECTIONS} groups={groups} rowContext={rowContext} />
 				{tasks.length === 0 && (
 					<div className='p-4 text-center text-sm text-muted-foreground'>
-						{isViewer ? 'No chats shared with you.' : 'Nothing to do yet. Start a new chat!'}
+						<LocalizedText
+							text={translateVisible(
+								isViewer ? 'No chats shared with you.' : 'Nothing to do yet. Start a new chat!',
+							)}
+						/>
 					</div>
 				)}
 			</div>
@@ -169,6 +175,7 @@ function TaskSection({
 	tasks: SidebarTask[];
 	rowContext: TaskRowContext;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isOpen, toggle } = useSidebarSectionOpen(`section:tasks:${status}`);
 	const [expanded, setExpanded] = useState(false);
 
@@ -194,7 +201,7 @@ function TaskSection({
 							onClick={() => setExpanded((previous) => !previous)}
 							className='px-2 py-1 text-xs text-muted-foreground cursor-pointer transition-colors hover:text-foreground'
 						>
-							{expanded ? 'Show less' : 'Show more'}
+							<LocalizedText text={translateVisible(expanded ? 'Show less' : 'Show more')} />
 						</button>
 					)}
 				</div>
@@ -313,6 +320,7 @@ function TaskMeta({ task }: { task: SidebarTask }) {
 }
 
 function TaskActions({ task, onAction }: { task: SidebarTask; onAction: TaskActionHandler }) {
+	const { t: translateVisible } = useLocale();
 	const isDraft = task.status === 'draft';
 	const canSettle = task.status !== 'settled';
 	const canWake = task.status === 'settled' || task.status === 'snoozed';
@@ -329,8 +337,8 @@ function TaskActions({ task, onAction }: { task: SidebarTask; onAction: TaskActi
 				<Button
 					variant='ghost'
 					size='icon-xs'
-					aria-label='Settle'
-					title='Settle'
+					aria-label={translateVisible('Settle')}
+					title={translateVisible('Settle')}
 					onClick={() => onAction(task.chatId, 'settle')}
 				>
 					<Check />
@@ -338,7 +346,7 @@ function TaskActions({ task, onAction }: { task: SidebarTask; onAction: TaskActi
 			)}
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button variant='ghost' size='icon-xs' aria-label='Task actions'>
+					<Button variant='ghost' size='icon-xs' aria-label={translateVisible('Task actions')}>
 						<EllipsisVertical />
 					</Button>
 				</DropdownMenuTrigger>
@@ -346,13 +354,13 @@ function TaskActions({ task, onAction }: { task: SidebarTask; onAction: TaskActi
 					{canSettle && (
 						<DropdownMenuItem onSelect={() => onAction(task.chatId, 'settle')}>
 							{isDraft ? <Trash2 /> : <Check />}
-							{isDraft ? 'Discard draft' : 'Settle'}
+							<LocalizedText text={translateVisible(isDraft ? 'Discard draft' : 'Settle')} />
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
 							<AlarmClock />
-							Snooze
+							<LocalizedText text={translateVisible('Snooze')} />
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent>
 							{getSnoozeOptions(new Date()).map((option) => (
@@ -368,7 +376,7 @@ function TaskActions({ task, onAction }: { task: SidebarTask; onAction: TaskActi
 					{canWake && (
 						<DropdownMenuItem onSelect={() => onAction(task.chatId, 'wake')}>
 							<Undo2 />
-							Move to waiting
+							<LocalizedText text={translateVisible('Move to waiting')} />
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuContent>

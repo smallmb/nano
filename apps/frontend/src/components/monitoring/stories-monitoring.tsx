@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { EyeOff, Loader2, Plug } from 'lucide-react';
@@ -65,6 +66,7 @@ export function StoriesMonitoring() {
 }
 
 function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
+	const { t: translateVisible } = useLocale();
 	const { kpis, daily, stories } = monitoring;
 	const successRate = (refreshes: number, failed: number) => (refreshes > 0 ? 1 - failed / refreshes : 1);
 	const currentSuccess = successRate(kpis.refreshes.current, kpis.failedRefreshes.current);
@@ -74,7 +76,7 @@ function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
 	return (
 		<div className='grid grid-cols-2 gap-2 md:grid-cols-4'>
 			<SparkTile
-				label='Story views · 14d'
+				label={translateVisible('Story views · 14d')}
 				value={formatInteger(kpis.views.current)}
 				detail={`${stories.filter((story) => story.views > 0).length} stories read of ${stories.length}`}
 				delta={formatChange(kpis.views.current, kpis.views.previous)}
@@ -85,9 +87,9 @@ function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Readers · 14d'
+				label={translateVisible('Readers · 14d')}
 				value={formatInteger(kpis.readers.current)}
-				detail='distinct people'
+				detail={translateVisible('distinct people')}
 				delta={formatChange(kpis.readers.current, kpis.readers.previous)}
 			>
 				<Line
@@ -100,7 +102,7 @@ function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Refresh success'
+				label={translateVisible('Refresh success')}
 				value={formatPercent(currentSuccess)}
 				detail={`${formatInteger(kpis.failedRefreshes.current)} failed of ${formatInteger(kpis.refreshes.current)}`}
 				delta={kpis.refreshes.previous > 0 ? formatPointChange(currentSuccess, previousSuccess) : null}
@@ -116,7 +118,7 @@ function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Story LLM cost · 14d'
+				label={translateVisible('Story LLM cost · 14d')}
 				value={formatUsd(kpis.costUsd.current)}
 				detail={`${stories.filter((story) => story.costPerDay > story.limit).length} stories over their limit`}
 				delta={costChange}
@@ -133,18 +135,22 @@ function StoriesKpis({ monitoring }: { monitoring: StoriesMonitoringData }) {
 
 /** Admins get the same list and bulk changes as tools of the nao MCP endpoint. */
 function McpHint() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<p className='flex items-center gap-1.5 text-xs text-muted-foreground'>
 			<Plug className='size-3.5 shrink-0' />
 			<span>
-				Admins can do this through the nao MCP too: ask your AI client which live stories nobody reads, then to
-				archive them.{' '}
+				<LocalizedText
+					text={translateVisible(
+						'Admins can do this through the nao MCP too: ask your AI client which live stories nobody reads, then to archive them.',
+					)}
+				/>{' '}
 				<Link
 					to='/settings/project/integrations'
 					search={{ tab: 'nao-mcp' }}
 					className='underline underline-offset-2 hover:text-foreground'
 				>
-					Set up nao MCP
+					<LocalizedText text={translateVisible('Set up nao MCP')} />
 				</Link>
 			</span>
 		</p>

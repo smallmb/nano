@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useEffect, useRef, useState } from 'react';
 import {
 	getUsageChartBucketCount,
@@ -19,6 +19,7 @@ interface SavedUsagePeriodDialogProps {
 }
 
 export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave }: SavedUsagePeriodDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const [days, setDays] = useState('30');
 	const [granularity, setGranularity] = useState<Granularity>('day');
 	const [isPending, setIsPending] = useState(false);
@@ -78,8 +79,18 @@ export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle>{savedPeriod ? <LocalizedText text={"Edit period filter"} /> : <LocalizedText text={"Create period filter"} />}</DialogTitle>
-					<DialogDescription><LocalizedText text={"Choose the date range and grouping used by the usage charts."} /></DialogDescription>
+					<DialogTitle>
+						{savedPeriod ? (
+							<LocalizedText text={translateVisible('Edit period filter')} />
+						) : (
+							<LocalizedText text={translateVisible('Create period filter')} />
+						)}
+					</DialogTitle>
+					<DialogDescription>
+						<LocalizedText
+							text={translateVisible('Choose the date range and grouping used by the usage charts.')}
+						/>
+					</DialogDescription>
 				</DialogHeader>
 				<form
 					className='grid gap-4'
@@ -90,7 +101,9 @@ export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave
 				>
 					<div className='grid grid-cols-2 gap-3'>
 						<div className='grid gap-2'>
-							<label htmlFor='saved-usage-period-days' className='text-sm font-medium'><LocalizedText text={"Days"} /></label>
+							<label htmlFor='saved-usage-period-days' className='text-sm font-medium'>
+								<LocalizedText text={translateVisible('Days')} />
+							</label>
 							<Input
 								id='saved-usage-period-days'
 								type='number'
@@ -104,7 +117,9 @@ export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave
 							/>
 						</div>
 						<div className='grid gap-2'>
-							<label htmlFor='saved-usage-period-granularity' className='text-sm font-medium'><LocalizedText text={"Granularity"} /></label>
+							<label htmlFor='saved-usage-period-granularity' className='text-sm font-medium'>
+								<LocalizedText text={translateVisible('Granularity')} />
+							</label>
 							<Select value={granularity} onValueChange={(value) => setGranularity(value as Granularity)}>
 								<SelectTrigger
 									id='saved-usage-period-granularity'
@@ -115,9 +130,15 @@ export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value='hour'><LocalizedText text={"Hourly"} /></SelectItem>
-									<SelectItem value='day'><LocalizedText text={"Daily"} /></SelectItem>
-									<SelectItem value='month'><LocalizedText text={"Monthly"} /></SelectItem>
+									<SelectItem value='hour'>
+										<LocalizedText text={translateVisible('Hourly')} />
+									</SelectItem>
+									<SelectItem value='day'>
+										<LocalizedText text={translateVisible('Daily')} />
+									</SelectItem>
+									<SelectItem value='month'>
+										<LocalizedText text={translateVisible('Monthly')} />
+									</SelectItem>
 								</SelectContent>
 							</Select>
 						</div>
@@ -139,9 +160,15 @@ export function SavedUsagePeriodDialog({ open, onOpenChange, savedPeriod, onSave
 							size='sm'
 							disabled={isPending}
 							onClick={() => handleOpenChange(false)}
-						><LocalizedText text={"Cancel"} /></Button>
+						>
+							<LocalizedText text={translateVisible('Cancel')} />
+						</Button>
 						<Button type='submit' size='sm' disabled={!isValid || isPending} isLoading={isPending}>
-							{savedPeriod ? <LocalizedText text={"Save"} /> : <LocalizedText text={"Create"} />}
+							{savedPeriod ? (
+								<LocalizedText text={translateVisible('Save')} />
+							) : (
+								<LocalizedText text={translateVisible('Create')} />
+							)}
 						</Button>
 					</div>
 				</form>

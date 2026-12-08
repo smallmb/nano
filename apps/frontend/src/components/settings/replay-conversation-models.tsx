@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMemo } from 'react';
 import type { MessageModel } from '@nao/backend/chat';
 import type { MessageModelMap } from '@/components/chat-messages/chat-messages-readonly';
@@ -31,13 +31,19 @@ export function ReplayConversationModels({ messageModels }: { messageModels: Mes
 }
 
 function ModelUsageList({ usages }: { usages: ModelUsage[] }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-1'>
 			{usages.map((usage) => (
 				<div key={modelKey(usage.model)} className='flex items-center justify-between gap-4'>
 					<MessageModelDetails model={usage.model} />
 					<span className='tabular-nums opacity-70'>
-						{usage.messageCount} {usage.messageCount === 1 ? <LocalizedText text={"message"} /> : <LocalizedText text={"messages"} />}
+						{usage.messageCount}{' '}
+						{usage.messageCount === 1 ? (
+							<LocalizedText text={translateVisible('message')} />
+						) : (
+							<LocalizedText text={translateVisible('messages')} />
+						)}
 					</span>
 				</div>
 			))}

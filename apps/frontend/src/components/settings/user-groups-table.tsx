@@ -71,6 +71,7 @@ function UserGroupsContent({
 	onTabChange,
 	entitlement,
 }: UserGroupsTableProps & { entitlement: UserGroupsEntitlement }) {
+	const { t: translateVisible } = useLocale();
 	const overview = useQuery(trpc.userGroup.overview.queryOptions());
 	const contextCatalog = useQuery(trpc.userGroup.contextCatalog.queryOptions());
 	const docsContextCatalog = useQuery(trpc.userGroup.docsContextCatalog.queryOptions());
@@ -102,9 +103,13 @@ function UserGroupsContent({
 				{tabs}
 				<TabPanel idBase='user-groups-page' tabId={tab} className='pt-5'>
 					{overview.isLoading ? (
-						<div className='text-sm text-muted-foreground'><LocalizedText text={"Loading groups..."} /></div>
+						<div className='text-sm text-muted-foreground'>
+							<LocalizedText text={translateVisible('Loading groups...')} />
+						</div>
 					) : overview.isError ? (
-						<div className='text-sm text-destructive'><LocalizedText text={"Failed to load User Groups."} /></div>
+						<div className='text-sm text-destructive'>
+							<LocalizedText text={translateVisible('Failed to load User Groups.')} />
+						</div>
 					) : null}
 				</TabPanel>
 			</>
@@ -235,20 +240,32 @@ function UserGroupCodeManagement({
 			: 'Download the current groups as a starting point before switching to groups.yaml.';
 	return (
 		<SettingsCard
-			title={t("Groups as code")}
+			title={t('Groups as code')}
 			description={description}
 			action={
 				<Button variant='secondary' onClick={() => void download()} isLoading={isDownloading}>
-					<Download /><LocalizedText text={"Download YAML"} /></Button>
+					<Download />
+					<LocalizedText text={t('Download YAML')} />
+				</Button>
 			}
 		>
 			{status.lastAttemptFailed && (
-				<p className='text-sm text-destructive'><LocalizedText text={"Last attempt failed"} />{status.errorMessage ? `: ${status.errorMessage}` : '.'}
+				<p className='text-sm text-destructive'>
+					<LocalizedText text={t('Last attempt failed')} />
+					{status.errorMessage ? `: ${status.errorMessage}` : '.'}
 				</p>
 			)}
 			{status.pendingEmails.length > 0 && (
 				<p className='text-sm text-muted-foreground'>
-					{status.pendingEmails.length}<LocalizedText text={" email "} />{status.pendingEmails.length === 1 ? <LocalizedText text={"is"} /> : <LocalizedText text={"are"} />}<LocalizedText text={" pending project access."} /></p>
+					{status.pendingEmails.length}
+					<LocalizedText text={t(' email ')} />
+					{status.pendingEmails.length === 1 ? (
+						<LocalizedText text={t('is')} />
+					) : (
+						<LocalizedText text={t('are')} />
+					)}
+					<LocalizedText text={t(' pending project access.')} />
+				</p>
 			)}
 		</SettingsCard>
 	);
@@ -300,18 +317,24 @@ function GroupsTable({
 
 	return (
 		<SettingsCard
-			title={t("Group access")}
-			description={t("Configure the features, database tables, docs, and project files each group can access.")}
+			title={t('Group access')}
+			description={t('Configure the features, database tables, docs, and project files each group can access.')}
 			action={
 				<div className='flex items-center gap-2'>
 					<ImpersonateGroupsButton groups={impersonableGroups} />
 					{codeManaged ? null : entitlement === 'loading' ? (
-						<Button disabled><LocalizedText text={"Loading group access..."} /></Button>
+						<Button disabled>
+							<LocalizedText text={t('Loading group access...')} />
+						</Button>
 					) : entitlement === 'error' ? (
-						<Button disabled><LocalizedText text={"Create group unavailable"} /></Button>
+						<Button disabled>
+							<LocalizedText text={t('Create group unavailable')} />
+						</Button>
 					) : canCreateGroup ? (
 						<Button onClick={onCreateGroup}>
-							<Plus /><LocalizedText text={"Create group"} /></Button>
+							<Plus />
+							<LocalizedText text={t('Create group')} />
+						</Button>
 					) : (
 						<CreateGroupUpgradeNudge />
 					)}
@@ -326,8 +349,8 @@ function GroupsTable({
 						type='search'
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
-						placeholder={t("Search groups…")}
-						aria-label={t("Search groups")}
+						placeholder={t('Search groups…')}
+						aria-label={t('Search groups')}
 						className='h-8 pl-8 text-sm'
 					/>
 				</div>
@@ -335,15 +358,23 @@ function GroupsTable({
 			<Table>
 				<TableHeader>
 					<TableRow className='[&_th]:h-12'>
-						<TableHead><LocalizedText text={"Group"} /></TableHead>
-						<TableHead><LocalizedText text={"Members"} /></TableHead>
-						<TableHead><LocalizedText text={"Access"} /></TableHead>
+						<TableHead>
+							<LocalizedText text={t('Group')} />
+						</TableHead>
+						<TableHead>
+							<LocalizedText text={t('Members')} />
+						</TableHead>
+						<TableHead>
+							<LocalizedText text={t('Access')} />
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{sortedGroups.length === 0 && (
 						<TableRow>
-							<TableCell colSpan={3} className='h-24 text-center text-muted-foreground'><LocalizedText text={"No groups match your search."} /></TableCell>
+							<TableCell colSpan={3} className='h-24 text-center text-muted-foreground'>
+								<LocalizedText text={t('No groups match your search.')} />
+							</TableCell>
 						</TableRow>
 					)}
 					{sortedGroups.map((group) => (
@@ -368,7 +399,9 @@ function GroupsTable({
 										</Link>
 									)}
 									{group.isDefault && (
-										<Badge variant='secondary' className='h-5 px-1.5 py-0 text-[10px] font-normal'><LocalizedText text={"Default"} /></Badge>
+										<Badge variant='secondary' className='h-5 px-1.5 py-0 text-[10px] font-normal'>
+											<LocalizedText text={t('Default')} />
+										</Badge>
 									)}
 									{group.isLocked && (
 										<LockedGroupUpgradeNudge groupId={group.id} groupName={group.name} />
@@ -376,9 +409,11 @@ function GroupsTable({
 								</div>
 							</TableCell>
 							<TableCell>
-								{group.isLocked
-									? <LocalizedText text={"Inactive"} />
-									: memberships.filter((membership) => membership.groupId === group.id).length}
+								{group.isLocked ? (
+									<LocalizedText text={t('Inactive')} />
+								) : (
+									memberships.filter((membership) => membership.groupId === group.id).length
+								)}
 							</TableCell>
 							<TableCell className='whitespace-nowrap text-muted-foreground'>
 								{group.isLocked ? (
@@ -404,12 +439,18 @@ function GroupsTable({
 												size='sm'
 												variant='ghost'
 												className='h-6 px-2 text-xs'
-												aria-label={formatLocaleText(translateSettingsTemplate, "Retry tables for {0}", [group.name])}
+												aria-label={formatLocaleText(
+													translateSettingsTemplate,
+													'Retry tables for {0}',
+													[group.name],
+												)}
 												onClick={(event) => {
 													event.stopPropagation();
 													onRetryDatabaseCatalog();
 												}}
-											><LocalizedText text={"Retry tables"} /></Button>
+											>
+												<LocalizedText text={t('Retry tables')} />
+											</Button>
 										)}
 										{docsCatalogState === 'error' && (
 											<Button
@@ -417,12 +458,18 @@ function GroupsTable({
 												size='sm'
 												variant='ghost'
 												className='h-6 px-2 text-xs'
-												aria-label={formatLocaleText(translateSettingsTemplate, "Retry docs for {0}", [group.name])}
+												aria-label={formatLocaleText(
+													translateSettingsTemplate,
+													'Retry docs for {0}',
+													[group.name],
+												)}
 												onClick={(event) => {
 													event.stopPropagation();
 													onRetryDocsCatalog();
 												}}
-											><LocalizedText text={"Retry docs"} /></Button>
+											>
+												<LocalizedText text={t('Retry docs')} />
+											</Button>
 										)}
 										{filesCatalogState === 'error' && (
 											<Button
@@ -430,12 +477,18 @@ function GroupsTable({
 												size='sm'
 												variant='ghost'
 												className='h-6 px-2 text-xs'
-												aria-label={formatLocaleText(translateSettingsTemplate, "Retry files for {0}", [group.name])}
+												aria-label={formatLocaleText(
+													translateSettingsTemplate,
+													'Retry files for {0}',
+													[group.name],
+												)}
 												onClick={(event) => {
 													event.stopPropagation();
 													onRetryFilesCatalog();
 												}}
-											><LocalizedText text={"Retry files"} /></Button>
+											>
+												<LocalizedText text={t('Retry files')} />
+											</Button>
 										)}
 									</div>
 								)}
@@ -463,17 +516,27 @@ function LockedGroupUpgradeNudge({ groupId, groupName }: { groupId: string; grou
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label={formatLocaleText(translateSettingsTemplate, "{0} requires Enterprise", [groupName])}
+					aria-label={formatLocaleText(translateSettingsTemplate, '{0} requires Enterprise', [groupName])}
 					className='inline-flex h-4 cursor-pointer items-center gap-0.5 rounded-full bg-primary/10 px-1.5 text-[10px] font-medium uppercase tracking-wide text-primary'
 					onClick={(event) => event.stopPropagation()}
 				>
-					<Lock className='size-2.5 shrink-0' /><LocalizedText text={"Enterprise"} /></button>
+					<Lock className='size-2.5 shrink-0' />
+					<LocalizedText text={translateSettingsTemplate('Enterprise')} />
+				</button>
 			</PopoverTrigger>
 			<PopoverContent align='start' aria-labelledby={`locked-group-${groupId}`}>
 				<div className='flex flex-col gap-3'>
 					<div>
-						<h3 id={`locked-group-${groupId}`} className='text-sm font-medium'><LocalizedText text={"Inactive user group"} /></h3>
-						<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"The free plan allows only 3 custom groups. Upgrade to Enterprise to have more."} /></p>
+						<h3 id={`locked-group-${groupId}`} className='text-sm font-medium'>
+							<LocalizedText text={translateSettingsTemplate('Inactive user group')} />
+						</h3>
+						<p className='mt-1 text-xs text-muted-foreground'>
+							<LocalizedText
+								text={translateSettingsTemplate(
+									'The free plan allows only 3 custom groups. Upgrade to Enterprise to have more.',
+								)}
+							/>
+						</p>
 					</div>
 					<UpgradeToEnterprise />
 				</div>
@@ -487,19 +550,31 @@ function CreateGroupUpgradeNudge() {
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
-				<Button variant='secondary' className='w-72' aria-label={t("Create group")}>
-					<Plus /><LocalizedText text={"Create group"} /><span
+				<Button variant='secondary' className='w-72' aria-label={t('Create group')}>
+					<Plus />
+					<LocalizedText text={t('Create group')} />
+					<span
 						aria-hidden='true'
 						className='inline-flex h-4 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 text-[10px] font-medium uppercase tracking-wide text-primary'
 					>
-						<Lock className='size-2.5 shrink-0' /><LocalizedText text={"Enterprise"} /></span>
+						<Lock className='size-2.5 shrink-0' />
+						<LocalizedText text={t('Enterprise')} />
+					</span>
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align='end' aria-labelledby='create-group-upgrade-title'>
 				<div className='flex flex-col gap-3'>
 					<div>
-						<h3 id='create-group-upgrade-title' className='text-sm font-medium'><LocalizedText text={"Unlimited user groups"} /></h3>
-						<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"The free plan allows only 3 custom groups. Upgrade to Enterprise to create more."} /></p>
+						<h3 id='create-group-upgrade-title' className='text-sm font-medium'>
+							<LocalizedText text={t('Unlimited user groups')} />
+						</h3>
+						<p className='mt-1 text-xs text-muted-foreground'>
+							<LocalizedText
+								text={t(
+									'The free plan allows only 3 custom groups. Upgrade to Enterprise to create more.',
+								)}
+							/>
+						</p>
 					</div>
 					<UpgradeToEnterprise />
 				</div>

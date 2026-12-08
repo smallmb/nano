@@ -106,7 +106,10 @@ export function FileTreeAccessRoot({
 				<button
 					type='button'
 					className='flex size-4 shrink-0 cursor-pointer items-center justify-center'
-					aria-label={formatLocaleText(translateSettingsText, "{0} {1} folder", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), labels.root])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} {1} folder', [
+						open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+						labels.root,
+					])}
 					aria-expanded={open}
 					onClick={() => setRootExpanded((current) => !current)}
 				>
@@ -115,7 +118,7 @@ export function FileTreeAccessRoot({
 				<Checkbox
 					checked={partial ? 'indeterminate' : selected}
 					disabled={disabled}
-					aria-label={formatLocaleText(translateSettingsText, "{0} folder access", [labels.root])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} folder access', [labels.root])}
 					className={PARTIAL_CHECKBOX_CLASS}
 					onCheckedChange={(checked) =>
 						onChange(checked === true ? { mode: 'all' } : { mode: 'restricted', grants: [] })
@@ -128,7 +131,11 @@ export function FileTreeAccessRoot({
 				>
 					<FileExplorerIcon name={labels.root} type='directory' className={cn(selected && 'text-primary')} />
 					<span className='min-w-0 flex-1 truncate'>{labels.root}</span>
-					{partial && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Partial"} /></span>}
+					{partial && (
+						<span className='shrink-0 text-[10px] text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Partial')} />
+						</span>
+					)}
 				</button>
 				<FileTreeRootStatus
 					entryCount={entries.length}
@@ -190,8 +197,13 @@ function FileTreeRootStatus({
 	isError: boolean;
 	onRetry: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isLoading) {
-		return <span className='text-xs text-muted-foreground'><LocalizedText text={"Loading..."} /></span>;
+		return (
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Loading...')} />
+			</span>
+		);
 	}
 	if (isError) {
 		return (
@@ -204,14 +216,24 @@ function FileTreeRootStatus({
 					event.stopPropagation();
 					onRetry();
 				}}
-			><LocalizedText text={"Retry"} /></Button>
+			>
+				<LocalizedText text={translateVisible('Retry')} />
+			</Button>
 		);
 	}
 	if (syncState === 'missing') {
-		return <span className='text-xs text-muted-foreground'><LocalizedText text={"Missing"} /></span>;
+		return (
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Missing')} />
+			</span>
+		);
 	}
 	if (entryCount === 0) {
-		return <span className='text-xs text-muted-foreground'><LocalizedText text={"Empty"} /></span>;
+		return (
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Empty')} />
+			</span>
+		);
 	}
 	return null;
 }
@@ -259,7 +281,10 @@ function FileTreeFolderNode({
 				<button
 					type='button'
 					className='flex size-4 shrink-0 cursor-pointer items-center justify-center'
-					aria-label={formatLocaleText(translateSettingsText, "{0} {1} folder", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), displayed.label])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} {1} folder', [
+						open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+						displayed.label,
+					])}
 					aria-expanded={open}
 					onClick={() => onToggle(displayed.path)}
 				>
@@ -270,10 +295,10 @@ function FileTreeFolderNode({
 					disabled={inherited && !explicit}
 					title={
 						inherited && !explicit
-							? t("Allowed by a parent folder. Remove that folder grant to revoke access.")
+							? t('Allowed by a parent folder. Remove that folder grant to revoke access.')
 							: undefined
 					}
-					aria-label={formatLocaleText(translateSettingsText, "{0} folder access", [displayed.label])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} folder access', [displayed.label])}
 					className={PARTIAL_CHECKBOX_CLASS}
 					onCheckedChange={(checked) =>
 						onChange(
@@ -294,8 +319,16 @@ function FileTreeFolderNode({
 					<span className='min-w-0 flex-1 truncate' title={displayed.label}>
 						{displayed.label}
 					</span>
-					{inherited && !explicit && <span className='text-[10px] text-primary/80'><LocalizedText text={"Inherited"} /></span>}
-					{partial && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Partial"} /></span>}
+					{inherited && !explicit && (
+						<span className='text-[10px] text-primary/80'>
+							<LocalizedText text={translateSettingsText('Inherited')} />
+						</span>
+					)}
+					{partial && (
+						<span className='shrink-0 text-[10px] text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('Partial')} />
+						</span>
+					)}
 				</button>
 			</div>
 			{open && (
@@ -350,17 +383,21 @@ function FileTreeFileRow({
 				disabled={inherited && !explicit}
 				title={
 					inherited && !explicit
-						? t("Allowed by a parent folder. Remove that folder grant to revoke access.")
+						? t('Allowed by a parent folder. Remove that folder grant to revoke access.')
 						: undefined
 				}
-				aria-label={formatLocaleText(translateSettingsTemplate, "{0} file access", [node.name])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0} file access', [node.name])}
 				onCheckedChange={(checked) => onChange(toggleFileTreeGrant(access, grant, checked === true))}
 			/>
 			<FileExplorerIcon name={node.name} type='file' path={node.path} />
 			<span className='min-w-0 flex-1 truncate' title={node.path}>
 				{node.name}
 			</span>
-			{inherited && !explicit && <span className='text-[10px] text-primary/80'><LocalizedText text={"Inherited"} /></span>}
+			{inherited && !explicit && (
+				<span className='text-[10px] text-primary/80'>
+					<LocalizedText text={t('Inherited')} />
+				</span>
+			)}
 		</li>
 	);
 }
@@ -391,7 +428,10 @@ export function UnavailableFileTreeGrants({
 					>
 						<Checkbox
 							checked
-							aria-label={formatLocaleText(translateSettingsTemplate, "Remove unavailable {0} {1}", [grant.kind, grant.path])}
+							aria-label={formatLocaleText(translateSettingsTemplate, 'Remove unavailable {0} {1}', [
+								grant.kind,
+								grant.path,
+							])}
 							onCheckedChange={(checked) => {
 								if (checked !== true) {
 									onChange(toggleFileTreeGrant(access, grant, false));

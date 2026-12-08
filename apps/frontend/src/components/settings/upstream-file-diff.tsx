@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -23,6 +23,7 @@ const CHANGE_KIND_LABELS: Record<UpstreamFileChange['kind'], string> = {
 };
 
 export function UpstreamFileDiff({ path }: { path: string }) {
+	const { t: translateVisible } = useLocale();
 	const [source] = useUpstreamTestSource();
 	const upstreamChanges = useUpstreamChanges(source);
 	const change = upstreamChanges.data?.changes.find((candidate) => candidate.path === path);
@@ -43,16 +44,28 @@ export function UpstreamFileDiff({ path }: { path: string }) {
 			<CenteredMessage>
 				<span className='flex flex-col items-center gap-2'>
 					<ErrorMessage message={upstreamChanges.error.message} />
-					<Button variant='outline' size='pill' onClick={() => upstreamChanges.refetch()}><LocalizedText text={"Retry"} /></Button>
+					<Button variant='outline' size='pill' onClick={() => upstreamChanges.refetch()}>
+						<LocalizedText text={translateVisible('Retry')} />
+					</Button>
 				</span>
 			</CenteredMessage>
 		);
 	}
 	if (!source || !change || !diff) {
-		return <CenteredMessage><LocalizedText text={"This branch no longer changes this file."} /></CenteredMessage>;
+		return (
+			<CenteredMessage>
+				<LocalizedText text={translateVisible('This branch no longer changes this file.')} />
+			</CenteredMessage>
+		);
 	}
 	if (isUnreadable(change)) {
-		return <CenteredMessage><LocalizedText text={"This file is too large or not text, so its changes cannot be shown."} /></CenteredMessage>;
+		return (
+			<CenteredMessage>
+				<LocalizedText
+					text={translateVisible('This file is too large or not text, so its changes cannot be shown.')}
+				/>
+			</CenteredMessage>
+		);
 	}
 	return (
 		<FileDiffPanel

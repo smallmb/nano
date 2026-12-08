@@ -46,14 +46,16 @@ export function SettingsDecisionModels({ isAdmin }: { isAdmin: boolean }) {
 	return (
 		<>
 			<SettingsCard
-				title={t("Decision providers")}
-				description={t("Decision models (System 1) answer yes/no, pick-one and scoring questions in milliseconds, with a probability instead of text. A provider also set up as an LLM provider uses the same API key.")}
+				title={t('Decision providers')}
+				description={t(
+					'Decision models (System 1) answer yes/no, pick-one and scoring questions in milliseconds, with a probability instead of text. A provider also set up as an LLM provider uses the same API key.',
+				)}
 			>
 				<DecisionProviders providers={providers} isAdmin={isAdmin} isLoaded={settings.isSuccess} />
 			</SettingsCard>
 
 			{connectedProviders.length > 0 && (
-				<SettingsCard title={t("Decision model")} description={t("The model decisions run on.")}>
+				<SettingsCard title={t('Decision model')} description={t('The model decisions run on.')}>
 					<DecisionModelPicker
 						key={`${model?.provider}/${model?.modelId}`}
 						providers={connectedProviders}
@@ -85,11 +87,17 @@ function QuickEditsToggle({ isEnabled, isAdmin }: { isEnabled: boolean; isAdmin:
 	const setQuickEdits = useMutation(trpc.decision.setQuickEdits.mutationOptions({ onSuccess: invalidate }));
 
 	return (
-		<SettingsCard title={t("Quick edits")} description={t("Changes the decision model makes without an agent run.")} divide>
+		<SettingsCard
+			title={t('Quick edits')}
+			description={t('Changes the decision model makes without an agent run.')}
+			divide
+		>
 			<SettingsControlRow
 				id='decision-quick-edits'
-				label={t("Quick chart edits")}
-				description={t("When a chat message only restyles a story chart (its type, legend, values, Y-axis), the decision model edits the chart in milliseconds instead of the agent.")}
+				label={t('Quick chart edits')}
+				description={t(
+					'When a chat message only restyles a story chart (its type, legend, values, Y-axis), the decision model edits the chart in milliseconds instead of the agent.',
+				)}
 				control={
 					<Switch
 						id='decision-quick-edits'
@@ -112,6 +120,7 @@ function DecisionProviders({
 	isAdmin: boolean;
 	isLoaded: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [editedProvider, setEditedProvider] = useState<DecisionProviderView['provider'] | null>(null);
 	const invalidate = useInvalidateDecisionSettings();
 	const deleteProvider = useMutation(trpc.decision.deleteProvider.mutationOptions({ onSuccess: invalidate }));
@@ -143,7 +152,9 @@ function DecisionProviders({
 
 			{isAdmin && !editedProvider && available.length > 0 && (
 				<div className='grid gap-2 p-4 rounded-lg border border-dashed border-border'>
-					<label className='text-sm font-medium text-foreground'><LocalizedText text={"Add Provider"} /></label>
+					<label className='text-sm font-medium text-foreground'>
+						<LocalizedText text={translateVisible('Add Provider')} />
+					</label>
 					<div className='flex flex-wrap gap-2'>
 						{available.map((provider) => (
 							<button
@@ -160,7 +171,11 @@ function DecisionProviders({
 			)}
 
 			{isLoaded && !isAdmin && connected.length === 0 && (
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"No decision provider is connected. Contact an admin to set one up."} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible('No decision provider is connected. Contact an admin to set one up.')}
+					/>
+				</p>
 			)}
 		</div>
 	);
@@ -274,7 +289,8 @@ function ProviderForm({ provider, onClose }: { provider: DecisionProviderView; o
 		>
 			<div className='flex items-center justify-between'>
 				<span className='text-sm font-medium text-foreground'>
-					{provider.source ? <LocalizedText text={"Edit"} /> : <LocalizedText text={"Add"} />} {provider.label}
+					{provider.source ? <LocalizedText text={t('Edit')} /> : <LocalizedText text={t('Add')} />}{' '}
+					{provider.label}
 				</span>
 				<Button variant='ghost' size='icon-sm' onClick={onClose} type='button'>
 					<X className='size-4' />
@@ -284,9 +300,9 @@ function ProviderForm({ provider, onClose }: { provider: DecisionProviderView; o
 			<PasswordField
 				form={form}
 				name='apiKey'
-				label={t("API Key")}
+				label={t('API Key')}
 				hint={provider.source ? INHERITED_KEY_HINTS[provider.source] : optionalKeyHint}
-				placeholder={formatLocaleText(translateSettingsTemplate, "Enter your {0} API key", [provider.label])}
+				placeholder={formatLocaleText(translateSettingsTemplate, 'Enter your {0} API key', [provider.label])}
 				required={provider.apiKey === 'required' && !keepsSavedValues}
 			/>
 
@@ -297,7 +313,7 @@ function ProviderForm({ provider, onClose }: { provider: DecisionProviderView; o
 					name={`credentials.${field.name}`}
 					label={field.label}
 					hint={keptValueHint}
-					placeholder={formatLocaleText(translateSettingsTemplate, "Enter {0}", [field.label])}
+					placeholder={formatLocaleText(translateSettingsTemplate, 'Enter {0}', [field.label])}
 					required={!keepsSavedValues}
 				/>
 			))}
@@ -305,15 +321,15 @@ function ProviderForm({ provider, onClose }: { provider: DecisionProviderView; o
 			<TextField
 				form={form}
 				name='baseUrl'
-				label={t("Base URL")}
+				label={t('Base URL')}
 				hint={provider.requiresBaseUrl ? undefined : '(optional)'}
-				placeholder={t("https://…")}
+				placeholder={t('https://…')}
 				required={provider.requiresBaseUrl}
 			/>
 
 			{upsertProvider.error && <p className='text-sm text-destructive'>{upsertProvider.error.message}</p>}
 
-			<FormActions form={form} submitText='Save' onCancel={onClose} isPending={upsertProvider.isPending} />
+			<FormActions form={form} submitText={t('Save')} onCancel={onClose} isPending={upsertProvider.isPending} />
 		</form>
 	);
 }
@@ -353,7 +369,9 @@ function DecisionModelPicker({
 	return (
 		<div className='grid gap-4 sm:grid-cols-2'>
 			<div className='grid gap-2'>
-				<label className='text-sm font-medium text-foreground'><LocalizedText text={"Provider"} /></label>
+				<label className='text-sm font-medium text-foreground'>
+					<LocalizedText text={t('Provider')} />
+				</label>
 				<Select value={provider.provider} onValueChange={changeProvider} disabled={isDisabled}>
 					<SelectTrigger className='w-full'>
 						<SelectValue />
@@ -369,13 +387,15 @@ function DecisionModelPicker({
 			</div>
 
 			<div className='grid gap-2'>
-				<label htmlFor='decision-model-id' className='text-sm font-medium text-foreground'><LocalizedText text={"Model"} /></label>
+				<label htmlFor='decision-model-id' className='text-sm font-medium text-foreground'>
+					<LocalizedText text={t('Model')} />
+				</label>
 				{provider.customModels ? (
 					<>
 						<Input
 							id='decision-model-id'
 							list='decision-model-ids'
-							placeholder={t("Model ID")}
+							placeholder={t('Model ID')}
 							value={draft.modelId}
 							disabled={isDisabled}
 							onChange={(event) => setDraft({ ...draft, modelId: event.target.value })}
@@ -422,8 +442,12 @@ function DecisionModelTest({ model }: { model: DecisionModel }) {
 
 	return (
 		<SettingsCard
-			title={t("Test")}
-			description={formatLocaleText(translateSettingsTemplate, "Ask {0} a yes/no question about a text to check that it answers.", [model.modelId])}
+			title={t('Test')}
+			description={formatLocaleText(
+				translateSettingsTemplate,
+				'Ask {0} a yes/no question about a text to check that it answers.',
+				[model.modelId],
+			)}
 		>
 			<div className='grid gap-3'>
 				<Textarea value={state} onChange={(event) => setState(event.target.value)} rows={3} />
@@ -434,15 +458,21 @@ function DecisionModelTest({ model }: { model: DecisionModel }) {
 						onClick={() => test.mutate({ model, state, question })}
 						disabled={test.isPending || !state.trim() || !question.trim()}
 					>
-						{test.isPending ? <Loader2 className='size-3.5 animate-spin' /> : <Play className='size-3.5' />}<LocalizedText text={"Ask"} /></Button>
+						{test.isPending ? <Loader2 className='size-3.5 animate-spin' /> : <Play className='size-3.5' />}
+						<LocalizedText text={t('Ask')} />
+					</Button>
 				</div>
 
 				{test.data && (
 					<p className='rounded-md border px-3 py-2 text-sm'>
-						<span className='font-medium'>{test.data.value ? <LocalizedText text={"Yes"} /> : <LocalizedText text={"No"} />}</span>
+						<span className='font-medium'>
+							{test.data.value ? <LocalizedText text={t('Yes')} /> : <LocalizedText text={t('No')} />}
+						</span>
 						<span className='text-muted-foreground'>
 							{' '}
-							· {Math.round(test.data.probability * 100)}<LocalizedText text={"% probability of yes · "} />{test.data.durationMs} ms
+							· {Math.round(test.data.probability * 100)}
+							<LocalizedText text={t('% probability of yes · ')} />
+							{test.data.durationMs} <LocalizedText text={t(' ms')} />
 							{test.data.model && ` · ${test.data.model}`}
 						</span>
 					</p>

@@ -31,11 +31,19 @@ export function UnpricedModelsWarning() {
 				<TriangleAlert className='size-4 shrink-0 mt-0.5 text-amber-500' />
 				<div className='flex min-w-0 flex-col'>
 					<h3 className='text-base font-semibold text-foreground'>
-						{models.length === 1
-							? <LocalizedText text={"1 model is not tracked by budgets"} />
-							: formatLocaleText(t, '{0} models are not tracked by budgets', [models.length])}
+						{models.length === 1 ? (
+							<LocalizedText text={t('1 model is not tracked by budgets')} />
+						) : (
+							formatLocaleText(t, '{0} models are not tracked by budgets', [models.length])
+						)}
 					</h3>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Their token cost is unknown, so their usage counts as $0 toward every limit. Set a cost to include them."} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={t(
+								'Their token cost is unknown, so their usage counts as $0 toward every limit. Set a cost to include them.',
+							)}
+						/>
+					</p>
 				</div>
 			</header>
 			<ul className='divide-y divide-border border-t border-border'>
@@ -48,13 +56,18 @@ export function UnpricedModelsWarning() {
 					type='button'
 					onClick={() => setIsExpanded(true)}
 					className='w-full cursor-pointer border-t border-border px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground'
-				><LocalizedText text={"Show "} />{hiddenCount}<LocalizedText text={" more"} /></button>
+				>
+					<LocalizedText text={t('Show ')} />
+					{hiddenCount}
+					<LocalizedText text={t(' more')} />
+				</button>
 			)}
 		</section>
 	);
 }
 
 function UnpricedModelRow({ model }: { model: UnpricedModel }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<li className='flex items-center gap-3 px-4 py-2'>
 			<LlmProviderIcon provider={model.provider} className='size-4 shrink-0' />
@@ -66,7 +79,9 @@ function UnpricedModelRow({ model }: { model: UnpricedModel }) {
 				to='/settings/project/agent'
 				search={{ tab: 'models', provider: model.provider, model: model.modelId }}
 				className='flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground'
-			><LocalizedText text={"Set cost"} /><ArrowRight className='size-3' />
+			>
+				<LocalizedText text={translateVisible('Set cost')} />
+				<ArrowRight className='size-3' />
 			</Link>
 		</li>
 	);

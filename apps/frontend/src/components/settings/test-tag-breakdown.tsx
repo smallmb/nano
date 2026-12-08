@@ -76,17 +76,32 @@ export function TestTagBreakdown({
 			<table className='w-full text-xs'>
 				<thead>
 					<tr className='text-left text-[11px] text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]'>
-						<th className='px-3 py-1.5 font-medium'><LocalizedText text={"Tag"} /></th>
-						<th className='px-3 py-1.5 text-right font-medium'><LocalizedText text={"Tests"} /></th>
-						<th className='px-3 py-1.5 text-right font-medium' title={translateSettingsText("Tests where every answer passed")}>
-							<LocalizedText text={"Passed "} /></th>
+						<th className='px-3 py-1.5 font-medium'>
+							<LocalizedText text={translateSettingsText('Tag')} />
+						</th>
+						<th className='px-3 py-1.5 text-right font-medium'>
+							<LocalizedText text={translateSettingsText('Tests')} />
+						</th>
+						<th
+							className='px-3 py-1.5 text-right font-medium'
+							title={translateSettingsText('Tests where every answer passed')}
+						>
+							<LocalizedText text={translateSettingsText('Passed ')} />
+						</th>
 						{run.comparison && (
 							<th className='px-3 py-1.5 font-medium'>
 								<BranchName name={mainBranch} />
 							</th>
 						)}
-						<th className='px-3 py-1.5 font-medium' title={translateSettingsText("Share of the answers that passed")}>
-							{run.comparison ? <LocalizedText text={"Yours"} /> : <LocalizedText text={"Accuracy"} />}
+						<th
+							className='px-3 py-1.5 font-medium'
+							title={translateSettingsText('Share of the answers that passed')}
+						>
+							{run.comparison ? (
+								<LocalizedText text={translateSettingsText('Yours')} />
+							) : (
+								<LocalizedText text={translateSettingsText('Accuracy')} />
+							)}
 						</th>
 						{hasSeveralModels &&
 							modelColumns.map((model) => (
@@ -94,8 +109,12 @@ export function TestTagBreakdown({
 									<ModelName models={run.models} model={model} />
 								</th>
 							))}
-						<th className='px-3 py-1.5 text-right font-medium'><LocalizedText text={"$ / question"} /></th>
-						<th className='px-3 py-1.5 text-right font-medium'><LocalizedText text={"Time"} /></th>
+						<th className='px-3 py-1.5 text-right font-medium'>
+							<LocalizedText text={translateSettingsText('$ / question')} />
+						</th>
+						<th className='px-3 py-1.5 text-right font-medium'>
+							<LocalizedText text={translateSettingsText('Time')} />
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -116,7 +135,11 @@ export function TestTagBreakdown({
 					onClick={() => setIsExpanded((expanded) => !expanded)}
 					className='w-full cursor-pointer border-t px-3 py-1 text-left text-[11px] text-muted-foreground hover:text-foreground'
 				>
-					{isExpanded ? <LocalizedText text={"Show fewer tags"} /> : `Show all ${summaries.length} tags`}
+					{isExpanded ? (
+						<LocalizedText text={translateSettingsText('Show fewer tags')} />
+					) : (
+						`Show all ${summaries.length} tags`
+					)}
 				</button>
 			)}
 		</div>
@@ -130,7 +153,7 @@ export function SelectedTagChip({ tag, onClear }: { tag: string; onClear: () => 
 		<button
 			type='button'
 			onClick={onClear}
-			title={translateSettingsText("Show the tests of every tag")}
+			title={translateSettingsText('Show the tests of every tag')}
 			className='flex shrink-0 cursor-pointer items-center gap-1 rounded-md bg-accent py-0.5 pr-1 pl-1.5 text-foreground'
 		>
 			<Tag className='size-3 text-muted-foreground' />
@@ -198,7 +221,13 @@ function TagRow({
 		<tr
 			tabIndex={0}
 			aria-pressed={isSelected}
-			title={isSelected ? t("Show the tests of every tag") : formatLocaleText(translateSettingsTemplate, "Show only the tests tagged {0}", [formatTag(summary.tag)])}
+			title={
+				isSelected
+					? t('Show the tests of every tag')
+					: formatLocaleText(translateSettingsTemplate, 'Show only the tests tagged {0}', [
+							formatTag(summary.tag),
+						])
+			}
 			onClick={onToggle}
 			onKeyDown={onEnterOrSpace(onToggle)}
 			className={cn(
@@ -271,7 +300,10 @@ function ModelAccuracy({ summary, model, isBest }: { summary: TagSummary; model:
 	return (
 		<span
 			className={cn(isBest && 'font-semibold text-green-700 dark:text-green-400')}
-			title={formatLocaleText(translateSettingsTemplate, "{0} of {1} answers passed", [modelCount.passedAttempts, modelCount.totalAttempts])}
+			title={formatLocaleText(translateSettingsTemplate, '{0} of {1} answers passed', [
+				modelCount.passedAttempts,
+				modelCount.totalAttempts,
+			])}
 		>
 			{formatPassRate(modelCount.passedAttempts, modelCount.totalAttempts)}
 		</span>
@@ -293,7 +325,8 @@ function describeChange(summary: TagSummary): ReactNode {
 	return (
 		<span className={cn('font-medium', points > 0 ? 'text-green-700 dark:text-green-400' : 'text-destructive')}>
 			{points > 0 ? '+' : ''}
-			{points} <LocalizedText text={"pts "} /></span>
+			{points} <LocalizedText text={'pts '} />
+		</span>
 	);
 }
 

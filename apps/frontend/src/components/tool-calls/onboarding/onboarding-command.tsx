@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { HelpCircle } from 'lucide-react';
 
 import type { ToolCallComponentProps } from '..';
@@ -9,6 +10,7 @@ import { useAssistantMessage } from '@/contexts/assistant-message';
 import { isOnboardingContextRequestMessage } from '@/lib/ai';
 
 export function OnboardingCommandToolCall({ toolPart }: ToolCallComponentProps<'onboarding_command'>) {
+	const { t: translateVisible } = useLocale();
 	const command = toolPart.input?.command;
 	const { isRunning, queueOrSendMessage } = useAgentContext();
 	const { isSettled } = useAssistantMessage();
@@ -29,9 +31,11 @@ export function OnboardingCommandToolCall({ toolPart }: ToolCallComponentProps<'
 						<HelpCircle className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
 						<div className='flex flex-col gap-0.5'>
 							<span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-								Quick question
+								<LocalizedText text={translateVisible('Quick question')} />
 							</span>
-							<p className='text-sm leading-relaxed'>Did this step complete successfully?</p>
+							<p className='text-sm leading-relaxed'>
+								<LocalizedText text={translateVisible('Did this step complete successfully?')} />
+							</p>
 						</div>
 					</div>
 					<div className='flex flex-wrap gap-2 pl-6'>
@@ -46,7 +50,7 @@ export function OnboardingCommandToolCall({ toolPart }: ToolCallComponentProps<'
 							}
 							className='h-auto min-h-7 rounded-2xl py-1'
 						>
-							Yes, it worked
+							<LocalizedText text={translateVisible('Yes, it worked')} />
 						</Button>
 						<Button
 							variant='outline'
@@ -59,7 +63,7 @@ export function OnboardingCommandToolCall({ toolPart }: ToolCallComponentProps<'
 							}
 							className='h-auto min-h-7 rounded-2xl py-1'
 						>
-							I ran into an error
+							<LocalizedText text={translateVisible('I ran into an error')} />
 						</Button>
 					</div>
 				</div>

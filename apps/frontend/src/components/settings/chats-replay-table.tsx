@@ -70,7 +70,9 @@ export function ChatsReplayTable({ table, onRowClick }: ChatsReplayTableProps) {
 								<TableCell
 									colSpan={colSpan}
 									className='text-center py-10 text-muted-foreground text-sm'
-								><LocalizedText text={"No chats match your filters."} /></TableCell>
+								>
+									<LocalizedText text={translateSettingsText('No chats match your filters.')} />
+								</TableCell>
 							</TableRow>
 						) : (
 							table.getRowModel().rows.map((row) => (
@@ -79,7 +81,9 @@ export function ChatsReplayTable({ table, onRowClick }: ChatsReplayTableProps) {
 									onClick={() => onRowClick(row.original)}
 									onKeyDown={(event) => handleRowKeyDown(event, row.original, onRowClick)}
 									tabIndex={0}
-									aria-label={formatLocaleText(translateSettingsText, "Open chat: {0}", [row.original.title || translateSettingsText("Untitled")])}
+									aria-label={formatLocaleText(translateSettingsText, 'Open chat: {0}', [
+										row.original.title || translateSettingsText('Untitled'),
+									])}
 									className='!border-0 cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 								>
 									{row.getVisibleCells().map((cell) => (

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { CheckCircle2, Circle, CircleAlert, Loader2, Terminal } from 'lucide-react';
 import type { inferRouterOutputs } from '@trpc/server';
 
@@ -40,9 +41,10 @@ interface WarehouseSetupProgressProps {
 }
 
 export function WarehouseSetupProgress({ job, onRetry, onEdit, isRetrying, retryError }: WarehouseSetupProgressProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-4'>
-			<ol aria-label='Warehouse setup steps' className='flex flex-col gap-2.5'>
+			<ol aria-label={translateVisible('Warehouse setup steps')} className='flex flex-col gap-2.5'>
 				{SETUP_STEPS.map((step, index) => (
 					<SetupStepItem key={step.status} step={step} state={getStepState(job, index)} job={job} />
 				))}
@@ -61,6 +63,7 @@ export function WarehouseSetupProgress({ job, onRetry, onEdit, isRetrying, retry
 }
 
 function SetupStepItem({ step, state, job }: { step: SetupStep; state: StepState; job: WarehouseSetupJob }) {
+	const { t: translateVisible } = useLocale();
 	const logs = job.logs?.trim();
 	const showLogs = Boolean(step.command && logs && (state === 'active' || state === 'failed'));
 
@@ -92,7 +95,8 @@ function SetupStepItem({ step, state, job }: { step: SetupStep; state: StepState
 				<details open={state === 'failed'} className='group ml-6'>
 					<summary className='flex cursor-pointer list-none items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground'>
 						<Terminal className='size-3' />
-						View {step.command} logs
+						<LocalizedText text={translateVisible('View ')} />
+						{step.command} <LocalizedText text={translateVisible(' logs')} />
 					</summary>
 					<pre className='mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-muted/50 p-2 font-mono text-[10px] leading-relaxed text-muted-foreground'>
 						{logs}
@@ -104,16 +108,27 @@ function SetupStepItem({ step, state, job }: { step: SetupStep; state: StepState
 }
 
 function StepIcon({ state }: { state: StepState }) {
+	const { t: translateVisible } = useLocale();
 	if (state === 'done') {
-		return <CheckCircle2 aria-label='Done' className='size-4 shrink-0 text-emerald-600 dark:text-emerald-400' />;
+		return (
+			<CheckCircle2
+				aria-label={translateVisible('Done')}
+				className='size-4 shrink-0 text-emerald-600 dark:text-emerald-400'
+			/>
+		);
 	}
 	if (state === 'active') {
-		return <Loader2 aria-label='In progress' className='size-4 shrink-0 animate-spin text-violet' />;
+		return (
+			<Loader2
+				aria-label={translateVisible('In progress')}
+				className='size-4 shrink-0 animate-spin text-violet'
+			/>
+		);
 	}
 	if (state === 'failed') {
-		return <CircleAlert aria-label='Failed' className='size-4 shrink-0 text-destructive' />;
+		return <CircleAlert aria-label={translateVisible('Failed')} className='size-4 shrink-0 text-destructive' />;
 	}
-	return <Circle aria-label='Pending' className='size-4 shrink-0 text-muted-foreground/50' />;
+	return <Circle aria-label={translateVisible('Pending')} className='size-4 shrink-0 text-muted-foreground/50' />;
 }
 
 function SetupFailure({
@@ -123,17 +138,22 @@ function SetupFailure({
 	isRetrying,
 	retryError,
 }: Pick<WarehouseSetupProgressProps, 'job' | 'onRetry' | 'onEdit' | 'isRetrying' | 'retryError'>) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div role='alert' className='flex flex-col gap-3 rounded-lg bg-destructive/5 p-3'>
 			<div className='flex flex-col gap-0.5'>
 				<span className='text-sm font-medium'>
-					{job.status === 'cancelled' ? 'The setup was cancelled' : 'The setup stopped'}
+					<LocalizedText
+						text={translateVisible(
+							job.status === 'cancelled' ? 'The setup was cancelled' : 'The setup stopped',
+						)}
+					/>
 				</span>
 				<span className='text-xs text-muted-foreground'>{job.error ?? 'Warehouse setup failed.'}</span>
 				{job.cause && (
 					<details className='mt-1'>
 						<summary className='cursor-pointer list-none text-[11px] text-muted-foreground hover:text-foreground'>
-							View technical details
+							<LocalizedText text={translateVisible('View technical details')} />
 						</summary>
 						<pre className='mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 font-mono text-[10px] leading-relaxed text-muted-foreground'>
 							{job.cause}
@@ -144,7 +164,7 @@ function SetupFailure({
 			</div>
 			<div className='flex flex-wrap justify-end gap-2'>
 				<Button variant='outline' size='sm' className='rounded-full' onClick={onEdit}>
-					Edit connection details
+					<LocalizedText text={translateVisible('Edit connection details')} />
 				</Button>
 				{job.canRetry && (
 					<Button
@@ -154,7 +174,7 @@ function SetupFailure({
 						isLoading={isRetrying}
 						disabled={isRetrying}
 					>
-						Retry
+						<LocalizedText text={translateVisible('Retry')} />
 					</Button>
 				)}
 			</div>

@@ -52,12 +52,12 @@ export function CloudBillingSeats({
 	return (
 		<div className='flex flex-col gap-6'>
 			<SettingsCard
-				title={t("Seat usage")}
-				description={t("Seats give people full access. Viewers and read-only members are always free.")}
+				title={t('Seat usage')}
+				description={t('Seats give people full access. Viewers and read-only members are always free.')}
 			>
 				<div className='flex flex-wrap gap-x-10 gap-y-4'>
-					<SeatStat label={t("Seats in use")} value={seatedCount} />
-					<SeatStat label={t("Available seats")} value={availableSeats ?? t('Unlimited')} />
+					<SeatStat label={t('Seats in use')} value={seatedCount} />
+					<SeatStat label={t('Available seats')} value={availableSeats ?? t('Unlimited')} />
 					{capacity !== null && (
 						<SeatStat label={t(data.tier === 'team' ? 'Purchased' : 'Included')} value={capacity} />
 					)}
@@ -65,18 +65,18 @@ export function CloudBillingSeats({
 				{capacity !== null && <SeatUsageBar used={seatedCount} capacity={capacity} />}
 				{data.tier === 'free' && onUpgrade && (
 					<SeatAction
-						title={t("Need more seats?")}
-						description={t("Upgrade to Team and pay only for the full-access seats you need.")}
-						label={t("Add seats")}
+						title={t('Need more seats?')}
+						description={t('Upgrade to Team and pay only for the full-access seats you need.')}
+						label={t('Add seats')}
 						disabled={disabled}
 						onClick={onUpgrade}
 					/>
 				)}
 				{data.tier === 'team' && onAdjustSeats && (
 					<SeatAction
-						title={t("Paid capacity")}
-						description={t("Add seats now or schedule fewer seats for your next renewal.")}
-						label={t("Adjust seats")}
+						title={t('Paid capacity')}
+						description={t('Add seats now or schedule fewer seats for your next renewal.')}
+						label={t('Adjust seats')}
 						variant='secondary'
 						disabled={disabled}
 						onClick={onAdjustSeats}
@@ -86,11 +86,13 @@ export function CloudBillingSeats({
 
 			<SettingsCard
 				flush
-				title={t("Members")}
+				title={t('Members')}
 				description={
 					capacity === null
-						? t("Everyone who needs full access has it on this plan.")
-						: t("Seated members have full access. Read-only members keep their data and can be seated at any time.")
+						? t('Everyone who needs full access has it on this plan.')
+						: t(
+								'Seated members have full access. Read-only members keep their data and can be seated at any time.',
+							)
 				}
 			>
 				{error && (
@@ -101,10 +103,18 @@ export function CloudBillingSeats({
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead><LocalizedText text={"Name"} /></TableHead>
-							<TableHead><LocalizedText text={"Email"} /></TableHead>
-							<TableHead><LocalizedText text={"Membership"} /></TableHead>
-							<TableHead className='w-0 whitespace-nowrap'><LocalizedText text={"Full access"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Name')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Email')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Membership')} />
+							</TableHead>
+							<TableHead className='w-0 whitespace-nowrap'>
+								<LocalizedText text={t('Full access')} />
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -121,7 +131,7 @@ export function CloudBillingSeats({
 										disabled={
 											disabled || capacity === null || member.membershipClass === 'org_admin'
 										}
-									aria-label={t('Full access for {name}').replace("{name}", member.name)}
+										aria-label={t('Full access for {name}').replace('{name}', member.name)}
 										onCheckedChange={(seated) => void changeSeat(member.id, seated)}
 									/>
 								</TableCell>
@@ -177,7 +187,7 @@ function SeatUsageBar({ used, capacity }: { used: number; capacity: number }) {
 	return (
 		<div
 			role='progressbar'
-			aria-label={t("Seat usage")}
+			aria-label={t('Seat usage')}
 			aria-valuemin={0}
 			aria-valuemax={capacity}
 			aria-valuenow={Math.min(used, capacity)}

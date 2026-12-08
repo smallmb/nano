@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { stripAssistantTags } from '@nao/shared';
 import { isBuiltinChartType } from '@nao/shared/chart-types';
 import { Link } from '@tanstack/react-router';
@@ -186,6 +187,7 @@ export function AutomationsFeed({
 }
 
 function SplitInbox({ items, actions }: { items: AutomationFeedItem[]; actions: FeedActions }) {
+	const { t: translateVisible } = useLocale();
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const selectedItem = items.find((item) => item.id === selectedId) ?? items[0];
 	const toggleRead = (item: AutomationFeedItem) => actions.onSetRead?.(item, isFeedItemUnread(item));
@@ -227,7 +229,7 @@ function SplitInbox({ items, actions }: { items: AutomationFeedItem[]; actions: 
 						onClick={() => setSelectedId(null)}
 					>
 						<ChevronLeft className='size-4' />
-						Inbox
+						<LocalizedText text={translateVisible('Inbox')} />
 					</Button>
 					<ItemDetail key={selectedItem.id} item={selectedItem} actions={actions} />
 				</div>
@@ -693,11 +695,13 @@ function FeedIcon({
 	label: string;
 	spinning?: boolean;
 }) {
+	const { t } = useLocale();
+	const localizedLabel = t(label);
 	return (
 		<span
 			role='img'
-			aria-label={label}
-			title={label}
+			aria-label={localizedLabel}
+			title={localizedLabel}
 			className={cn(
 				'flex size-7 shrink-0 items-center justify-center rounded-full',
 				FEED_ICON_TONE_CLASSES[tone],
@@ -810,6 +814,7 @@ function RunMeta({
 	isCancelling: boolean;
 	onCancel?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { run, automation } = item;
 	const parts: ReactNode[] = [];
 
@@ -828,7 +833,7 @@ function RunMeta({
 				className='inline-flex items-center gap-1 hover:text-foreground'
 			>
 				<MessageSquare className='size-3' />
-				Open chat
+				<LocalizedText text={translateVisible('Open chat')} />
 			</Link>,
 		);
 	}
@@ -840,7 +845,7 @@ function RunMeta({
 				onClick={onCancel}
 				className='cursor-pointer hover:text-destructive disabled:cursor-default disabled:opacity-60'
 			>
-				{isCancelling ? 'Cancelling…' : 'Cancel'}
+				<LocalizedText text={translateVisible(isCancelling ? 'Cancelling…' : 'Cancel')} />
 			</button>,
 		);
 	}
@@ -864,19 +869,40 @@ function RunStatus({
 	status: AutomationFeedRunStatus;
 	integrationResults: AutomationFeedIntegrationResult[];
 }) {
+	const { t: translateVisible } = useLocale();
 	if (status === 'failed') {
-		return <span className='font-medium text-destructive'>Failed</span>;
+		return (
+			<span className='font-medium text-destructive'>
+				<LocalizedText text={translateVisible('Failed')} />
+			</span>
+		);
 	}
 	if (status === 'cancelled') {
-		return <span>Cancelled</span>;
+		return (
+			<span>
+				<LocalizedText text={translateVisible('Cancelled')} />
+			</span>
+		);
 	}
 	if (status === 'running') {
-		return <span className='text-foreground'>Running…</span>;
+		return (
+			<span className='text-foreground'>
+				<LocalizedText text={translateVisible('Running…')} />
+			</span>
+		);
 	}
 	if (integrationResults.some((result) => !result.ok)) {
-		return <span className='text-amber-600 dark:text-amber-400'>Completed with errors</span>;
+		return (
+			<span className='text-amber-600 dark:text-amber-400'>
+				<LocalizedText text={translateVisible('Completed with errors')} />
+			</span>
+		);
 	}
-	return <span>Completed</span>;
+	return (
+		<span>
+			<LocalizedText text={translateVisible('Completed')} />
+		</span>
+	);
 }
 
 type FeedDayGroup = { label: string; items: AutomationFeedItem[] };
@@ -959,8 +985,13 @@ function getNotificationPresentation(
 				title: payload.storyTitle ?? payload.chatTitle ?? notification.title,
 				description: (
 					<p>
-						<span className='font-medium text-foreground'>{payload.submitterName}</span> left{' '}
-						{isPositive ? 'positive' : 'negative'} feedback
+						<LocalizedText
+							text='{0} left {1} feedback'
+							values={[
+								<span className='font-medium text-foreground'>{payload.submitterName}</span>,
+								<LocalizedText text={isPositive ? 'positive' : 'negative'} />,
+							]}
+						/>
 						{payload.explanation ? <>: “{payload.explanation}”</> : '.'}
 					</p>
 				),
@@ -1001,8 +1032,8 @@ function getNotificationPresentation(
 				title: payload.storyTitle,
 				description: (
 					<p>
-						<span className='font-medium text-foreground'>{payload.ownerName}</span> subscribed you to the
-						scheduled delivery for this story.
+						<span className='font-medium text-foreground'>{payload.ownerName}</span>{' '}
+						<LocalizedText text={' subscribed you to the scheduled delivery for this story.'} />
 					</p>
 				),
 				preview: <StoryPreview storyId={payload.storyId} onOpen={notification.linkUrl ? onOpen : undefined} />,
@@ -1046,22 +1077,28 @@ function getNotificationPresentation(
 function StoryTransferSentence({ payload }: { payload: StoryTransferNotificationPayload }) {
 	const sender = <span className='font-medium text-foreground'>{payload.senderName}</span>;
 	if (payload.storyId) {
-		return <p>{sender} made you the owner of this story.</p>;
+		return (
+			<p>
+				<LocalizedText text='{0} made you the owner of this story.' values={[sender]} />
+			</p>
+		);
 	}
 	const previousOwner = payload.previousOwnerName ? (
-		<>
-			{' '}
-			from <span className='font-medium text-foreground'>{payload.previousOwnerName}</span>
-		</>
+		<span className='text-muted-foreground'>
+			（<LocalizedText text='Previous owner' />：
+			<span className='font-medium text-foreground'>{payload.previousOwnerName}</span>）
+		</span>
 	) : null;
 	return (
 		<p>
-			{sender} made you the owner of {payload.storyCount} stories{previousOwner}.
+			<LocalizedText text='{0} made you the owner of {1} stories.' values={[sender, payload.storyCount]} />{' '}
+			{previousOwner}
 		</p>
 	);
 }
 
 function StoryPreview({ storyId, onOpen }: { storyId: string; onOpen?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const [tooltipOpen, setTooltipOpen] = useState(false);
 	const [cursor, setCursor] = useState({ x: 0, y: 0 });
 	const { data, isLoading } = useQuery(trpc.storyShare.get.queryOptions({ storyId }));
@@ -1129,7 +1166,7 @@ function StoryPreview({ storyId, onOpen }: { storyId: string; onOpen?: () => voi
 							className='pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-lg border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-lg'
 							style={{ left: cursor.x, top: cursor.y - 12 }}
 						>
-							Open story
+							<LocalizedText text={translateVisible('Open story')} />
 						</div>
 					)}
 				</>
@@ -1156,27 +1193,36 @@ function ShareSentence({
 	isRoleChange?: boolean;
 }) {
 	const actor = <span className='font-medium text-foreground'>{actorName ?? 'Someone'}</span>;
+	const subject = <LocalizedText text={subjectLabel} />;
 	if (isRoleChange && role === 'viewer') {
 		return (
 			<p>
-				{actor} changed your access to this {subjectLabel} to{' '}
-				<span className='font-medium text-foreground'>view only</span>.
+				<LocalizedText text='{0} changed your access to this {1} to view only.' values={[actor, subject]} />
 			</p>
 		);
 	}
 	if (isRoleChange) {
 		return (
 			<p>
-				{actor} gave you <span className='font-medium text-foreground'>edit rights</span> on this {subjectLabel}
-				.
+				<LocalizedText text='{0} gave you edit rights on this {1}.' values={[actor, subject]} />
 			</p>
 		);
 	}
-	const target = visibility === 'project' ? 'the project' : 'you';
+	const sharedWithProject = visibility === 'project';
 	return (
 		<p>
-			{actor} shared this {subjectLabel} with <span className='font-medium text-foreground'>{target}</span>
-			{role === 'editor' && ', with edit rights'}.
+			<LocalizedText
+				text={
+					sharedWithProject
+						? role === 'editor'
+							? '{0} shared this {1} with the project, with edit rights.'
+							: '{0} shared this {1} with the project.'
+						: role === 'editor'
+							? '{0} shared this {1} with you, with edit rights.'
+							: '{0} shared this {1} with you.'
+				}
+				values={[actor, subject]}
+			/>
 		</p>
 	);
 }
@@ -1188,8 +1234,13 @@ function RunBody({
 	output: AutomationFeedAutomationItem['output'];
 	errorMessage?: string | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (!output.text && output.charts.length === 0 && !errorMessage) {
-		return <p className='text-sm text-muted-foreground'>No output produced.</p>;
+		return (
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('No output produced.')} />
+			</p>
+		);
 	}
 
 	return (
@@ -1210,6 +1261,7 @@ function RunBody({
 }
 
 function ChartSlideshow({ charts }: { charts: AutomationFeedChart[] }) {
+	const { t: translateVisible } = useLocale();
 	const [isHidden, setIsHidden] = useLocalStorage(chartsHiddenStorage);
 	const [index, setIndex] = useState(0);
 	const safeIndex = Math.min(index, charts.length - 1);
@@ -1227,7 +1279,8 @@ function ChartSlideshow({ charts }: { charts: AutomationFeedChart[] }) {
 				className='flex cursor-pointer items-center gap-2 self-start rounded-md border px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground'
 			>
 				<ChartColumn className='size-3.5' />
-				Show {charts.length === 1 ? 'chart' : `${charts.length} charts`}
+				<LocalizedText text={translateVisible('Show ')} />
+				{charts.length === 1 ? 'chart' : `${charts.length} charts`}
 			</button>
 		);
 	}
@@ -1246,12 +1299,12 @@ function ChartSlideshow({ charts }: { charts: AutomationFeedChart[] }) {
 							<SlideNavButton direction='next' onClick={goNext} />
 						</>
 					)}
-					<SimpleTooltip content='Hide charts'>
+					<SimpleTooltip content={translateVisible('Hide charts')}>
 						<Button
 							variant='ghost'
 							size='icon'
 							onClick={() => setIsHidden(true)}
-							aria-label='Hide charts'
+							aria-label={translateVisible('Hide charts')}
 							className='size-6 rounded-full'
 						>
 							<EyeOff className='size-3.5' />
@@ -1265,10 +1318,15 @@ function ChartSlideshow({ charts }: { charts: AutomationFeedChart[] }) {
 }
 
 function ChartSlide({ chart }: { chart: AutomationFeedChart }) {
+	const { t: translateVisible } = useLocale();
 	const xAxisType = chart.config.x_axis_type === 'number' ? 'number' : 'category';
 	const data = chart.data as Record<string, unknown>[];
 	if (!isBuiltinChartType(chart.config.chart_type)) {
-		return <div className='text-sm text-muted-foreground'>Custom charts are available in web chats only.</div>;
+		return (
+			<div className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Custom charts are available in web chats only.')} />
+			</div>
+		);
 	}
 
 	return (
@@ -1431,16 +1489,23 @@ function FeedEmptyState({
 	hasAutomations: boolean;
 	canCreateAutomation: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-1 flex-col items-center justify-center px-4 py-16 text-center'>
 			<InboxIcon className='mb-3 size-6 text-muted-foreground' />
-			<h2 className='text-sm font-medium'>{hasAutomations ? 'No runs yet' : 'No automations yet'}</h2>
+			<h2 className='text-sm font-medium'>
+				<LocalizedText text={translateVisible(hasAutomations ? 'No runs yet' : 'No automations yet')} />
+			</h2>
 			<p className='mt-1 text-sm text-muted-foreground'>
-				{hasAutomations
-					? 'Once your automations run or your live stories refresh, their output will show up here.'
-					: canCreateAutomation
-						? 'Create your first automation or refresh a live story to start seeing activity in your inbox.'
-						: 'Automation and live Story activity will appear here.'}
+				<LocalizedText
+					text={translateVisible(
+						hasAutomations
+							? 'Once your automations run or your live stories refresh, their output will show up here.'
+							: canCreateAutomation
+								? 'Create your first automation or refresh a live story to start seeing activity in your inbox.'
+								: 'Automation and live Story activity will appear here.',
+					)}
+				/>
 			</p>
 		</div>
 	);

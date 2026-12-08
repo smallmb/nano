@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createPortal } from 'react-dom';
 import { MessageCircleQuestionIcon } from 'lucide-react';
 import { Button } from './ui/button';
@@ -29,6 +30,7 @@ export const HighlightBubble = ({ onAsk, disabled }: HighlightBubbleProps) => {
 };
 
 function BubbleContent({ onAsk }: { onAsk: (data: SelectionData) => void }) {
+	const { t: translateVisible } = useLocale();
 	const { selection, clearSelection } = useSelection();
 	const position = useTrackedBubbleRect();
 
@@ -69,7 +71,9 @@ function BubbleContent({ onAsk }: { onAsk: (data: SelectionData) => void }) {
 					<span className='size-4'>
 						<MessageCircleQuestionIcon className='size-4' />
 					</span>
-					<span>Ask</span>
+					<span>
+						<LocalizedText text={translateVisible('Ask')} />
+					</span>
 				</span>
 			</Button>
 		</div>

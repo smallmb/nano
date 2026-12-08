@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { isDatabaseContextTableGranted } from '@nao/shared';
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -44,6 +45,7 @@ export function WarehouseTableSelection({
 	onBack,
 	onSubmit,
 }: WarehouseTableSelectionProps) {
+	const { t: translateVisible } = useLocale();
 	const [search, setSearch] = useState('');
 	const tableCount = countTables(schemas);
 	const selectedCount = selectedTableKeys.size;
@@ -84,15 +86,21 @@ export function WarehouseTableSelection({
 		<div className='flex flex-col gap-5'>
 			<section className='space-y-3 rounded-xl border bg-muted/20 p-4'>
 				<div>
-					<h3 className='text-sm font-medium text-foreground'>Tables to sync</h3>
+					<h3 className='text-sm font-medium text-foreground'>
+						<LocalizedText text={translateVisible('Tables to sync')} />
+					</h3>
 					<p className='text-[11px] leading-relaxed text-muted-foreground'>
-						Only selected tables are added to nao's context. Warehouse permissions are unchanged.
+						<LocalizedText
+							text={translateVisible(
+								"Only selected tables are added to nao's context. Warehouse permissions are unchanged.",
+							)}
+						/>
 					</p>
 				</div>
 				<UserGroupContextModeSelector
 					mode={databaseAccess.mode}
-					everythingDescription='All current and future tables.'
-					specificDescription='Choose the schemas and tables to sync.'
+					everythingDescription={translateVisible('All current and future tables.')}
+					specificDescription={translateVisible('Choose the schemas and tables to sync.')}
 					onEverything={() => {
 						onSelectionModeChange('all');
 						onChange(getAllWarehouseTableKeys(schemas));
@@ -109,21 +117,26 @@ export function WarehouseTableSelection({
 							<Input
 								value={search}
 								onChange={(event) => setSearch(event.target.value)}
-								placeholder='Search schemas and tables'
-								aria-label='Search schemas and tables'
+								placeholder={translateVisible('Search schemas and tables')}
+								aria-label={translateVisible('Search schemas and tables')}
 								className='pl-9'
 							/>
 						</div>
 					)}
 					<Badge variant='secondary' className='w-fit whitespace-nowrap'>
-						{selectedCount} of {tableCount} selected
+						{selectedCount} <LocalizedText text={translateVisible(' of ')} />
+						{tableCount} <LocalizedText text={translateVisible(' selected')} />
 					</Badge>
 				</div>
 
 				<div className='h-64 overflow-y-auto rounded-lg border'>
 					{filteredObjects.length === 0 ? (
 						<div className='flex h-full items-center justify-center px-4 text-sm text-muted-foreground'>
-							{tableCount === 0 ? 'No tables were found.' : 'No tables match your search.'}
+							<LocalizedText
+								text={translateVisible(
+									tableCount === 0 ? 'No tables were found.' : 'No tables match your search.',
+								)}
+							/>
 						</div>
 					) : (
 						<ul>
@@ -147,7 +160,7 @@ export function WarehouseTableSelection({
 
 			<div className='flex items-center justify-between gap-2 border-t pt-4'>
 				<Button type='button' variant='ghost' size='sm' onClick={onBack} disabled={isPending}>
-					Previous
+					<LocalizedText text={translateVisible('Previous')} />
 				</Button>
 				<Button
 					type='button'
@@ -157,7 +170,7 @@ export function WarehouseTableSelection({
 					disabled={selectedCount === 0 || isPending}
 					isLoading={isPending}
 				>
-					Next
+					<LocalizedText text={translateVisible('Next')} />
 				</Button>
 			</div>
 		</div>

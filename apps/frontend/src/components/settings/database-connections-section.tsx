@@ -349,9 +349,9 @@ export function DatabaseConnectionsSection({ isAdmin }: { isAdmin: boolean }) {
 							isPending={saveMutation.isPending}
 							error={null}
 							schemaOptions={schemas}
-							submitLabel='Test connection'
+							submitLabel={t('Test connection')}
 							allowStoredSecrets={Boolean(editing)}
-							pendingLabel='Saving…'
+							pendingLabel={t('Saving…')}
 							allowInvalidSubmit
 						/>
 

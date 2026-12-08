@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -10,6 +11,7 @@ interface DisplayChartSeriesToggleProps {
 }
 
 export function DisplayChartSeriesToggle({ series, visibleSeries, onToggle }: DisplayChartSeriesToggleProps) {
+	const { t: translateVisible } = useLocale();
 	const visibleCount = Object.values(visibleSeries).filter(Boolean).length;
 	const totalCount = series.length;
 
@@ -17,7 +19,8 @@ export function DisplayChartSeriesToggle({ series, visibleSeries, onToggle }: Di
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button variant='outline' size='sm' className='h-7 text-xs gap-1'>
-					Series ({visibleCount}/{totalCount})
+					<LocalizedText text={translateVisible('Series (')} />
+					{visibleCount}/{totalCount})
 					<ChevronDown className='size-3' />
 				</Button>
 			</DropdownMenuTrigger>

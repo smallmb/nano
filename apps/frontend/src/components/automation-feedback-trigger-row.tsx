@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ThumbsUp, Trash2 } from 'lucide-react';
 import type { AutomationFeedbackTrigger, FeedbackSource, FeedbackVote } from '@nao/shared/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,25 +35,30 @@ export function FeedbackTriggerRow({
 	onRemove: () => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='grid gap-1.5 rounded-lg px-2 py-1.5'>
 			<div className='flex items-center justify-between gap-3'>
 				<div className='flex min-w-0 items-center gap-2'>
 					<ThumbsUp className='size-4 shrink-0 text-muted-foreground' />
-					<span className='text-sm font-medium'>On feedback</span>
+					<span className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('On feedback')} />
+					</span>
 				</div>
 				<div className='flex items-center gap-1'>
 					<TriggerSelect
-						ariaLabel='Feedback votes'
+						ariaLabel={translateVisible('Feedback votes')}
 						options={VOTE_OPTIONS}
 						selection={trigger.votes}
 						onChange={(votes) => onChange({ ...trigger, votes })}
 						disabled={disabled}
 						canUseChatSource={canUseChatSource}
 					/>
-					<span className='text-sm text-muted-foreground'>on</span>
+					<span className='text-sm text-muted-foreground'>
+						<LocalizedText text={translateVisible('on')} />
+					</span>
 					<TriggerSelect
-						ariaLabel='Feedback sources'
+						ariaLabel={translateVisible('Feedback sources')}
 						options={SOURCE_OPTIONS}
 						selection={trigger.sources}
 						onChange={(sources) => onChange({ ...trigger, sources })}
@@ -63,7 +69,7 @@ export function FeedbackTriggerRow({
 						type='button'
 						onClick={onRemove}
 						disabled={disabled}
-						aria-label='Remove feedback trigger'
+						aria-label={translateVisible('Remove feedback trigger')}
 						className='inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50'
 					>
 						<Trash2 className='size-3.5' />
@@ -72,7 +78,9 @@ export function FeedbackTriggerRow({
 			</div>
 			{!canUseChatSource && (
 				<p className='text-xs text-muted-foreground'>
-					Only admins and context admins can run automations on chat feedback.
+					<LocalizedText
+						text={translateVisible('Only admins and context admins can run automations on chat feedback.')}
+					/>
 				</p>
 			)}
 		</div>

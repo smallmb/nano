@@ -40,8 +40,12 @@ export function TestModelMatrix({
 		<table className='w-full text-xs'>
 			<thead>
 				<tr className='border-b text-left text-[11px] text-muted-foreground'>
-					<th className='px-3 py-1.5 font-medium'><LocalizedText text={"Test"} /></th>
-					<th className='px-3 py-1.5 font-medium whitespace-nowrap'><LocalizedText text={"Model"} /></th>
+					<th className='px-3 py-1.5 font-medium'>
+						<LocalizedText text={translateSettingsTemplate('Test')} />
+					</th>
+					<th className='px-3 py-1.5 font-medium whitespace-nowrap'>
+						<LocalizedText text={translateSettingsTemplate('Model')} />
+					</th>
 					{efforts.map((effort) => (
 						<th key={effort ?? 'default'} className='w-24 px-3 py-1.5 font-medium'>
 							{effort ?? (efforts.length === 1 ? 'Answers' : 'Default')}
@@ -67,7 +71,10 @@ export function TestModelMatrix({
 									<button
 										type='button'
 										className='block w-56 cursor-pointer truncate text-left font-medium hover:underline'
-										title={formatLocaleText(translateSettingsTemplate, "Open {0}/{1}", [TESTS_FOLDER, testPath])}
+										title={formatLocaleText(translateSettingsTemplate, 'Open {0}/{1}', [
+											TESTS_FOLDER,
+											testPath,
+										])}
 										onClick={() => onOpenTest(testPath)}
 									>
 										{results.at(0)?.testName ?? testPath}

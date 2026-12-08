@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMemo, useState } from 'react';
 import type { StoryMonitoring, StoryRefreshRun, StoryRefreshStep } from '@nao/backend/story-monitoring';
 
@@ -83,6 +84,7 @@ const LAYOUTS: Record<'dense' | 'hourly', GridLayout> = {
 
 /** Run history of a story: a grid of squares for dense schedules, one bar per run for sparse ones. */
 export function StoryRefreshGrid({ refresh }: { refresh: Refresh }) {
+	const { t: translateVisible } = useLocale();
 	const runs = useMemo(() => refresh.runs.map(toRun), [refresh.runs]);
 	const subtitle = [
 		refresh.scheduleDescription ?? (refresh.cron ? refresh.cron : 'manual refreshes only'),
@@ -94,7 +96,9 @@ export function StoryRefreshGrid({ refresh }: { refresh: Refresh }) {
 		return (
 			<section className='flex flex-col gap-3 rounded-xl border p-4'>
 				<RunHistoryHeader subtitle={subtitle} />
-				<p className='py-6 text-center text-xs text-muted-foreground'>No refresh in this window yet.</p>
+				<p className='py-6 text-center text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('No refresh in this window yet.')} />
+				</p>
 			</section>
 		);
 	}
@@ -244,10 +248,11 @@ function StoryRefreshSquares({
 }
 
 function RunHistoryHeader({ subtitle }: { subtitle: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<header className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2'>
 			<h3 className='text-sm font-semibold'>
-				Run history
+				<LocalizedText text={translateVisible('Run history')} />
 				<span className='ml-2 text-xs font-normal text-muted-foreground'>{subtitle}</span>
 			</h3>
 			<Legend />
@@ -256,10 +261,14 @@ function RunHistoryHeader({ subtitle }: { subtitle: string }) {
 }
 
 function LatestRunsStrip({ runs, nextAt }: { runs: Run[]; nextAt: Date | null }) {
+	const { t: translateVisible } = useLocale();
 	const maxDuration = Math.max(...runs.map((run) => run.durationMs ?? 0), 1);
 	return (
 		<div className='flex flex-col gap-1'>
-			<span className='text-[11px] text-muted-foreground'>Last {runs.length} runs · bar height is duration</span>
+			<span className='text-[11px] text-muted-foreground'>
+				<LocalizedText text={translateVisible('Last ')} />
+				{runs.length} <LocalizedText text={translateVisible(' runs · bar height is duration')} />
+			</span>
 			<div className='flex h-12 items-end gap-[2px]'>
 				{runs.map((run) => (
 					<span
@@ -283,8 +292,15 @@ function LatestRunsStrip({ runs, nextAt }: { runs: Run[]; nextAt: Date | null })
 			<div className='flex justify-between text-[10px] text-muted-foreground tabular-nums'>
 				<span>{formatShort(runs[0].startedAt)}</span>
 				<span>
-					last {formatShort(runs[runs.length - 1].startedAt)}
-					{nextAt && <span className='text-primary'> · next {formatShort(nextAt)}</span>}
+					<LocalizedText text={translateVisible('last ')} />
+					{formatShort(runs[runs.length - 1].startedAt)}
+					{nextAt && (
+						<span className='text-primary'>
+							{' '}
+							<LocalizedText text={translateVisible(' · next ')} />
+							{formatShort(nextAt)}
+						</span>
+					)}
 				</span>
 			</div>
 		</div>
@@ -309,9 +325,10 @@ function NextBar({ className }: { className: string }) {
 
 /** A small caret under a run's column marks a refresh someone triggered by hand. */
 function ManualMark({ className }: { className?: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<span
-			aria-label='Manual refresh'
+			aria-label={translateVisible('Manual refresh')}
 			className={cn(
 				'block size-0 border-x-[3px] border-b-[4px] border-x-transparent border-b-foreground',
 				className,
@@ -361,6 +378,7 @@ function RunStepsDetail({ run }: { run: Run }) {
 }
 
 function CellDetail({ cell }: { cell?: Cell }) {
+	const { t: translateVisible } = useLocale();
 	if (!cell || cell.runs.length === 0) {
 		return null;
 	}
@@ -377,10 +395,27 @@ function CellDetail({ cell }: { cell?: Cell }) {
 			<div className='flex flex-col gap-0.5'>
 				<span className='text-sm font-medium'>{formatShort(cell.start)}</span>
 				<span className='text-muted-foreground'>
-					{cell.runs.length} runs
-					{failed.length > 0 && <span className='text-destructive'> · {failed.length} failed</span>}
-					{missed.length > 0 && <span> · {missed.length} missed</span>}
-					{median !== undefined && <> · median {formatDuration(median)}</>} · {formatUsd(cost)}
+					{cell.runs.length} <LocalizedText text={translateVisible(' runs')} />
+					{failed.length > 0 && (
+						<span className='text-destructive'>
+							{' '}
+							· {failed.length} <LocalizedText text={translateVisible(' failed')} />
+						</span>
+					)}
+					{missed.length > 0 && (
+						<span>
+							{' '}
+							· {missed.length} <LocalizedText text={translateVisible(' missed')} />
+						</span>
+					)}
+					{median !== undefined && (
+						<>
+							{' '}
+							<LocalizedText text={translateVisible(' · median ')} />
+							{formatDuration(median)}
+						</>
+					)}{' '}
+					· {formatUsd(cost)}
 				</span>
 			</div>
 			<div className='flex flex-wrap gap-[3px]'>
@@ -423,6 +458,7 @@ function RunFacts({ run }: { run: Run }) {
 }
 
 function Legend() {
+	const { t: translateVisible } = useLocale();
 	const items: [CellStatus, string][] = [
 		['ok', 'OK'],
 		['partial', 'some failed'],
@@ -440,7 +476,7 @@ function Legend() {
 			))}
 			<span className='flex items-center gap-1'>
 				<ManualMark />
-				manual refresh
+				<LocalizedText text={translateVisible('manual refresh')} />
 			</span>
 		</div>
 	);

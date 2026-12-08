@@ -14,13 +14,17 @@ export function MyMemberBudget() {
 
 	return (
 		<SettingsCard
-			title={t("Your budget")}
-			description={t("The spending cap your admins set for you across all providers this period.")}
+			title={t('Your budget')}
+			description={t('The spending cap your admins set for you across all providers this period.')}
 		>
 			{budget.isLoading ? (
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"Loading your budget…"} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('Loading your budget…')} />
+				</p>
 			) : budget.isError || !budget.data ? (
-				<p className='text-sm text-destructive'><LocalizedText text={"Failed to load your budget."} /></p>
+				<p className='text-sm text-destructive'>
+					<LocalizedText text={t('Failed to load your budget.')} />
+				</p>
 			) : (
 				<div className='flex flex-col gap-6'>
 					<MemberBudgetUsage

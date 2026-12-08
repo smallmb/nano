@@ -106,19 +106,29 @@ export function TeamsConfigSection({ isAdmin, onCancelSetup }: TeamsConfigSectio
 
 	if (!isAdmin) {
 		return (
-			<SettingsCard title={t("Connection")} description={t("Your Teams app credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Teams app credentials')}>
 				{projectConfig ? (
 					<div className='grid gap-1'>
-						<span className='text-sm font-medium text-foreground'><LocalizedText text={"Teams App"} /></span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"App ID: "} />{projectConfig.appIdPreview}
+						<span className='text-sm font-medium text-foreground'>
+							<LocalizedText text={t('Teams App')} />
 						</span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"App Password: "} />{projectConfig.appPasswordPreview}
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('App ID: ')} />
+							{projectConfig.appIdPreview}
 						</span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Tenant ID: "} />{projectConfig.tenantIdPreview}
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('App Password: ')} />
+							{projectConfig.appPasswordPreview}
+						</span>
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('Tenant ID: ')} />
+							{projectConfig.tenantIdPreview}
 						</span>
 					</div>
 				) : (
-					<p className='text-sm text-muted-foreground'><LocalizedText text={"No Teams integration configured. Contact an admin to set it up."} /></p>
+					<p className='text-sm text-muted-foreground'>
+						<LocalizedText text={t('No Teams integration configured. Contact an admin to set it up.')} />
+					</p>
 				)}
 			</SettingsCard>
 		);
@@ -140,15 +150,23 @@ export function TeamsConfigSection({ isAdmin, onCancelSetup }: TeamsConfigSectio
 
 	return (
 		<div className='flex flex-col gap-6'>
-			<SettingsCard title={t("Connection")} description={t("Your Teams app credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Teams app credentials')}>
 				<div className='flex items-center gap-4'>
 					<div className='flex-1 grid gap-1'>
-						<span className='text-sm font-medium text-foreground'><LocalizedText text={"Teams App"} /></span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"App ID: "} />{projectConfig.appIdPreview}
+						<span className='text-sm font-medium text-foreground'>
+							<LocalizedText text={t('Teams App')} />
 						</span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"App Password: "} />{projectConfig.appPasswordPreview}
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('App ID: ')} />
+							{projectConfig.appIdPreview}
 						</span>
-						<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Tenant ID: "} />{projectConfig.tenantIdPreview}
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('App Password: ')} />
+							{projectConfig.appPasswordPreview}
+						</span>
+						<span className='text-xs font-mono text-muted-foreground'>
+							<LocalizedText text={t('Tenant ID: ')} />
+							{projectConfig.tenantIdPreview}
 						</span>
 					</div>
 					<div className='flex gap-1'>
@@ -168,15 +186,22 @@ export function TeamsConfigSection({ isAdmin, onCancelSetup }: TeamsConfigSectio
 			</SettingsCard>
 
 			{webhookUrl && (
-				<SettingsCard title={t("Messaging Endpoint")} description={t("Register this URL in your Azure bot settings")}>
+				<SettingsCard
+					title={t('Messaging Endpoint')}
+					description={t('Register this URL in your Azure bot settings')}
+				>
 					<CopyableUrl url={webhookUrl} />
 				</SettingsCard>
 			)}
 
-			<SettingsCard title={t("Settings")} description={t("Configure how the Teams bot behaves")}>
+			<SettingsCard title={t('Settings')} description={t('Configure how the Teams bot behaves')}>
 				<div className='grid gap-2'>
-					<label className='text-sm font-medium text-foreground'><LocalizedText text={"Model"} /></label>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"The model used to answer questions asked in Teams."} /></p>
+					<label className='text-sm font-medium text-foreground'>
+						<LocalizedText text={t('Model')} />
+					</label>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('The model used to answer questions asked in Teams.')} />
+					</p>
 					{hasMultipleModels ? (
 						<Select
 							value={selectedModel ? llmModelValue(selectedModel) : undefined}

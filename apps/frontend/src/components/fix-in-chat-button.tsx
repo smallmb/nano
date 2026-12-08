@@ -1,9 +1,11 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { MessageSquare } from 'lucide-react';
 
 import { useOptionalAgentContext } from '@/contexts/agent.provider';
 import { Button } from '@/components/ui/button';
 
 export function FixInChatButton({ message, className }: { message: string; className?: string }) {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	if (!agent || agent.isReadonly || !message.trim()) {
 		return null;
@@ -20,7 +22,7 @@ export function FixInChatButton({ message, className }: { message: string; class
 			}}
 		>
 			<MessageSquare className='size-3.5' />
-			Fix in chat
+			<LocalizedText text={translateVisible('Fix in chat')} />
 		</Button>
 	);
 }

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { MessageSquare } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
@@ -45,11 +46,16 @@ export function ViewerGroups({ groups, displayMode }: { groups: SharedGroup[]; d
 }
 
 export function ViewerEmptyState() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col items-center justify-center flex-1 py-24 text-center'>
 			<StoryIcon className='size-10 text-muted-foreground/40 mb-4' />
-			<p className='text-muted-foreground text-sm'>No shared content yet.</p>
-			<p className='text-muted-foreground/60 text-sm mt-1'>Stories and chats shared with you will appear here.</p>
+			<p className='text-muted-foreground text-sm'>
+				<LocalizedText text={translateVisible('No shared content yet.')} />
+			</p>
+			<p className='text-muted-foreground/60 text-sm mt-1'>
+				<LocalizedText text={translateVisible('Stories and chats shared with you will appear here.')} />
+			</p>
 		</div>
 	);
 }

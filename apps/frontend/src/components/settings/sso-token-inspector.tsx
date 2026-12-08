@@ -45,12 +45,16 @@ export function SsoTokenInspector() {
 
 	return (
 		<SettingsCard
-			title={t("Single sign-on token")}
-			description={formatLocaleText(translateSettingsTemplate, "Shows the claims {0} sent at the selected user's last sign-in, and how they resolved to an organization role.", [oidc.data.providerName])}
+			title={t('Single sign-on token')}
+			description={formatLocaleText(
+				translateSettingsTemplate,
+				"Shows the claims {0} sent at the selected user's last sign-in, and how they resolved to an organization role.",
+				[oidc.data.providerName],
+			)}
 			action={
 				<Select value={userId} onValueChange={setSelectedUserId}>
 					<SelectTrigger size='sm' className='w-56'>
-						<SelectValue placeholder={t("Select a user")} />
+						<SelectValue placeholder={t('Select a user')} />
 					</SelectTrigger>
 					<SelectContent>
 						{(members.data ?? []).map((member) => (
@@ -62,7 +66,11 @@ export function SsoTokenInspector() {
 				</Select>
 			}
 		>
-			{inspection.isLoading && <p className='text-sm text-muted-foreground'><LocalizedText text={"Reading token…"} /></p>}
+			{inspection.isLoading && (
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('Reading token…')} />
+				</p>
+			)}
 			{inspection.isError && <p className='text-sm text-destructive'>{inspection.error.message}</p>}
 			{inspection.data && <InspectionResult inspection={inspection.data} />}
 		</SettingsCard>
@@ -82,22 +90,24 @@ function InspectionResult({ inspection }: { inspection: Inspection }) {
 			)}
 
 			<div className='flex flex-col gap-2'>
-				<Row label={t("Claim read")}>
+				<Row label={t('Claim read')}>
 					<code className='font-mono text-xs'>{inspection.claimName}</code>
 				</Row>
-				<Row label={t("Groups received")}>
+				<Row label={t('Groups received')}>
 					<GroupBadges groups={inspection.groups} matched={inspection.matchedGroups} />
 				</Row>
-				<Row label={t("Organization role")}>
+				<Row label={t('Organization role')}>
 					{inspection.resolvedOrganizationRole ? (
 						<Badge variant={inspection.resolvedOrganizationRole}>
 							{USER_ROLE_LABELS[inspection.resolvedOrganizationRole]}
 						</Badge>
 					) : (
-						<span className='text-sm text-muted-foreground'><LocalizedText text={"No mapped group matched"} /></span>
+						<span className='text-sm text-muted-foreground'>
+							<LocalizedText text={t('No mapped group matched')} />
+						</span>
 					)}
 				</Row>
-				<Row label={t("Token issued")}>
+				<Row label={t('Token issued')}>
 					<span className='text-sm'>
 						{inspection.issuedAt ? new Date(inspection.issuedAt).toLocaleString() : '—'}
 					</span>
@@ -106,7 +116,9 @@ function InspectionResult({ inspection }: { inspection: Inspection }) {
 
 			{inspection.claims && (
 				<details className='rounded-lg border border-border'>
-					<summary className='cursor-pointer px-3 py-2 text-sm font-medium'><LocalizedText text={"Raw ID token claims"} /></summary>
+					<summary className='cursor-pointer px-3 py-2 text-sm font-medium'>
+						<LocalizedText text={t('Raw ID token claims')} />
+					</summary>
 					<pre className='overflow-x-auto border-t border-border px-3 py-2 font-mono text-xs'>
 						{JSON.stringify(inspection.claims, null, 2)}
 					</pre>
@@ -117,8 +129,13 @@ function InspectionResult({ inspection }: { inspection: Inspection }) {
 }
 
 function GroupBadges({ groups, matched }: { groups: string[]; matched: string[] }) {
+	const { t: translateVisible } = useLocale();
 	if (groups.length === 0) {
-		return <span className='text-sm text-muted-foreground'><LocalizedText text={"None"} /></span>;
+		return (
+			<span className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('None')} />
+			</span>
+		);
 	}
 
 	const matchedSet = new Set(matched);

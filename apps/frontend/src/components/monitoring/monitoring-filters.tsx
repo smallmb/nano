@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { MONITORING_RANGES } from '@nao/backend/monitoring';
 import type { MonitoringRange } from '@nao/backend/monitoring';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,9 +16,10 @@ export function MonitoringRangeSelect({
 	value: MonitoringRange;
 	onChange: (range: MonitoringRange) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Select value={value} onValueChange={(next) => onChange(next as MonitoringRange)}>
-			<SelectTrigger className='w-36' aria-label='Time range'>
+			<SelectTrigger className='w-36' aria-label={translateVisible('Time range')}>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>

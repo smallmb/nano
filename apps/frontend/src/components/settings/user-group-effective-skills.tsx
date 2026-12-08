@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { isSkillGranted } from '@nao/shared';
 import { MAX_PRELOADED_SKILLS } from '@nao/shared/types';
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ export function UserGroupEffectiveSkills({
 	skillsAccess: SkillsAccess;
 	preloadedSkills: string[];
 }) {
+	const { t: translateVisible } = useLocale();
 	const skills = useQuery(trpc.skill.catalog.queryOptions());
 	const discoveredSkills = skills.data ?? [];
 	const grantedSkills = discoveredSkills.filter((skill) => isSkillGranted(skillsAccess, skill.name));
@@ -24,27 +25,51 @@ export function UserGroupEffectiveSkills({
 	return (
 		<div className='flex flex-col gap-4'>
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Effective skills"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Project skills this user can use, combined from all applicable groups. Preloaded skills load in full at the start of every chat."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Effective skills')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible(
+							'Project skills this user can use, combined from all applicable groups. Preloaded skills load in full at the start of every chat.',
+						)}
+					/>
+				</p>
 			</div>
 			<div className='flex flex-wrap items-center gap-2'>
-				<Badge variant='secondary'>{skillsAccess.mode === 'all' ? <LocalizedText text={"Everything"} /> : <LocalizedText text={"Specific selection"} />}</Badge>
+				<Badge variant='secondary'>
+					{skillsAccess.mode === 'all' ? (
+						<LocalizedText text={translateVisible('Everything')} />
+					) : (
+						<LocalizedText text={translateVisible('Specific selection')} />
+					)}
+				</Badge>
 				{skills.isSuccess && (
 					<span className='text-xs text-muted-foreground'>
-						{grantedSkills.length} <LocalizedText text={"of "} />{discoveredSkills.length}{' '}
-						{discoveredSkills.length === 1 ? <LocalizedText text={"skill"} /> : <LocalizedText text={"skills"} />} · {preloadedCount} <LocalizedText text={"of"} />{' '}
-						{MAX_PRELOADED_SKILLS}<LocalizedText text={" preloaded"} /></span>
+						{grantedSkills.length} <LocalizedText text={translateVisible('of ')} />
+						{discoveredSkills.length}{' '}
+						{discoveredSkills.length === 1 ? (
+							<LocalizedText text={translateVisible('skill')} />
+						) : (
+							<LocalizedText text={translateVisible('skills')} />
+						)}{' '}
+						· {preloadedCount} <LocalizedText text={translateVisible('of')} /> {MAX_PRELOADED_SKILLS}
+						<LocalizedText text={translateVisible(' preloaded')} />
+					</span>
 				)}
 			</div>
 			<ul className='divide-y rounded-lg border'>
 				{skills.isLoading ? (
-					<EffectiveAccessStatusRow message='Loading skills...' />
+					<EffectiveAccessStatusRow message={translateVisible('Loading skills...')} />
 				) : skills.isError ? (
-					<EffectiveAccessStatusRow message='Failed to load skills' onRetry={() => void skills.refetch()} />
+					<EffectiveAccessStatusRow
+						message={translateVisible('Failed to load skills')}
+						onRetry={() => void skills.refetch()}
+					/>
 				) : discoveredSkills.length === 0 ? (
-					<EffectiveAccessStatusRow message='No skills found under agent/skills/.' />
+					<EffectiveAccessStatusRow message={translateVisible('No skills found under agent/skills/.')} />
 				) : grantedSkills.length === 0 ? (
-					<EffectiveAccessStatusRow message='No skills are available to this user.' />
+					<EffectiveAccessStatusRow message={translateVisible('No skills are available to this user.')} />
 				) : (
 					grantedSkills.map((skill) => (
 						<li key={skill.location} className='flex items-center justify-between gap-4 px-3 py-2'>
@@ -55,7 +80,9 @@ export function UserGroupEffectiveSkills({
 								</p>
 							</div>
 							{preloadedSkillNames.has(skill.name) && (
-								<Badge variant='secondary' className='shrink-0'><LocalizedText text={"Preloaded"} /></Badge>
+								<Badge variant='secondary' className='shrink-0'>
+									<LocalizedText text={translateVisible('Preloaded')} />
+								</Badge>
 							)}
 						</li>
 					))

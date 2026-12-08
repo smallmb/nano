@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { MessageCircleQuestionIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -23,6 +24,7 @@ const MAX_CODE_QUOTE_LENGTH = 4000;
 
 /** An Ask button above the code selected in an editor, like the one above text selected on a page, also bound to Mod+L. */
 export function CodeSelectionAsk({ codeEditor, onAsk }: CodeSelectionAskProps) {
+	const { t: translateVisible } = useLocale();
 	const [widgetNode] = useState(() => document.createElement('div'));
 	const [selection, setSelection] = useState<CodeSelection | null>(null);
 
@@ -91,7 +93,9 @@ export function CodeSelectionAsk({ codeEditor, onAsk }: CodeSelectionAskProps) {
 			onClick={ask}
 		>
 			<MessageCircleQuestionIcon className='size-4' />
-			<span>Ask</span>
+			<span>
+				<LocalizedText text={translateVisible('Ask')} />
+			</span>
 		</Button>,
 		widgetNode,
 	);

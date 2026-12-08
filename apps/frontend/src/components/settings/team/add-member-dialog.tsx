@@ -142,7 +142,7 @@ export function AddMemberDialog({
 				{step === 'emails' && (
 					<StepForm
 						title={title}
-						description={t("Paste or type one or more emails, separated by commas, spaces or new lines.")}
+						description={t('Paste or type one or more emails, separated by commas, spaces or new lines.')}
 						error={error}
 						onSubmit={submitEmails}
 						submitLabel={emails.length > 1 ? `Add ${emails.length} members` : 'Add member'}
@@ -150,7 +150,9 @@ export function AddMemberDialog({
 						isSubmitting={isSubmitting}
 					>
 						<div className='flex flex-col gap-2'>
-							<label htmlFor='member-emails' className='text-sm font-medium'><LocalizedText text={"Emails"} /></label>
+							<label htmlFor='member-emails' className='text-sm font-medium'>
+								<LocalizedText text={t('Emails')} />
+							</label>
 							<EmailListInput id='member-emails' value={emailList} onChange={setEmailList} />
 						</div>
 						{groupOptions && !groupsError && (
@@ -167,8 +169,10 @@ export function AddMemberDialog({
 
 				{step === 'names' && (
 					<StepForm
-						title={emailsNeedingName.length > 1 ? t("Create new accounts") : t("Create a new account")}
-						description={t("No account exists for these emails yet. Check the names we guessed, then create the accounts.")}
+						title={emailsNeedingName.length > 1 ? t('Create new accounts') : t('Create a new account')}
+						description={t(
+							'No account exists for these emails yet. Check the names we guessed, then create the accounts.',
+						)}
 						error={error}
 						onSubmit={submitNames}
 						submitLabel={
@@ -246,11 +250,16 @@ function StepForm({
 }
 
 function GroupsLoadError({ onRetry }: { onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center justify-between gap-3 rounded-lg border p-3'>
-			<p className='text-sm text-destructive'><LocalizedText text={"Failed to load groups."} /></p>
+			<p className='text-sm text-destructive'>
+				<LocalizedText text={translateVisible('Failed to load groups.')} />
+			</p>
 			{onRetry && (
-				<Button type='button' variant='outline' size='sm' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' variant='outline' size='sm' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);
@@ -269,13 +278,18 @@ function NewAccountNames({
 	onSkip: (email: string) => void;
 	skipDisabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='max-h-80 overflow-y-auto rounded-lg border'>
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead><LocalizedText text={"Email"} /></TableHead>
-						<TableHead><LocalizedText text={"Name"} /></TableHead>
+						<TableHead>
+							<LocalizedText text={translateVisible('Email')} />
+						</TableHead>
+						<TableHead>
+							<LocalizedText text={translateVisible('Name')} />
+						</TableHead>
 						<TableHead className='w-10' />
 					</TableRow>
 				</TableHeader>
@@ -312,6 +326,7 @@ function NewAccountNames({
 }
 
 function AddMemberResults({ outcomes, onDone }: { outcomes: AddMemberOutcome[]; onDone: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const [copied, setCopied] = useState(false);
 	const addedCount = outcomes.filter((outcome) => outcome.status === 'added').length;
 	const credentials = outcomes.flatMap((outcome) =>
@@ -327,19 +342,39 @@ function AddMemberResults({ outcomes, onDone }: { outcomes: AddMemberOutcome[]; 
 	return (
 		<>
 			<DialogHeader>
-				<DialogTitle>{addedCount === 1 ? <LocalizedText text={"1 member added"} /> : `${addedCount} members added`}</DialogTitle>
-				<DialogDescription><LocalizedText text={"Each person added received an email with access."} /></DialogDescription>
+				<DialogTitle>
+					{addedCount === 1 ? (
+						<LocalizedText text={translateVisible('1 member added')} />
+					) : (
+						`${addedCount} members added`
+					)}
+				</DialogTitle>
+				<DialogDescription>
+					<LocalizedText text={translateVisible('Each person added received an email with access.')} />
+				</DialogDescription>
 			</DialogHeader>
 			{credentials.length > 0 && (
-				<Callout variant='warning' className='text-sm'><LocalizedText text={"Save these temporary passwords now: you won't see them again after closing this dialog."} /></Callout>
+				<Callout variant='warning' className='text-sm'>
+					<LocalizedText
+						text={translateVisible(
+							"Save these temporary passwords now: you won't see them again after closing this dialog.",
+						)}
+					/>
+				</Callout>
 			)}
 			<div className='max-h-80 overflow-y-auto rounded-lg border'>
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead><LocalizedText text={"Email"} /></TableHead>
-							<TableHead><LocalizedText text={"Details"} /></TableHead>
-							<TableHead><LocalizedText text={"Result"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={translateVisible('Email')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={translateVisible('Details')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={translateVisible('Result')} />
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -358,11 +393,15 @@ function AddMemberResults({ outcomes, onDone }: { outcomes: AddMemberOutcome[]; 
 			<DialogFooter className='sm:justify-between'>
 				{credentials.length > 0 ? (
 					<Button type='button' variant='outline' className='rounded-full' onClick={copyCredentials}>
-						{copied ? <Check className='text-green-500' /> : <Copy />}<LocalizedText text={"Copy passwords as CSV"} /></Button>
+						{copied ? <Check className='text-green-500' /> : <Copy />}
+						<LocalizedText text={translateVisible('Copy passwords as CSV')} />
+					</Button>
 				) : (
 					<span />
 				)}
-				<Button type='button' variant='primary-gradient' className='rounded-full' onClick={onDone}><LocalizedText text={"Done"} /></Button>
+				<Button type='button' variant='primary-gradient' className='rounded-full' onClick={onDone}>
+					<LocalizedText text={translateVisible('Done')} />
+				</Button>
 			</DialogFooter>
 		</>
 	);
@@ -379,15 +418,32 @@ function OutcomeDetails({ outcome }: { outcome: AddMemberOutcome }) {
 }
 
 function OutcomeBadge({ outcome }: { outcome: AddMemberOutcome }) {
+	const { t: translateVisible } = useLocale();
 	switch (outcome.status) {
 		case 'added':
-			return <Badge variant='success'><LocalizedText text={"Added"} /></Badge>;
+			return (
+				<Badge variant='success'>
+					<LocalizedText text={translateVisible('Added')} />
+				</Badge>
+			);
 		case 'alreadyMember':
-			return <Badge variant='viewer'><LocalizedText text={"Already a member"} /></Badge>;
+			return (
+				<Badge variant='viewer'>
+					<LocalizedText text={translateVisible('Already a member')} />
+				</Badge>
+			);
 		case 'failed':
-			return <Badge variant='error'><LocalizedText text={"Failed"} /></Badge>;
+			return (
+				<Badge variant='error'>
+					<LocalizedText text={translateVisible('Failed')} />
+				</Badge>
+			);
 		case 'needsName':
-			return <Badge variant='viewer'><LocalizedText text={"Skipped"} /></Badge>;
+			return (
+				<Badge variant='viewer'>
+					<LocalizedText text={translateVisible('Skipped')} />
+				</Badge>
+			);
 	}
 }
 

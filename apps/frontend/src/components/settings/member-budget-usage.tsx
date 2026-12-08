@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { getMemberBudgetStatus } from '@nao/shared/member-budget';
 import type { MemberBudgetPeriod } from '@nao/shared/types';
 
@@ -31,6 +31,7 @@ export function MemberBudgetUsage({
 	nextPeriodStart,
 	sourceLabel,
 }: MemberBudgetUsageProps) {
+	const { t: translateVisible } = useLocale();
 	const status = getMemberBudgetStatus(spendUsd, limitUsd);
 	const periodLabel = PERIOD_LABELS[period].toLowerCase();
 	const usedPercent = status === 'unlimited' ? 0 : Math.min(100, Math.round((spendUsd / limitUsd) * 100));
@@ -58,7 +59,10 @@ export function MemberBudgetUsage({
 			</div>
 			<div className='flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground'>
 				<span>{sourceLabel}</span>
-				<span><LocalizedText text={"Resets on "} />{toUtcDateString(new Date(nextPeriodStart))}</span>
+				<span>
+					<LocalizedText text={translateVisible('Resets on ')} />
+					{toUtcDateString(new Date(nextPeriodStart))}
+				</span>
 			</div>
 		</div>
 	);

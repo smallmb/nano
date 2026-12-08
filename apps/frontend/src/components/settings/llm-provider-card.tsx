@@ -129,7 +129,9 @@ export function ProviderCard({
 								size='icon-sm'
 								onClick={onEdit}
 								disabled={isFormActive}
-								aria-label={formatLocaleText(translateSettingsTemplate, "Edit {0}", [name ?? providerLabel(provider)])}
+								aria-label={formatLocaleText(translateSettingsTemplate, 'Edit {0}', [
+									name ?? providerLabel(provider),
+								])}
 							>
 								<Pencil className='size-3 text-muted-foreground' />
 							</Button>
@@ -140,7 +142,9 @@ export function ProviderCard({
 								size='icon-sm'
 								onClick={onDelete}
 								disabled={isDeleting || isFormActive}
-								aria-label={formatLocaleText(translateSettingsTemplate, "Deactivate {0}", [name ?? providerLabel(provider)])}
+								aria-label={formatLocaleText(translateSettingsTemplate, 'Deactivate {0}', [
+									name ?? providerLabel(provider),
+								])}
 							>
 								<Trash2 className='size-4 text-destructive' />
 							</Button>
@@ -151,7 +155,9 @@ export function ProviderCard({
 			<div className='mt-3 pt-3 border-t border-border/50'>
 				{enabledModels && enabledModels.length > 0 ? (
 					<>
-						<span className='text-xs text-muted-foreground'><LocalizedText text={"Enabled models:"} /></span>
+						<span className='text-xs text-muted-foreground'>
+							<LocalizedText text={translateSettingsTemplate('Enabled models:')} />
+						</span>
 						<div className='flex flex-wrap gap-1.5 mt-1.5'>
 							{enabledModels.map((modelId) => (
 								<span key={modelId} className='px-2 py-0.5 text-xs rounded bg-primary/10 text-primary'>
@@ -161,9 +167,16 @@ export function ProviderCard({
 						</div>
 					</>
 				) : getDefaultModelId(provider) ? (
-					<span className='text-xs text-muted-foreground'><LocalizedText text={"Default model: "} />{getDefaultModelId(provider)}</span>
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateSettingsTemplate('Default model: ')} />
+						{getDefaultModelId(provider)}
+					</span>
 				) : (
-					<span className='text-xs text-muted-foreground'><LocalizedText text={"No model yet — add one to use this provider"} /></span>
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={translateSettingsTemplate('No model yet — add one to use this provider')}
+						/>
+					</span>
 				)}
 			</div>
 		</div>

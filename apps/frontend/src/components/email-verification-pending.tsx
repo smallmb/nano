@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 
@@ -18,6 +19,7 @@ interface Feedback {
 const RESEND_COOLDOWN_SECONDS = 15;
 
 export function EmailVerificationPending({ email, callbackURL, onChangeEmail }: EmailVerificationPendingProps) {
+	const { t: translateVisible } = useLocale();
 	const [feedback, setFeedback] = useState<Feedback>();
 	const [isSending, setIsSending] = useState(false);
 	const [resendCooldown, setResendCooldown] = useState(RESEND_COOLDOWN_SECONDS);
@@ -57,10 +59,16 @@ export function EmailVerificationPending({ email, callbackURL, onChangeEmail }: 
 	return (
 		<div className='flex flex-col items-center text-center'>
 			<div className='max-w-sm'>
-				<p className='text-sm text-muted-foreground'>We sent an email to</p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={translateVisible('We sent an email to')} />
+				</p>
 				<p className='mt-1 break-all text-sm font-semibold text-foreground'>{email}</p>
 				<p className='mt-3 text-sm leading-6 text-muted-foreground'>
-					Click the link in it to continue to nao. Verification links expire in one hour.
+					<LocalizedText
+						text={translateVisible(
+							'Click the link in it to continue to nao. Verification links expire in one hour.',
+						)}
+					/>
 				</p>
 			</div>
 
@@ -89,14 +97,14 @@ export function EmailVerificationPending({ email, callbackURL, onChangeEmail }: 
 			)}
 			{onChangeEmail && (
 				<p className='mt-5 text-xs text-muted-foreground'>
-					Wrong email?{' '}
+					<LocalizedText text={translateVisible('Wrong email?')} />{' '}
 					<button
 						type='button'
-						aria-label='Use a different email'
+						aria-label={translateVisible('Use a different email')}
 						className='cursor-pointer font-medium text-foreground underline underline-offset-2'
 						onClick={onChangeEmail}
 					>
-						Change it
+						<LocalizedText text={translateVisible('Change it')} />
 					</button>
 				</p>
 			)}

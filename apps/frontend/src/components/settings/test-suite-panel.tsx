@@ -110,7 +110,7 @@ export function TestSuitePanel({
 			{draft && hasDraftContextWarnings(draft) && <DraftWarningsNotice draft={draft} />}
 
 			<div className='flex min-h-0 flex-1'>
-				<RunsColumn label={translateSettingsText("Test runs")}>
+				<RunsColumn label={translateSettingsText('Test runs')}>
 					{runQueue.runs.length > 0 && (
 						<>
 							<InProgressRunsHeader queue={runQueue} />
@@ -118,9 +118,15 @@ export function TestSuitePanel({
 						</>
 					)}
 					<RecentRunsHeader filters={runFilters} onChange={setRunFilters} />
-					{runs?.length === 0 && <span className='px-3 py-2 text-muted-foreground'><LocalizedText text={"No run yet."} /></span>}
+					{runs?.length === 0 && (
+						<span className='px-3 py-2 text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('No run yet.')} />
+						</span>
+					)}
 					{endedRuns && endedRuns.length > 0 && listedRuns?.length === 0 && (
-						<span className='px-3 py-2 text-muted-foreground'><LocalizedText text={"No run matches the filter."} /></span>
+						<span className='px-3 py-2 text-muted-foreground'>
+							<LocalizedText text={translateSettingsText('No run matches the filter.')} />
+						</span>
 					)}
 					{listedRuns && listedRuns.length > 0 && (
 						<div className='flex flex-col gap-0.5 p-1'>{listedRuns.map(renderRun)}</div>
@@ -190,6 +196,7 @@ function SuiteTests({
 	selection: SuiteSelection;
 	onOpenTest: (explorerPath: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isLoading) {
 		return (
 			<div className='flex h-full items-center justify-center'>
@@ -198,13 +205,20 @@ function SuiteTests({
 		);
 	}
 	if (!suite) {
-		return <Empty className='h-full'><LocalizedText text={"Could not load the tests."} /></Empty>;
+		return (
+			<Empty className='h-full'>
+				<LocalizedText text={translateVisible('Could not load the tests.')} />
+			</Empty>
+		);
 	}
 	if (suite.tests.length === 0 && suite.invalidFiles.length === 0) {
 		return (
 			<Empty className='h-full whitespace-normal'>
-				<LocalizedText text={"No tests yet. Add YAML files with a "} /><code className='font-mono'>prompt</code> <LocalizedText text={"and a reference"} />{' '}
-				<code className='font-mono'>sql</code> <LocalizedText text={"to the "} /><code className='font-mono'>{TESTS_FOLDER}/</code> <LocalizedText text={"folder. "} /></Empty>
+				<LocalizedText text={translateVisible('No tests yet. Add YAML files with a ')} />
+				<code className='font-mono'>prompt</code> <LocalizedText text={translateVisible('and a reference')} />{' '}
+				<code className='font-mono'>sql</code> <LocalizedText text={translateVisible('to the ')} />
+				<code className='font-mono'>{TESTS_FOLDER}/</code> <LocalizedText text={translateVisible('folder. ')} />
+			</Empty>
 		);
 	}
 	const visibleTests = filterTests(suite.tests, selection);
@@ -215,7 +229,10 @@ function SuiteTests({
 				{suite.settings.errors.map((error) => (
 					<li key={error} className='flex items-start gap-2 border-b px-3 py-2 text-destructive'>
 						<CircleAlert className='mt-px size-3.5 shrink-0' />
-						<span className='font-mono whitespace-pre-wrap'>nao_config.yaml: {error}</span>
+						<span className='font-mono whitespace-pre-wrap'>
+							<LocalizedText text={translateVisible('nao_config.yaml: ')} />
+							{error}
+						</span>
 					</li>
 				))}
 				{suite.invalidFiles.map((file) => (
@@ -224,16 +241,18 @@ function SuiteTests({
 						icon={<CircleAlert className='size-3.5 shrink-0 text-destructive' />}
 						name={file.path}
 						path={file.path}
-							detail={
-								<span className='max-w-80 truncate text-destructive' title={file.error}>
-									<LocalizedText text={'Invalid:'} /> {file.error}
+						detail={
+							<span className='max-w-80 truncate text-destructive' title={file.error}>
+								<LocalizedText text={translateVisible('Invalid:')} /> {file.error}
 							</span>
 						}
 						onOpen={onOpenTest}
 					/>
 				))}
 				{suite.tests.length > 0 && visibleTests.length === 0 && (
-					<li className='px-3 py-2 text-muted-foreground'><LocalizedText text={"No test matches the filters."} /></li>
+					<li className='px-3 py-2 text-muted-foreground'>
+						<LocalizedText text={translateVisible('No test matches the filters.')} />
+					</li>
 				)}
 				{visibleTests.map((test) => (
 					<SuiteTestRow
@@ -284,7 +303,7 @@ function SuiteTestsHeader({
 	return (
 		<PanelHeader className='h-9 flex-nowrap gap-2.5'>
 			<Checkbox
-				aria-label={translateSettingsText("Select the shown tests")}
+				aria-label={translateSettingsText('Select the shown tests')}
 				checked={allSelected ? true : selectedCount > 0 ? 'indeterminate' : false}
 				onCheckedChange={() =>
 					selection.onSelectedPathsChange(
@@ -316,14 +335,14 @@ function TestSearchInput({ value, onChange }: { value: string; onChange: (value:
 						onChange('');
 					}
 				}}
-				placeholder={translateSettingsText("Search tests, tags or owners")}
-				aria-label={translateSettingsText("Search tests")}
+				placeholder={translateSettingsText('Search tests, tags or owners')}
+				aria-label={translateSettingsText('Search tests')}
 				className='min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden'
 			/>
 			{value && (
 				<button
 					type='button'
-					aria-label={translateSettingsText("Clear the search")}
+					aria-label={translateSettingsText('Clear the search')}
 					onClick={() => onChange('')}
 					className='flex cursor-pointer items-center hover:text-foreground'
 				>
@@ -351,7 +370,7 @@ function SuiteTestRow({
 	const { t } = useLocale();
 	const checkbox = (
 		<Checkbox
-			aria-label={formatLocaleText(translateSettingsTemplate, "Select {0}", [test.name])}
+			aria-label={formatLocaleText(translateSettingsTemplate, 'Select {0}', [test.name])}
 			checked={isSelected}
 			onCheckedChange={(checked) => onSelectedChange(checked === true)}
 		/>
@@ -364,7 +383,11 @@ function SuiteTestRow({
 				name={test.name}
 				path={test.path}
 				meta={<TestOwnership test={test} />}
-				detail={<span className='text-muted-foreground'><LocalizedText text={'Never run'} /></span>}
+				detail={
+					<span className='text-muted-foreground'>
+						<LocalizedText text={t('Never run')} />
+					</span>
+				}
 				onOpen={onOpen}
 			/>
 		);
@@ -385,7 +408,7 @@ function SuiteTestRow({
 			detail={
 				<span
 					className='flex items-center gap-3 text-muted-foreground'
-					title={outcome.isOutdated ? t("The test changed after this run") : undefined}
+					title={outcome.isOutdated ? t('The test changed after this run') : undefined}
 				>
 					{outcome.models.length > 1 ? (
 						<ModelOutcomes models={outcome.models} />
@@ -414,7 +437,10 @@ function TestOwnership({ test }: { test: TestDefinition }) {
 	return (
 		<span className='flex shrink-0 items-center gap-1.5'>
 			{test.owner && (
-				<span className='flex min-w-0 items-center gap-0.5' title={formatLocaleText(translateSettingsTemplate, "Owner: {0}", [test.owner])}>
+				<span
+					className='flex min-w-0 items-center gap-0.5'
+					title={formatLocaleText(translateSettingsTemplate, 'Owner: {0}', [test.owner])}
+				>
 					<User className='size-3 shrink-0' />
 					<span className='max-w-40 truncate'>{test.owner}</span>
 				</span>
@@ -444,7 +470,11 @@ function ModelOutcomes({ models }: { models: TestModelOutcome[] }) {
 				<span
 					key={testModelKey(model)}
 					className='flex items-center gap-1'
-					title={formatLocaleText(translateSettingsTemplate, "{0}: {1}/{2} passed", [formatTestModel(model), model.passedAttempts, model.totalAttempts])}
+					title={formatLocaleText(translateSettingsTemplate, '{0}: {1}/{2} passed', [
+						formatTestModel(model),
+						model.passedAttempts,
+						model.totalAttempts,
+					])}
 				>
 					<ModelDot color={getTestModelColorAt(model.colorIndex)} />
 					<ToneIcon

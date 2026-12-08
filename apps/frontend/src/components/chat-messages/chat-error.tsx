@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { AlertCircleIcon, CheckIcon, CopyIcon, CreditCardIcon, RotateCcwIcon } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Callout } from '../ui/callout';
@@ -51,6 +52,7 @@ function asString(value: unknown): string | undefined {
 }
 
 export function ChatError({ className }: Props) {
+	const { t: translateVisible } = useLocale();
 	const { error, isRunning, resendMessage, clearError } = useAgentContext();
 	const lastUserMessageId = useAgentMessagesSelector(findLastUserMessageId);
 	const { isCopied, copy } = useCopyToClipboard();
@@ -107,14 +109,16 @@ export function ChatError({ className }: Props) {
 				{parsed?.message && <p className='text-red-400 leading-relaxed'>{parsed.message}</p>}
 				{requestId && (
 					<div className='mt-2 flex items-center gap-1 text-xs text-muted-foreground'>
-						<span>Provider request ID:</span>
+						<span>
+							<LocalizedText text={translateVisible('Provider request ID:')} />
+						</span>
 						<code className='min-w-0 max-w-64 truncate' title={requestId}>
 							{requestId}
 						</code>
 						<Button
 							variant='ghost'
 							size='icon-sm'
-							aria-label='Copy provider request ID'
+							aria-label={translateVisible('Copy provider request ID')}
 							onClick={() => {
 								void copy(requestId);
 							}}
@@ -134,7 +138,7 @@ export function ChatError({ className }: Props) {
 						}}
 					>
 						<RotateCcwIcon />
-						Retry
+						<LocalizedText text={translateVisible('Retry')} />
 					</Button>
 				)}
 			</div>
@@ -173,47 +177,58 @@ function BillingAccessError({
 	onRetryAccess: () => void;
 	onRetry: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Callout icon={CreditCardIcon} className={cn('px-4 py-3 text-sm', className)} role='status'>
 			<p className='font-medium text-foreground'>
-				{isSeatError ? 'You have read-only access.' : 'A subscription is needed to continue chatting.'}
+				<LocalizedText
+					text={translateVisible(
+						isSeatError ? 'You have read-only access.' : 'A subscription is needed to continue chatting.',
+					)}
+				/>
 			</p>
 			<p className='mt-1 text-muted-foreground'>
-				{isAccessPending
-					? 'Loading billing details...'
-					: isAccessError
-						? 'Billing details could not be loaded.'
-						: isSeatError
-							? access?.canManageBilling
-								? 'Your organization has more people than seats. Add or reassign a seat, then retry your message.'
-								: 'Your organization has more people than seats. Ask an organization admin to add a seat.'
-							: access?.trialAvailable
-								? access.canManageBilling
-									? 'Finish setting up your first project to start your free trial, then retry your message.'
-									: 'Ask an organization admin to finish setting up the first project, then retry your message.'
-								: 'Manage your subscription, then retry your message.'}
+				<LocalizedText
+					text={translateVisible(
+						isAccessPending
+							? 'Loading billing details...'
+							: isAccessError
+								? 'Billing details could not be loaded.'
+								: isSeatError
+									? access?.canManageBilling
+										? 'Your organization has more people than seats. Add or reassign a seat, then retry your message.'
+										: 'Your organization has more people than seats. Ask an organization admin to add a seat.'
+									: access?.trialAvailable
+										? access.canManageBilling
+											? 'Finish setting up your first project to start your free trial, then retry your message.'
+											: 'Ask an organization admin to finish setting up the first project, then retry your message.'
+										: 'Manage your subscription, then retry your message.',
+					)}
+				/>
 			</p>
 			<div className='mt-3 flex flex-wrap gap-2'>
 				{access?.canManageBilling && (
 					<Button size='sm' onClick={() => onManageBilling(access.organizationId)}>
-						Manage billing
+						<LocalizedText text={translateVisible('Manage billing')} />
 					</Button>
 				)}
 				{isAccessError && (
 					<Button size='sm' disabled={isAccessFetching} onClick={onRetryAccess}>
 						<RotateCcwIcon />
-						Retry billing details
+						<LocalizedText text={translateVisible('Retry billing details')} />
 					</Button>
 				)}
 				{canRetry && (
 					<Button variant='secondary' size='sm' disabled={isRunning} onClick={onRetry}>
 						<RotateCcwIcon />
-						Retry
+						<LocalizedText text={translateVisible('Retry')} />
 					</Button>
 				)}
 			</div>
 			{access && !access.canManageBilling && (
-				<p className='mt-2 text-xs text-muted-foreground'>Ask an organization admin to manage billing.</p>
+				<p className='mt-2 text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Ask an organization admin to manage billing.')} />
+				</p>
 			)}
 		</Callout>
 	);

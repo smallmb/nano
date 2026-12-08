@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import type { StoryPanelDisplayMode } from '@nao/shared/types';
 
@@ -62,11 +63,14 @@ export function BoardFileCard({ item, displayMode }: { item: StoryItem; displayM
 }
 
 function BoardFileBadge({ iconOnly = false }: { iconOnly?: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
-		<SimpleTooltip content='dbt Charts board from the project files'>
+		<SimpleTooltip content={translateVisible('dbt Charts board from the project files')}>
 			<span className='inline-flex shrink-0 items-center gap-1 text-muted-foreground'>
 				<DbtIcon className='size-3 text-[#ff694b]' />
-				<span className={iconOnly ? 'sr-only' : 'text-[11px] font-medium truncate'}>dbt Charts</span>
+				<span className={iconOnly ? 'sr-only' : 'text-[11px] font-medium truncate'}>
+					<LocalizedText text={translateVisible('dbt Charts')} />
+				</span>
 			</span>
 		</SimpleTooltip>
 	);

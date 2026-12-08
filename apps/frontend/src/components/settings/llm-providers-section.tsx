@@ -127,7 +127,9 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 							onCancel={handleCancel}
 							isPending={upsertPending}
 							error={upsertError}
-							title={formatLocaleText(translateSettingsTemplate, "Configure {0}", [providerLabel(provider)])}
+							title={formatLocaleText(translateSettingsTemplate, 'Configure {0}', [
+								providerLabel(provider),
+							])}
 						/>
 					);
 				}
@@ -162,7 +164,9 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 							onCancel={handleCancel}
 							isPending={upsertPending}
 							error={upsertError}
-							title={formatLocaleText(translateSettingsTemplate, "Override {0}", [providerLabel(configProvider.provider)])}
+							title={formatLocaleText(translateSettingsTemplate, 'Override {0}', [
+								providerLabel(configProvider.provider),
+							])}
 						/>
 					);
 				}
@@ -204,7 +208,7 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 							onCancel={handleCancel}
 							isPending={upsertPending}
 							error={upsertError}
-							title={formatLocaleText(translateSettingsTemplate, "Edit {0}", [configName])}
+							title={formatLocaleText(translateSettingsTemplate, 'Edit {0}', [configName])}
 						/>
 					);
 				}
@@ -235,7 +239,9 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 				<div className='flex flex-col gap-3 p-4 rounded-lg border border-dashed border-border'>
 					{!editingState && availableProvidersToAdd.length > 0 && (
 						<div className='grid gap-2'>
-							<label className='text-sm font-medium text-foreground'><LocalizedText text={"Add Provider"} /></label>
+							<label className='text-sm font-medium text-foreground'>
+								<LocalizedText text={translateSettingsTemplate('Add Provider')} />
+							</label>
 							<div className='flex flex-wrap gap-2'>
 								{availableProvidersToAdd.map((provider) => (
 									<button
@@ -263,7 +269,9 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 							onCancel={handleCancel}
 							isPending={upsertPending}
 							error={upsertError}
-							title={formatLocaleText(translateSettingsTemplate, "Add {0}", [providerLabel(editingState.provider)])}
+							title={formatLocaleText(translateSettingsTemplate, 'Add {0}', [
+								providerLabel(editingState.provider),
+							])}
 							showPlusIcon
 							noWrapper
 						/>
@@ -276,9 +284,17 @@ export function LlmProvidersSection({ isAdmin, providerToEdit, onProviderToEditO
 				unconfiguredConfigProviders.length === 0 &&
 				availableProvidersToAdd.length === 0 && (
 					<p className='text-sm text-muted-foreground'>
-						{isAdmin
-							? <LocalizedText text={"No providers configured. Add an API key above."} />
-							: <LocalizedText text={"No providers configured. Contact an admin to set up LLM providers."} />}
+						{isAdmin ? (
+							<LocalizedText
+								text={translateSettingsTemplate('No providers configured. Add an API key above.')}
+							/>
+						) : (
+							<LocalizedText
+								text={translateSettingsTemplate(
+									'No providers configured. Contact an admin to set up LLM providers.',
+								)}
+							/>
+						)}
 					</p>
 				)}
 		</div>

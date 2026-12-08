@@ -107,13 +107,25 @@ export function UserGroupLlmAccess({
 			<div className='flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between'>
 				<div>
 					<div className='flex items-center gap-2'>
-						<h3 className='text-sm font-medium'><LocalizedText text={"LLM credentials"} /></h3>
+						<h3 className='text-sm font-medium'>
+							<LocalizedText text={t('LLM credentials')} />
+						</h3>
 						<span role='status' className='inline-block w-14 text-xs text-muted-foreground'>
-							{saveStatus === 'saving' ? <LocalizedText text={"Saving..."} /> : saveStatus === 'saved' ? <LocalizedText text={"Saved"} /> : null}
+							{saveStatus === 'saving' ? (
+								<LocalizedText text={t('Saving...')} />
+							) : saveStatus === 'saved' ? (
+								<LocalizedText text={t('Saved')} />
+							) : null}
 						</span>
 					</div>
 					{isRestricted && (
-						<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"Choose which credentials provide models to members of this group. Users in multiple groups receive the union of their assignments."} />{autoSave && <LocalizedText text={" Changes save automatically."} />}
+						<p className='mt-1 text-xs text-muted-foreground'>
+							<LocalizedText
+								text={t(
+									'Choose which credentials provide models to members of this group. Users in multiple groups receive the union of their assignments.',
+								)}
+							/>
+							{autoSave && <LocalizedText text={t(' Changes save automatically.')} />}
 						</p>
 					)}
 				</div>
@@ -121,23 +133,34 @@ export function UserGroupLlmAccess({
 			</div>
 			<LlmAccessModeControl />
 			{configs.isLoading ? (
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"Loading LLM credentials..."} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('Loading LLM credentials...')} />
+				</p>
 			) : configs.isError ? (
-				<Callout variant='destructive'><LocalizedText text={"Failed to load LLM credentials."} /></Callout>
+				<Callout variant='destructive'>
+					<LocalizedText text={t('Failed to load LLM credentials.')} />
+				</Callout>
 			) : projectConfigs.length === 0 ? (
 				<NoProjectCredentials inheritedProviders={inheritedProviders} />
 			) : (
 				<LockedFieldset disabled={!isLicensed} className='gap-3'>
 					{isRestricted && allUsersGrantsEverything && (
-						<Callout><LocalizedText text={"All Users already grants every model, so this group adds nothing."} />{' '}
+						<Callout>
+							<LocalizedText
+								text={t('All Users already grants every model, so this group adds nothing.')}
+							/>{' '}
 							<Link
 								to='/settings/project/user-groups/$groupId'
 								params={{ groupId: allUsersGroupId }}
 								search={{ tab: 'llm-access' }}
 								className='underline underline-offset-2 hover:text-foreground'
-							><LocalizedText text={"Remove models from All Users"} /></Link>{' '}<LocalizedText text={"to reserve them for specific groups."} /></Callout>
+							>
+								<LocalizedText text={t('Remove models from All Users')} />
+							</Link>{' '}
+							<LocalizedText text={t('to reserve them for specific groups.')} />
+						</Callout>
 					)}
-					<div className='grid gap-3' role='group' aria-label={t("Allowed LLM credentials")}>
+					<div className='grid gap-3' role='group' aria-label={t('Allowed LLM credentials')}>
 						{projectConfigs.map((config) => {
 							const checkboxId = `user-group-llm-config-${config.id}`;
 							const inherited = inheritedLlmConfigIds.includes(config.id);
@@ -193,7 +216,9 @@ export function UserGroupLlmAccess({
 										<div
 											className='grid gap-2 border-t pt-3 sm:grid-cols-2'
 											role='group'
-											aria-label={formatLocaleText(translateSettingsTemplate, "{0} models", [config.name])}
+											aria-label={formatLocaleText(translateSettingsTemplate, '{0} models', [
+												config.name,
+											])}
 										>
 											{availableModels.map((model) => {
 												const modelInherited =
@@ -224,7 +249,9 @@ export function UserGroupLlmAccess({
 														<span className='min-w-0 truncate'>
 															{model.name}
 															{modelInherited && isRestricted && (
-																<span className='ml-1 text-xs text-muted-foreground'><LocalizedText text={"(inherited)"} /></span>
+																<span className='ml-1 text-xs text-muted-foreground'>
+																	<LocalizedText text={t('(inherited)')} />
+																</span>
 															)}
 														</span>
 													</label>
@@ -234,7 +261,11 @@ export function UserGroupLlmAccess({
 									)}
 									{(directlyAssigned || inheritedAll || inherited) &&
 										availableModels.length === 0 && (
-											<p className='text-xs text-muted-foreground'><LocalizedText text={"This credential currently exposes no models."} /></p>
+											<p className='text-xs text-muted-foreground'>
+												<LocalizedText
+													text={t('This credential currently exposes no models.')}
+												/>
+											</p>
 										)}
 								</div>
 							);
@@ -258,10 +289,18 @@ function filterModelIdsByConfigs(
 }
 
 function NoProjectCredentials({ inheritedProviders }: { inheritedProviders: LlmProvider[] }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground'>
-			<p><LocalizedText text={"No assignable project credentials are configured."} />{inheritedProviders.length > 0 &&
-					<LocalizedText text={" Environment and nao_config.yaml providers must first be saved as project credentials."} />}
+			<p>
+				<LocalizedText text={translateVisible('No assignable project credentials are configured.')} />
+				{inheritedProviders.length > 0 && (
+					<LocalizedText
+						text={translateVisible(
+							' Environment and nao_config.yaml providers must first be saved as project credentials.',
+						)}
+					/>
+				)}
 			</p>
 			<div className='flex flex-wrap gap-x-3 gap-y-1'>
 				{inheritedProviders.length > 0 ? (
@@ -271,10 +310,16 @@ function NoProjectCredentials({ inheritedProviders }: { inheritedProviders: LlmP
 							to='/settings/project/agent'
 							search={{ tab: 'models', provider }}
 							className='text-foreground underline'
-						><LocalizedText text={"Save "} />{providerLabel(provider)}<LocalizedText text={" as a project credential"} /></Link>
+						>
+							<LocalizedText text={translateVisible('Save ')} />
+							{providerLabel(provider)}
+							<LocalizedText text={translateVisible(' as a project credential')} />
+						</Link>
 					))
 				) : (
-					<Link to='/settings/project/agent' search={{ tab: 'models' }} className='text-foreground underline'><LocalizedText text={"Configure an LLM provider"} /></Link>
+					<Link to='/settings/project/agent' search={{ tab: 'models' }} className='text-foreground underline'>
+						<LocalizedText text={translateVisible('Configure an LLM provider')} />
+					</Link>
 				)}
 			</div>
 		</div>

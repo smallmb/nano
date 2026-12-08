@@ -44,7 +44,7 @@ import { StoryMonitoringMenuItem } from '@/components/story-monitoring-dialog';
 import { StoryFolderPickerDialog, StoryMoveToFolderMenuItem } from '@/components/story-move-to-folder';
 import { describeViewedVersion, StoryVersionNav } from '@/components/story-version-nav';
 import { Button } from '@/components/ui/button';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -141,6 +141,7 @@ export function StoryPageHeader({
 	versionControls,
 	elementSelection,
 }: StoryPageHeaderProps) {
+	const { t: translateVisible } = useLocale();
 	const [isFolderPickerOpen, setIsFolderPickerOpen] = useState(false);
 	const movableStory = useMovableStory(storyId);
 	const liveMenu = live?.isLive && live.isInActionsMenu ? live : undefined;
@@ -190,7 +191,7 @@ export function StoryPageHeader({
 									variant='ghost'
 									size='icon-sm'
 									className='hover:rounded-full'
-									aria-label='More actions'
+									aria-label={translateVisible('More actions')}
 								>
 									<Ellipsis className='size-3.5' strokeWidth={2.25} />
 								</Button>
@@ -244,6 +245,7 @@ function StoryTitleRow({
 	authorName?: string;
 	originStoryId?: string | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [hiddenOrigin, setHiddenOrigin] = useState<string | null>(null);
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
@@ -260,7 +262,10 @@ function StoryTitleRow({
 						inputClassName='text-base font-medium'
 					/>
 					{authorName && (
-						<span className='hidden shrink-0 text-sm text-muted-foreground sm:inline'>by {authorName}</span>
+						<span className='hidden shrink-0 text-sm text-muted-foreground sm:inline'>
+							<LocalizedText text={translateVisible('by ')} />
+							{authorName}
+						</span>
 					)}
 					{originStoryId && <StoryOriginLabel storyId={originStoryId} onHiddenChange={setHiddenOrigin} />}
 				</div>
@@ -271,6 +276,7 @@ function StoryTitleRow({
 }
 
 function ViewModeToggle({ controls }: { controls: ViewModeControls }) {
+	const { t: translateVisible } = useLocale();
 	if (isCustomStoryViewModeControls(controls)) {
 		return <CustomStoryViewModeToggle {...controls} />;
 	}
@@ -295,7 +301,7 @@ function ViewModeToggle({ controls }: { controls: ViewModeControls }) {
 				)}
 				onClick={() => onViewModeChange('preview')}
 				disabled={isSaving}
-				aria-label='Preview'
+				aria-label={translateVisible('Preview')}
 			>
 				<Eye className='size-3' strokeWidth={2.25} />
 			</Button>
@@ -309,7 +315,7 @@ function ViewModeToggle({ controls }: { controls: ViewModeControls }) {
 					)}
 					onClick={() => onViewModeChange('edit')}
 					disabled={isAgentRunning || isSaving || isEditLocked}
-					aria-label='Edit'
+					aria-label={translateVisible('Edit')}
 				>
 					<Pencil className='size-3' strokeWidth={2.25} />
 				</Button>
@@ -319,7 +325,7 @@ function ViewModeToggle({ controls }: { controls: ViewModeControls }) {
 				className={cn('size-5.5 px-2', viewMode === 'code' && 'bg-accent rounded-full', 'hover:rounded-full')}
 				onClick={() => onViewModeChange('code')}
 				disabled={isSaving}
-				aria-label='Code'
+				aria-label={translateVisible('Code')}
 			>
 				<Code className='size-3' strokeWidth={2.25} />
 			</Button>
@@ -511,6 +517,7 @@ function LiveStoryControls({ live }: { live: LiveControls }) {
 }
 
 function LiveStoryMenuItems({ live }: { live: LiveControls }) {
+	const { t: translateVisible } = useLocale();
 	const { isRefreshing = false, canRefresh = Boolean(live.onRefresh), onRefresh, onManageNotifications } = live;
 
 	return (
@@ -518,7 +525,9 @@ function LiveStoryMenuItems({ live }: { live: LiveControls }) {
 			{onManageNotifications && (
 				<DropdownMenuItem onSelect={onManageNotifications}>
 					<Mail strokeWidth={2.25} />
-					<span>Notifications</span>
+					<span>
+						<LocalizedText text={translateVisible('Notifications')} />
+					</span>
 				</DropdownMenuItem>
 			)}
 			{canRefresh && onRefresh && (
@@ -528,7 +537,9 @@ function LiveStoryMenuItems({ live }: { live: LiveControls }) {
 					) : (
 						<RefreshCw strokeWidth={2.25} />
 					)}
-					<span>{isRefreshing ? 'Refreshing…' : 'Refresh data'}</span>
+					<span>
+						<LocalizedText text={translateVisible(isRefreshing ? 'Refreshing…' : 'Refresh data')} />
+					</span>
 				</DropdownMenuItem>
 			)}
 		</>
@@ -537,6 +548,7 @@ function LiveStoryMenuItems({ live }: { live: LiveControls }) {
 
 /** Stays hoverable while refreshing (no `disabled`) so its tooltip can say the refresh is in progress. */
 export function StoryRefreshButton({ isRefreshing, onRefresh }: { isRefreshing: boolean; onRefresh: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
@@ -546,7 +558,7 @@ export function StoryRefreshButton({ isRefreshing, onRefresh }: { isRefreshing: 
 					className='hover:rounded-full aria-disabled:cursor-default'
 					onClick={isRefreshing ? undefined : onRefresh}
 					aria-disabled={isRefreshing}
-					aria-label='Refresh data'
+					aria-label={translateVisible('Refresh data')}
 				>
 					{isRefreshing ? (
 						<Loader2 className='size-3 animate-spin' strokeWidth={2.25} />
@@ -555,12 +567,15 @@ export function StoryRefreshButton({ isRefreshing, onRefresh }: { isRefreshing: 
 					)}
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>{isRefreshing ? 'Story is refreshing' : 'Refresh data'}</TooltipContent>
+			<TooltipContent>
+				<LocalizedText text={translateVisible(isRefreshing ? 'Story is refreshing' : 'Refresh data')} />
+			</TooltipContent>
 		</Tooltip>
 	);
 }
 
 export function LiveStoryTimestamp({ cachedAt }: { cachedAt: string | Date }) {
+	const { t: translateVisible } = useLocale();
 	const timestampMs = new Date(cachedAt).getTime();
 	const timeAgo = useTimeAgo(timestampMs);
 
@@ -571,7 +586,10 @@ export function LiveStoryTimestamp({ cachedAt }: { cachedAt: string | Date }) {
 					<span>{timeAgo.humanReadable.toLowerCase()}</span>
 				</div>
 			</TooltipTrigger>
-			<TooltipContent>Updated {new Date(cachedAt).toLocaleString()}</TooltipContent>
+			<TooltipContent>
+				<LocalizedText text={translateVisible('Updated ')} />
+				{new Date(cachedAt).toLocaleString()}
+			</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -583,6 +601,7 @@ export function StoryRefreshFailureBanner({
 	failure: StoryRefreshFailure;
 	isRetrying?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const failedAt = new Date(failure.failedAt);
 	const timeAgo = useTimeAgo(failedAt.getTime());
 
@@ -598,7 +617,11 @@ export function StoryRefreshFailureBanner({
 			)}
 			<div className='min-w-0'>
 				<span className='font-medium'>
-					{isRetrying ? 'Retrying story refresh… Last attempt failed:' : 'Story refresh failed.'}
+					<LocalizedText
+						text={translateVisible(
+							isRetrying ? 'Retrying story refresh… Last attempt failed:' : 'Story refresh failed.',
+						)}
+					/>
 				</span>{' '}
 				<span className='break-words'>{failure.errorMessage}</span>
 				<span className='ml-1 opacity-70' title={failedAt.toLocaleString()}>

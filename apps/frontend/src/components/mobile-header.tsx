@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { PanelLeft } from 'lucide-react';
@@ -21,6 +22,7 @@ export function MobileHeader({
 	automationId?: string;
 	showExampleProjectInfo?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isMobile, openMobile } = useSidebar();
 	const { role } = usePermissions();
 	const config = useQuery(trpc.system.getPublicConfig.queryOptions());
@@ -50,7 +52,7 @@ export function MobileHeader({
 				{showAutomationLink && automationId && (
 					<Button variant='ghost' size='sm' asChild>
 						<Link to='/automations/$automationId' params={{ automationId }}>
-							Automation
+							<LocalizedText text={translateVisible('Automation')} />
 						</Link>
 					</Button>
 				)}

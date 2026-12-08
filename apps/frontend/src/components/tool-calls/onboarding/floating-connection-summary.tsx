@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ArrowUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { requestWarehouseCredentials } from '@nao/shared/tools';
@@ -23,6 +24,7 @@ export function FloatingConnectionSummary({
 	action,
 	onShow,
 }: FloatingConnectionSummaryProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div
 			role='status'
@@ -44,7 +46,7 @@ export function FloatingConnectionSummary({
 			{action}
 			<Button variant='ghost' size='sm' className='h-7 shrink-0 rounded-full px-2.5 text-xs' onClick={onShow}>
 				<ArrowUp className='size-3' />
-				View
+				<LocalizedText text={translateVisible('View')} />
 			</Button>
 		</div>
 	);

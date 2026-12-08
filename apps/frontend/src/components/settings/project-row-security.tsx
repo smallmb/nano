@@ -119,38 +119,68 @@ export function ProjectRowSecurity({
 	return (
 		<>
 			<SettingsCard
-				title={t("Row-level security")}
-				description={t("Limit which rows each group can access. Select fields for row filters, such as company_id or region; these fields stay visible, and allowed values are set per group in Data access.")}
+				title={t('Row-level security')}
+				description={t(
+					'Limit which rows each group can access. Select fields for row filters, such as company_id or region; these fields stay visible, and allowed values are set per group in Data access.',
+				)}
 				action={!isLicensed ? <UpgradeToEnterprise /> : undefined}
 				unstyled
 			>
 				{!isLicensed && registry.tables.length > 0 && (
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Queries on tables with record rules are blocked until the license is restored. Remove tables to unblock them."} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={t(
+								'Queries on tables with record rules are blocked until the license is restored. Remove tables to unblock them.',
+							)}
+						/>
+					</p>
 				)}
 				<div className='flex items-center justify-between gap-3'>
 					<Badge variant='secondary' className='shrink-0'>
-						{registry.tables.length} {registry.tables.length === 1 ? <LocalizedText text={"table"} /> : <LocalizedText text={"tables"} />} · {columnCount}{' '}
-						{columnCount === 1 ? <LocalizedText text={"rule field"} /> : <LocalizedText text={"rule fields"} />}
+						{registry.tables.length}{' '}
+						{registry.tables.length === 1 ? (
+							<LocalizedText text={t('table')} />
+						) : (
+							<LocalizedText text={t('tables')} />
+						)}{' '}
+						· {columnCount}{' '}
+						{columnCount === 1 ? (
+							<LocalizedText text={t('rule field')} />
+						) : (
+							<LocalizedText text={t('rule fields')} />
+						)}
 					</Badge>
 					<Button
 						type='button'
 						disabled={!isLicensed || rowSecurity.isLoading || rowSecurity.isError}
 						onClick={openAddDialog}
 					>
-						<Plus /><LocalizedText text={"Add table"} /></Button>
+						<Plus />
+						<LocalizedText text={t('Add table')} />
+					</Button>
 				</div>
-				<div className='overflow-hidden rounded-lg border' role='region' aria-label={t("Tables with record rules")}>
+				<div
+					className='overflow-hidden rounded-lg border'
+					role='region'
+					aria-label={t('Tables with record rules')}
+				>
 					{rowSecurity.isLoading ? (
-						<StatusRow status='Loading security settings...' />
+						<StatusRow status={t('Loading security settings...')} />
 					) : rowSecurity.isError ? (
 						<StatusRow
-							status='Failed to load security settings'
+							status={t('Failed to load security settings')}
 							onRetry={() => void rowSecurity.refetch()}
 						/>
 					) : registry.tables.length === 0 ? (
 						<div className='flex flex-col items-center gap-2 px-4 py-8 text-center'>
-							<p className='text-sm font-medium'><LocalizedText text={"No record access rules"} /></p>
-							<p className='max-w-md text-xs text-muted-foreground'><LocalizedText text={"Add a table when different groups should see different records from it."} /></p>
+							<p className='text-sm font-medium'>
+								<LocalizedText text={t('No record access rules')} />
+							</p>
+							<p className='max-w-md text-xs text-muted-foreground'>
+								<LocalizedText
+									text={t('Add a table when different groups should see different records from it.')}
+								/>
+							</p>
 							<Button
 								type='button'
 								size='sm'
@@ -158,7 +188,9 @@ export function ProjectRowSecurity({
 								className='rounded-full'
 								disabled={!isLicensed}
 								onClick={openAddDialog}
-							><LocalizedText text={"Add table"} /></Button>
+							>
+								<LocalizedText text={t('Add table')} />
+							</Button>
 						</div>
 					) : (
 						<div className='divide-y'>
@@ -179,11 +211,15 @@ export function ProjectRowSecurity({
 					)}
 				</div>
 				{catalogState === 'loading' && !rowSecurity.isLoading && (
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Loading synced tables..."} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('Loading synced tables...')} />
+					</p>
 				)}
 				{catalogState === 'error' && !rowSecurity.isLoading && (
 					<div className='flex items-center justify-between gap-2 text-xs text-destructive'>
-						<span><LocalizedText text={"Failed to load synced tables"} /></span>
+						<span>
+							<LocalizedText text={t('Failed to load synced tables')} />
+						</span>
 						{onRetryCatalog && (
 							<Button
 								type='button'
@@ -191,7 +227,9 @@ export function ProjectRowSecurity({
 								variant='ghost'
 								className='rounded-full'
 								onClick={onRetryCatalog}
-							><LocalizedText text={"Retry"} /></Button>
+							>
+								<LocalizedText text={t('Retry')} />
+							</Button>
 						)}
 					</div>
 				)}
@@ -208,27 +246,45 @@ export function ProjectRowSecurity({
 				{dialog?.mode === 'add' ? (
 					<DialogContent className='grid h-[min(46rem,calc(100vh-2rem))] grid-rows-[auto_auto_minmax(0,1fr)_auto] sm:max-w-3xl'>
 						<DialogHeader>
-							<DialogTitle><LocalizedText text={"Add record access rules"} /></DialogTitle>
-							<DialogDescription><LocalizedText text={"Expand a table and choose fields to use in row filters, such as company_id, region, or department. These fields stay visible. Groups see no rows from a selected table until you give them access in Data access, admins included."} /></DialogDescription>
+							<DialogTitle>
+								<LocalizedText text={t('Add record access rules')} />
+							</DialogTitle>
+							<DialogDescription>
+								<LocalizedText
+									text={t(
+										'Expand a table and choose fields to use in row filters, such as company_id, region, or department. These fields stay visible. Groups see no rows from a selected table until you give them access in Data access, admins included.',
+									)}
+								/>
+							</DialogDescription>
 						</DialogHeader>
 						<div className='flex items-center gap-2'>
 							<Input
 								value={search}
 								onChange={(event) => setSearch(event.target.value)}
-								placeholder={t("Search databases, schemas, tables, and fields")}
-								aria-label={t("Search record access tables")}
+								placeholder={t('Search databases, schemas, tables, and fields')}
+								aria-label={t('Search record access tables')}
 								autoFocus
 							/>
 							<Badge variant='secondary' className='shrink-0'>
-								{dialogDraft.tables.length} {dialogDraft.tables.length === 1 ? <LocalizedText text={"table"} /> : <LocalizedText text={"tables"} />} ·{' '}
-								{draftColumnCount} {draftColumnCount === 1 ? <LocalizedText text={"rule field"} /> : <LocalizedText text={"rule fields"} />}
+								{dialogDraft.tables.length}{' '}
+								{dialogDraft.tables.length === 1 ? (
+									<LocalizedText text={t('table')} />
+								) : (
+									<LocalizedText text={t('tables')} />
+								)}{' '}
+								· {draftColumnCount}{' '}
+								{draftColumnCount === 1 ? (
+									<LocalizedText text={t('rule field')} />
+								) : (
+									<LocalizedText text={t('rule fields')} />
+								)}
 							</Badge>
 						</div>
 						<div className='min-h-0 overflow-auto rounded-lg border'>
 							{catalogState === 'loading' ? (
-								<StatusRow status='Loading synced tables...' />
+								<StatusRow status={t('Loading synced tables...')} />
 							) : catalogState === 'error' ? (
-								<StatusRow status='Failed to load synced tables' onRetry={onRetryCatalog} />
+								<StatusRow status={t('Failed to load synced tables')} onRetry={onRetryCatalog} />
 							) : (
 								<>
 									{visibleObjects.length === 0 ? (
@@ -268,8 +324,12 @@ export function ProjectRowSecurity({
 				) : dialog?.mode === 'edit' ? (
 					<DialogContent className='sm:max-w-xl'>
 						<DialogHeader>
-							<DialogTitle><LocalizedText text={"Edit record access rule"} /></DialogTitle>
-							<DialogDescription><LocalizedText text={"Choose the fields groups can use to match records."} /></DialogDescription>
+							<DialogTitle>
+								<LocalizedText text={t('Edit record access rule')} />
+							</DialogTitle>
+							<DialogDescription>
+								<LocalizedText text={t('Choose the fields groups can use to match records.')} />
+							</DialogDescription>
 						</DialogHeader>
 						<EditTableSelector
 							definition={dialog.definition}
@@ -285,7 +345,9 @@ export function ProjectRowSecurity({
 							}
 						/>
 						{dialog.definition.constraintColumns.length === 0 && (
-							<p className='text-sm text-muted-foreground'><LocalizedText text={"Select at least one rule field to save."} /></p>
+							<p className='text-sm text-muted-foreground'>
+								<LocalizedText text={t('Select at least one rule field to save.')} />
+							</p>
 						)}
 						<DialogActions
 							isPending={update.isPending}
@@ -305,13 +367,17 @@ export function ProjectRowSecurity({
 						setRemoveTarget(null);
 					}
 				}}
-				title={t("Remove record access rule?")}
+				title={t('Remove record access rule?')}
 				description={
 					removeTarget
-						? formatLocaleText(translateSettingsText, "{0}/{1}/{2} will no longer limit records by group. Everyone with table access will see all records.", [removeTarget.database, removeTarget.schema, removeTarget.table])
+						? formatLocaleText(
+								translateSettingsText,
+								'{0}/{1}/{2} will no longer limit records by group. Everyone with table access will see all records.',
+								[removeTarget.database, removeTarget.schema, removeTarget.table],
+							)
 						: ''
 				}
-				confirmLabel={translateSettingsText("Remove")}
+				confirmLabel={translateSettingsText('Remove')}
 				onConfirm={removeTable}
 				isPending={update.isPending}
 				error={update.error?.message}
@@ -347,11 +413,17 @@ function ProtectedTableSummary({
 					<p className='truncate text-sm font-medium'>
 						{definition.database}/{definition.schema}/{definition.table}
 					</p>
-					{isTableUnavailable && <Badge variant='destructive'><LocalizedText text={"Unavailable"} /></Badge>}
+					{isTableUnavailable && (
+						<Badge variant='destructive'>
+							<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+						</Badge>
+					)}
 				</div>
 				<div className='mt-1.5 flex flex-wrap items-center gap-1.5'>
 					<span className='flex items-center gap-1 text-xs text-muted-foreground'>
-						<ListFilter aria-hidden='true' className='size-3.5' /><LocalizedText text={"Rule fields"} /></span>
+						<ListFilter aria-hidden='true' className='size-3.5' />
+						<LocalizedText text={translateSettingsTemplate('Rule fields')} />
+					</span>
 					{definition.constraintColumns.map((column) => (
 						<Badge
 							key={column}
@@ -359,12 +431,20 @@ function ProtectedTableSummary({
 							className={cn(missingColumns.has(column) && 'border-destructive/40 text-destructive')}
 						>
 							{column}
-							{missingColumns.has(column) && <span className='sr-only'><LocalizedText text={" unavailable"} /></span>}
+							{missingColumns.has(column) && (
+								<span className='sr-only'>
+									<LocalizedText text={translateSettingsTemplate(' unavailable')} />
+								</span>
+							)}
 						</Badge>
 					))}
 				</div>
 				{unavailable && !isTableUnavailable && (
-					<p className='mt-1.5 text-xs text-destructive'><LocalizedText text={"Some saved rule fields are unavailable after sync."} /></p>
+					<p className='mt-1.5 text-xs text-destructive'>
+						<LocalizedText
+							text={translateSettingsTemplate('Some saved rule fields are unavailable after sync.')}
+						/>
+					</p>
 				)}
 			</div>
 			<div className='flex shrink-0 items-center gap-1'>
@@ -373,7 +453,7 @@ function ProtectedTableSummary({
 					size='icon-sm'
 					variant='ghost'
 					className='rounded-full'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Edit {0}", [definition.table])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Edit {0}', [definition.table])}
 					disabled={editDisabled}
 					onClick={onEdit}
 				>
@@ -384,7 +464,7 @@ function ProtectedTableSummary({
 					size='icon-sm'
 					variant='ghost'
 					className='rounded-full'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Remove {0}", [definition.table])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Remove {0}', [definition.table])}
 					onClick={onRemove}
 				>
 					<Trash2 />
@@ -423,15 +503,32 @@ function EditTableSelector({
 			<div className='flex items-center gap-2 border-b px-3 py-2.5'>
 				<FileExplorerIcon name={definition.table} type='table' />
 				<span className='min-w-0 flex-1 truncate text-sm font-medium'>{tablePath}</span>
-				{catalogState === 'ready' && !object && <Badge variant='destructive'><LocalizedText text={"Unavailable"} /></Badge>}
+				{catalogState === 'ready' && !object && (
+					<Badge variant='destructive'>
+						<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+					</Badge>
+				)}
 			</div>
-			{catalogState === 'loading' && <StatusRow status='Loading synced table...' />}
-			{catalogState === 'error' && <StatusRow status='Failed to load synced table.' onRetry={onRetryCatalog} />}
+			{catalogState === 'loading' && <StatusRow status={translateSettingsTemplate('Loading synced table...')} />}
+			{catalogState === 'error' && (
+				<StatusRow
+					status={translateSettingsTemplate('Failed to load synced table.')}
+					onRetry={onRetryCatalog}
+				/>
+			)}
 			{catalogState === 'ready' && !object && (
-				<p className='border-b px-3 py-2 text-xs text-muted-foreground'><LocalizedText text={"This table was not found in the latest sync. Use Remove outside this dialog to remove its record rules."} /></p>
+				<p className='border-b px-3 py-2 text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateSettingsTemplate(
+							'This table was not found in the latest sync. Use Remove outside this dialog to remove its record rules.',
+						)}
+					/>
+				</p>
 			)}
 			{columns.length === 0 ? (
-				catalogState === 'ready' && <StatusRow status='No synced fields available.' />
+				catalogState === 'ready' && (
+					<StatusRow status={translateSettingsTemplate('No synced fields available.')} />
+				)
 			) : (
 				<div className='py-1'>
 					{columns.map((column) => {
@@ -443,7 +540,10 @@ function EditTableSelector({
 							>
 								<Checkbox
 									checked={selected.has(column)}
-									aria-label={formatLocaleText(translateSettingsTemplate, "{0} rule field for {1}", [column, definition.table])}
+									aria-label={formatLocaleText(translateSettingsTemplate, '{0} rule field for {1}', [
+										column,
+										definition.table,
+									])}
 									onCheckedChange={(checked) => {
 										const constraintColumns = checked
 											? [...selected, column]
@@ -456,7 +556,9 @@ function EditTableSelector({
 								/>
 								<span className='min-w-0 flex-1 truncate'>{column}</span>
 								{unavailable && (
-									<Badge variant='outline' className='text-muted-foreground'><LocalizedText text={"Unavailable"} /></Badge>
+									<Badge variant='outline' className='text-muted-foreground'>
+										<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+									</Badge>
 								)}
 							</label>
 						);
@@ -480,6 +582,7 @@ function DialogActions({
 	onCancel: () => void;
 	onSave: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div>
 			{error && <p className='mb-2 text-sm text-destructive'>{error.message}</p>}
@@ -490,7 +593,9 @@ function DialogActions({
 					className='rounded-full border'
 					disabled={isPending}
 					onClick={onCancel}
-				><LocalizedText text={"Cancel"} /></Button>
+				>
+					<LocalizedText text={translateVisible('Cancel')} />
+				</Button>
 				<Button
 					type='button'
 					variant='primary-gradient'
@@ -498,7 +603,9 @@ function DialogActions({
 					disabled={saveDisabled}
 					isLoading={isPending}
 					onClick={onSave}
-				><LocalizedText text={"Save"} /></Button>
+				>
+					<LocalizedText text={translateVisible('Save')} />
+				</Button>
 			</DialogFooter>
 		</div>
 	);
@@ -514,8 +621,14 @@ function UnavailableDraftSelections({
 	const { t: translateSettingsTemplate } = useLocale();
 	return (
 		<div className='border-t p-3'>
-			<p className='text-sm font-medium'><LocalizedText text={"Unavailable saved selections"} /></p>
-			<p className='mb-2 text-xs text-muted-foreground'><LocalizedText text={"These tables or columns were not found in the latest sync."} /></p>
+			<p className='text-sm font-medium'>
+				<LocalizedText text={translateSettingsTemplate('Unavailable saved selections')} />
+			</p>
+			<p className='mb-2 text-xs text-muted-foreground'>
+				<LocalizedText
+					text={translateSettingsTemplate('These tables or columns were not found in the latest sync.')}
+				/>
+			</p>
 			{definitions.map((definition) => (
 				<div key={rowSecurityTableKey(definition)} className='flex items-center gap-2 py-1 text-xs'>
 					<span className='min-w-0 flex-1 truncate'>
@@ -527,7 +640,11 @@ function UnavailableDraftSelections({
 						size='icon-sm'
 						variant='ghost'
 						className='rounded-full'
-						aria-label={formatLocaleText(translateSettingsTemplate, "Remove unavailable selections from {0}", [definition.table])}
+						aria-label={formatLocaleText(
+							translateSettingsTemplate,
+							'Remove unavailable selections from {0}',
+							[definition.table],
+						)}
 						onClick={() => onRemove(definition)}
 					>
 						<Trash2 />
@@ -627,7 +744,10 @@ function RowSecurityDatabaseNode({
 				type='button'
 				className='flex h-8 w-full cursor-pointer items-center gap-1.5 pr-2 text-left text-sm hover:bg-muted/50'
 				style={{ paddingLeft: `${getTreeNodePadding(0)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} database", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), database.database])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} database', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					database.database,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={() => onToggleFolder(database)}
@@ -639,7 +759,9 @@ function RowSecurityDatabaseNode({
 				<span className='min-w-0 flex-1 truncate font-medium'>{database.database}</span>
 				{configuredCount > 0 && (
 					<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-						{configuredCount}<LocalizedText text={" configured"} /></Badge>
+						{configuredCount}
+						<LocalizedText text={translateSettingsText(' configured')} />
+					</Badge>
 				)}
 				<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
 					{database.databaseType}
@@ -697,7 +819,10 @@ function RowSecuritySchemaNode({
 				type='button'
 				className='flex h-8 w-full cursor-pointer items-center gap-1.5 pr-2 text-left text-sm hover:bg-muted/50'
 				style={{ paddingLeft: `${getTreeNodePadding(depth)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} schema", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), label])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} schema', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					label,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={onToggle}
@@ -709,7 +834,9 @@ function RowSecuritySchemaNode({
 				<span className='min-w-0 flex-1 truncate'>{label}</span>
 				{configuredCount > 0 && (
 					<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-						{configuredCount}<LocalizedText text={" configured"} /></Badge>
+						{configuredCount}
+						<LocalizedText text={translateSettingsText(' configured')} />
+					</Badge>
 				)}
 			</button>
 			{open && (
@@ -760,7 +887,10 @@ function SensitiveTableRow({
 					definition && 'bg-primary/10',
 				)}
 				style={{ paddingLeft: `${getTreeNodePadding(depth)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} table columns", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), object.table])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} table columns', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					object.table,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={onToggle}
@@ -769,7 +899,10 @@ function SensitiveTableRow({
 				<FileExplorerIcon name={object.table} type='table' />
 				<span className='min-w-0 flex-1 truncate'>{object.table}</span>
 				{definition && (
-					<span className='text-xs text-primary'>{definition.constraintColumns.length}<LocalizedText text={" selected"} /></span>
+					<span className='text-xs text-primary'>
+						{definition.constraintColumns.length}
+						<LocalizedText text={translateSettingsText(' selected')} />
+					</span>
 				)}
 			</button>
 			{open && (
@@ -778,7 +911,9 @@ function SensitiveTableRow({
 						<li
 							className='py-2 pr-2 text-xs text-muted-foreground'
 							style={{ paddingLeft: `${getTreeNodePadding(depth + 1) + 22}px` }}
-						><LocalizedText text={"No synced columns available."} /></li>
+						>
+							<LocalizedText text={translateSettingsText('No synced columns available.')} />
+						</li>
 					) : (
 						(object.columns ?? []).map((column) => (
 							<li key={column}>
@@ -788,7 +923,10 @@ function SensitiveTableRow({
 								>
 									<Checkbox
 										checked={selected.has(column)}
-										aria-label={formatLocaleText(translateSettingsText, "{0} rule field for {1}", [column, object.table])}
+										aria-label={formatLocaleText(translateSettingsText, '{0} rule field for {1}', [
+											column,
+											object.table,
+										])}
 										onCheckedChange={(checked) => {
 											const columns = checked
 												? [...selected, column]
@@ -818,11 +956,14 @@ function SensitiveTableRow({
 }
 
 function StatusRow({ status, onRetry }: { status: string; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-h-10 items-center gap-2 p-3 text-sm text-muted-foreground'>
 			<span className='min-w-0 flex-1'>{status}</span>
 			{onRetry && (
-				<Button type='button' size='sm' variant='ghost' className='rounded-full' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' size='sm' variant='ghost' className='rounded-full' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);

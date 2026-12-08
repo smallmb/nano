@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -27,19 +27,24 @@ export function FileSaveStatus({
 	savedAt: number | null;
 	onSave: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const isSavedNoticeShown = useIsRecent(savedAt);
 
 	if (isSaving) {
 		return (
 			<span role='status' className='flex shrink-0 items-center gap-1.5'>
-				<Spinner className='size-3' /><LocalizedText text={"Saving…"} /></span>
+				<Spinner className='size-3' />
+				<LocalizedText text={translateVisible('Saving…')} />
+			</span>
 		);
 	}
 	if (isDirty) {
 		return (
 			<span role='status' className='flex shrink-0 items-center gap-2'>
 				<span className='flex items-center gap-1.5 text-foreground/80'>
-					<span aria-hidden='true' className='size-1.5 rounded-full bg-amber-500' /><LocalizedText text={"Unsaved changes"} /></span>
+					<span aria-hidden='true' className='size-1.5 rounded-full bg-amber-500' />
+					<LocalizedText text={translateVisible('Unsaved changes')} />
+				</span>
 				<Button
 					type='button'
 					variant='outline'
@@ -47,7 +52,9 @@ export function FileSaveStatus({
 					title={disabledReason ?? undefined}
 					disabled={disabledReason !== null}
 					onClick={onSave}
-				><LocalizedText text={"Save"} /><kbd className='font-sans text-muted-foreground'>{SAVE_SHORTCUT_LABEL}</kbd>
+				>
+					<LocalizedText text={translateVisible('Save')} />
+					<kbd className='font-sans text-muted-foreground'>{SAVE_SHORTCUT_LABEL}</kbd>
 				</Button>
 			</span>
 		);
@@ -55,7 +62,9 @@ export function FileSaveStatus({
 	if (isSavedNoticeShown) {
 		return (
 			<span role='status' className='flex shrink-0 items-center gap-1'>
-				<Check className='size-3' /><LocalizedText text={"Saved"} /></span>
+				<Check className='size-3' />
+				<LocalizedText text={translateVisible('Saved')} />
+			</span>
 		);
 	}
 	return null;

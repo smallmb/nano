@@ -69,8 +69,15 @@ export function UserGroupSsoMapping({
 	return (
 		<section className='flex flex-col gap-3'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"SSO group mapping: "} />{providerName}</h3>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Members of any listed "} />{providerName}<LocalizedText text={" group are assigned to this nao group when they log in."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('SSO group mapping: ')} />
+					{providerName}
+				</h3>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('Members of any listed ')} />
+					{providerName}
+					<LocalizedText text={t(' group are assigned to this nao group when they log in.')} />
+				</p>
 			</div>
 			{configurationState === 'ready' ? (
 				<>
@@ -98,13 +105,19 @@ export function UserGroupSsoMapping({
 							onClick={addIdentifier}
 							disabled={!isValidDraft || isAtLimit}
 							aria-describedby={isAtLimit ? feedbackId : undefined}
-						><LocalizedText text={"Add group"} /></Button>
+						>
+							<LocalizedText text={t('Add group')} />
+						</Button>
 					</div>
 					{!!normalizedDraft && !isValidDraft && (
-						<p className='text-xs text-destructive'><LocalizedText text={"Enter a valid Microsoft Entra group object ID."} /></p>
+						<p className='text-xs text-destructive'>
+							<LocalizedText text={t('Enter a valid Microsoft Entra group object ID.')} />
+						</p>
 					)}
 					{isAtLimit && (
-						<p id={feedbackId} role='status' className='text-xs text-muted-foreground'><LocalizedText text={"Maximum of 200 groups reached. Remove one to add another."} /></p>
+						<p id={feedbackId} role='status' className='text-xs text-muted-foreground'>
+							<LocalizedText text={t('Maximum of 200 groups reached. Remove one to add another.')} />
+						</p>
 					)}
 				</>
 			) : (
@@ -132,7 +145,11 @@ export function UserGroupSsoMapping({
 									}`}
 									aria-label={
 										overridingMapping
-											? formatLocaleText(translateSettingsTemplate, "{0} group {1} inactive. Overridden by .env to {2}", [providerName, identifier, overridingMapping.targetGroupName])
+											? formatLocaleText(
+													translateSettingsTemplate,
+													'{0} group {1} inactive. Overridden by .env to {2}',
+													[providerName, identifier, overridingMapping.targetGroupName],
+												)
 											: undefined
 									}
 								>
@@ -142,8 +159,14 @@ export function UserGroupSsoMapping({
 									<Badge
 										variant='secondary'
 										className='max-w-64 overflow-hidden text-ellipsis'
-										aria-label={formatLocaleText(translateSettingsTemplate, "Overridden by .env to {0}", [overridingMapping.targetGroupName])}
-									><LocalizedText text={"Overridden by .env → maps to "} />{overridingMapping.targetGroupName}
+										aria-label={formatLocaleText(
+											translateSettingsTemplate,
+											'Overridden by .env to {0}',
+											[overridingMapping.targetGroupName],
+										)}
+									>
+										<LocalizedText text={t('Overridden by .env → maps to ')} />
+										{overridingMapping.targetGroupName}
 									</Badge>
 								)}
 								<Button
@@ -151,7 +174,10 @@ export function UserGroupSsoMapping({
 									size='icon'
 									variant='ghost'
 									className='size-7 shrink-0 rounded-full'
-									aria-label={formatLocaleText(translateSettingsTemplate, "Remove {0} group {1}", [providerName, identifier])}
+									aria-label={formatLocaleText(translateSettingsTemplate, 'Remove {0} group {1}', [
+										providerName,
+										identifier,
+									])}
 									onClick={() => onChange(identifiers.filter((saved) => saved !== identifier))}
 								>
 									<X className='size-3.5' />
@@ -165,7 +191,9 @@ export function UserGroupSsoMapping({
 							className='flex min-h-10 items-center gap-2 border-b px-3 py-1.5 last:border-b-0'
 						>
 							<span className='min-w-0 flex-1 break-all text-sm'>{mapping.identifier}</span>
-							<Badge variant='secondary' aria-label={t(".env controlled mapping")}><LocalizedText text={".env"} /></Badge>
+							<Badge variant='secondary' aria-label={t('.env controlled mapping')}>
+								<LocalizedText text={'.env'} />
+							</Badge>
 						</li>
 					))}
 				</ul>
@@ -175,13 +203,20 @@ export function UserGroupSsoMapping({
 }
 
 function EnvMappingsNotice({ state, onRetry }: { state: 'loading' | 'error'; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center justify-between gap-3 rounded-lg border p-3'>
 			<p className={state === 'error' ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
-				{state === 'loading' ? <LocalizedText text={"Loading .env mappings..."} /> : <LocalizedText text={"Failed to load .env mappings."} />}
+				{state === 'loading' ? (
+					<LocalizedText text={translateVisible('Loading .env mappings...')} />
+				) : (
+					<LocalizedText text={translateVisible('Failed to load .env mappings.')} />
+				)}
 			</p>
 			{state === 'error' && onRetry && (
-				<Button type='button' variant='outline' size='sm' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' variant='outline' size='sm' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);
@@ -196,6 +231,7 @@ function SsoConfigurationNotice({
 	providerName: string;
 	onRetry?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const message =
 		state === 'loading'
 			? `Loading ${providerName} configuration...`
@@ -209,7 +245,9 @@ function SsoConfigurationNotice({
 				{message}
 			</p>
 			{state === 'error' && onRetry && (
-				<Button type='button' variant='outline' size='sm' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' variant='outline' size='sm' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);

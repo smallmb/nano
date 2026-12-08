@@ -780,7 +780,9 @@ export function UserGroupEditor({
 		<>
 			<div className='flex min-w-0 flex-1 flex-col gap-6'>
 				<div className='flex max-w-xl flex-col gap-2'>
-					<label htmlFor='user-group-name' className='text-sm font-medium'><LocalizedText text={"Group name"} /></label>
+					<label htmlFor='user-group-name' className='text-sm font-medium'>
+						<LocalizedText text={t('Group name')} />
+					</label>
 					<Input
 						id='user-group-name'
 						value={name}
@@ -971,7 +973,9 @@ export function UserGroupEditor({
 											{ssoLicenseState === 'ready' &&
 												!hasConfiguredSsoProvider &&
 												isSsoConfigLoading && (
-													<p className='text-sm text-muted-foreground'><LocalizedText text={"Loading SSO configuration..."} /></p>
+													<p className='text-sm text-muted-foreground'>
+														<LocalizedText text={t('Loading SSO configuration...')} />
+													</p>
 												)}
 											{hasConfiguredSsoProvider && (
 												<>
@@ -1063,7 +1067,9 @@ export function UserGroupEditor({
 				{formError && <p className='text-sm text-destructive'>{formError}</p>}
 				<div className='flex flex-wrap justify-between gap-2'>
 					{!readOnly && existingGroup && !existingGroup.isDefault ? (
-						<Button variant='destructive' className='rounded-full' onClick={() => setConfirmDelete(true)}><LocalizedText text={"Delete group"} /></Button>
+						<Button variant='destructive' className='rounded-full' onClick={() => setConfirmDelete(true)}>
+							<LocalizedText text={t('Delete group')} />
+						</Button>
 					) : (
 						<span />
 					)}
@@ -1071,7 +1077,9 @@ export function UserGroupEditor({
 						? hasGroupBudgetChanges || hasGroupSharedBudgetChanges || hasStoryFolderChanges
 						: hasUnsavedChanges) && (
 						<div className='ml-auto flex gap-2'>
-							<Button variant='ghost' className='rounded-full border' onClick={handleCancel}><LocalizedText text={"Cancel"} /></Button>
+							<Button variant='ghost' className='rounded-full border' onClick={handleCancel}>
+								<LocalizedText text={t('Cancel')} />
+							</Button>
 							<Button
 								variant='primary-gradient'
 								className='rounded-full'
@@ -1080,7 +1088,9 @@ export function UserGroupEditor({
 								isLoading={
 									createGroup.isPending || updateGroup.isPending || updateLocalSettings.isPending
 								}
-							><LocalizedText text={"Save"} /></Button>
+							>
+								<LocalizedText text={t('Save')} />
+							</Button>
 						</div>
 					)}
 				</div>
@@ -1089,9 +1099,9 @@ export function UserGroupEditor({
 			<ConfirmationDialog
 				open={confirmDelete}
 				onOpenChange={setConfirmDelete}
-				title={formatLocaleText(translateSettingsText, "Delete {0}?", [existingGroup?.name])}
-				description={t("This removes the group and all of its user memberships.")}
-				confirmLabel={translateSettingsText("Delete")}
+				title={formatLocaleText(translateSettingsText, 'Delete {0}?', [existingGroup?.name])}
+				description={t('This removes the group and all of its user memberships.')}
+				confirmLabel={translateSettingsText('Delete')}
 				onConfirm={handleDelete}
 				isPending={deleteGroup.isPending}
 				preventCloseWhilePending
@@ -1100,9 +1110,9 @@ export function UserGroupEditor({
 			<ConfirmationDialog
 				open={isShareRevocationOpen}
 				onOpenChange={setIsShareRevocationOpen}
-				title={t("Unshare content shared with everyone?")}
+				title={t('Unshare content shared with everyone?')}
 				description={shareRevocation ? describeShareRevocation(shareRevocation, t, locale) : ''}
-				confirmLabel={translateSettingsText("Unshare and save")}
+				confirmLabel={translateSettingsText('Unshare and save')}
 				onConfirm={handleConfirmShareRevocation}
 				isPending={isRevokingShares}
 				preventCloseWhilePending
@@ -1199,10 +1209,15 @@ export function DefaultProjectRole({
 	value: UserRole | null;
 	onChange: (role: UserRole | null) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex max-w-sm flex-col gap-2'>
-			<label htmlFor='user-group-default-project-role' className='text-sm font-medium'><LocalizedText text={"Default project role"} /></label>
-			<p className='text-xs text-muted-foreground'><LocalizedText text={"Will assign this project role to users signing up with SSO"} /></p>
+			<label htmlFor='user-group-default-project-role' className='text-sm font-medium'>
+				<LocalizedText text={translateVisible('Default project role')} />
+			</label>
+			<p className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Will assign this project role to users signing up with SSO')} />
+			</p>
 			<Select
 				value={value ?? 'none'}
 				onValueChange={(role) => onChange(role === 'none' ? null : (role as UserRole))}
@@ -1211,7 +1226,9 @@ export function DefaultProjectRole({
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent>
-					<SelectItem value='none'><LocalizedText text={"Use organization role"} /></SelectItem>
+					<SelectItem value='none'>
+						<LocalizedText text={translateVisible('Use organization role')} />
+					</SelectItem>
 					{defaultProjectRoleOptions.map((role) => (
 						<SelectItem key={role} value={role}>
 							{USER_ROLE_LABELS[role]}
@@ -1230,16 +1247,23 @@ function SsoAvailabilityStatus({
 	state: Exclude<SsoConfigurationState, 'ready'>;
 	onRetry: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (state === 'unavailable') {
 		return null;
 	}
 	return (
 		<div className='flex items-center justify-between gap-3 rounded-lg border p-3'>
 			<p className={state === 'error' ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
-				{state === 'loading' ? <LocalizedText text={"Loading SSO availability..."} /> : <LocalizedText text={"Failed to load SSO availability."} />}
+				{state === 'loading' ? (
+					<LocalizedText text={translateVisible('Loading SSO availability...')} />
+				) : (
+					<LocalizedText text={translateVisible('Failed to load SSO availability.')} />
+				)}
 			</p>
 			{state === 'error' && (
-				<Button type='button' variant='outline' size='sm' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' variant='outline' size='sm' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);
@@ -1258,25 +1282,40 @@ function DefaultGroupSsoStatus({
 	onRetryOidc: () => void;
 	onRetryMicrosoft: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (licenseState === 'loading') {
-		return <p className='text-sm text-muted-foreground'><LocalizedText text={"Loading SSO availability..."} /></p>;
+		return (
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Loading SSO availability...')} />
+			</p>
+		);
 	}
 	if (oidcState === 'loading' || microsoftState === 'loading') {
-		return <p className='text-sm text-muted-foreground'><LocalizedText text={"Loading SSO configuration..."} /></p>;
+		return (
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Loading SSO configuration...')} />
+			</p>
+		);
 	}
 	if (oidcState === 'error' || microsoftState === 'error') {
 		return (
 			<div className='flex flex-wrap items-center gap-2 rounded-lg border p-3'>
 				<p className='mr-auto text-sm text-destructive'>
-					{licenseState === 'error'
-						? <LocalizedText text={"Failed to load SSO availability."} />
-						: <LocalizedText text={"Failed to load SSO configuration."} />}
+					{licenseState === 'error' ? (
+						<LocalizedText text={translateVisible('Failed to load SSO availability.')} />
+					) : (
+						<LocalizedText text={translateVisible('Failed to load SSO configuration.')} />
+					)}
 				</p>
 				{oidcState === 'error' && (
-					<Button type='button' variant='outline' size='sm' onClick={onRetryOidc}><LocalizedText text={"Retry OIDC"} /></Button>
+					<Button type='button' variant='outline' size='sm' onClick={onRetryOidc}>
+						<LocalizedText text={translateVisible('Retry OIDC')} />
+					</Button>
 				)}
 				{microsoftState === 'error' && (
-					<Button type='button' variant='outline' size='sm' onClick={onRetryMicrosoft}><LocalizedText text={"Retry Microsoft Entra"} /></Button>
+					<Button type='button' variant='outline' size='sm' onClick={onRetryMicrosoft}>
+						<LocalizedText text={translateVisible('Retry Microsoft Entra')} />
+					</Button>
 				)}
 			</div>
 		);
@@ -1285,7 +1324,11 @@ function DefaultGroupSsoStatus({
 		return null;
 	}
 	return (
-		<p className='rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground'><LocalizedText text={"All Users already includes everyone with project access and cannot be mapped."} /></p>
+		<p className='rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground'>
+			<LocalizedText
+				text={translateVisible('All Users already includes everyone with project access and cannot be mapped.')}
+			/>
+		</p>
 	);
 }
 
@@ -1312,19 +1355,29 @@ export function ConditionalRulesHelp({ groupName }: { groupName: string }) {
 	return (
 		<section className='flex min-w-0 flex-col gap-3 border-t pt-5'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Conditional Rules"} /></h3>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('Conditional Rules')} />
+				</h3>
 				{normalizedName && !rulesFile.isLoading && (
 					<p className='text-xs text-muted-foreground'>
-						{groupSpecificRules
-							? <LocalizedText text={"This group has specific rules in RULES.md."} />
-							: <LocalizedText text={"Add a conditional block to RULES.md to give this group specific rules."} />}
+						{groupSpecificRules ? (
+							<LocalizedText text={t('This group has specific rules in RULES.md.')} />
+						) : (
+							<LocalizedText
+								text={t('Add a conditional block to RULES.md to give this group specific rules.')}
+							/>
+						)}
 					</p>
 				)}
 			</div>
 			{!normalizedName ? (
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Enter a group name to generate a snippet."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('Enter a group name to generate a snippet.')} />
+				</p>
 			) : rulesFile.isLoading ? (
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Loading RULES.md..."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('Loading RULES.md...')} />
+				</p>
 			) : snippet ? (
 				<div className='relative min-w-0 rounded-md bg-muted p-3 pr-12'>
 					<pre className='whitespace-pre-wrap break-words text-xs [overflow-wrap:anywhere]'>
@@ -1335,7 +1388,7 @@ export function ConditionalRulesHelp({ groupName }: { groupName: string }) {
 						variant='ghost'
 						size='icon-sm'
 						className='absolute right-2 top-2'
-						aria-label={t("Copy conditional rules snippet")}
+						aria-label={t('Copy conditional rules snippet')}
 						onClick={() => void copy(snippet)}
 					>
 						{isCopied ? <Check className='size-3.5' /> : <Copy className='size-3.5' />}
@@ -1377,7 +1430,7 @@ export function UserGroupSemanticLayerMode({
 		<div className='flex flex-col gap-2'>
 			<SettingsControlRow
 				id={selectId}
-				label={t("Semantic layer")}
+				label={t('Semantic layer')}
 				description={description}
 				className='flex-col items-stretch gap-3 rounded-lg border p-4 sm:flex-row sm:items-center'
 				control={
@@ -1396,7 +1449,9 @@ export function UserGroupSemanticLayerMode({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value='project-default'><LocalizedText text={"Project default ("} />{SEMANTIC_LAYER_MODE_DETAILS[projectMode].label})
+							<SelectItem value='project-default'>
+								<LocalizedText text={t('Project default (')} />
+								{SEMANTIC_LAYER_MODE_DETAILS[projectMode].label})
 							</SelectItem>
 							{SEMANTIC_LAYER_MODES.map((mode) => (
 								<SelectItem key={mode} value={mode}>
@@ -1409,15 +1464,35 @@ export function UserGroupSemanticLayerMode({
 			/>
 			{isConfigured &&
 				(isDefaultGroup ? (
-					<p className='rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground'><LocalizedText text={"Applies to everyone. Access explicitly enabled here cannot be removed by another group. Keep Project default to let custom groups control semantic access."} /></p>
+					<p className='rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground'>
+						<LocalizedText
+							text={t(
+								'Applies to everyone. Access explicitly enabled here cannot be removed by another group. Keep Project default to let custom groups control semantic access.',
+							)}
+						/>
+					</p>
 				) : (
 					<div className='rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground' aria-live='polite'>
-						<p><LocalizedText text={"Baseline for members of this group:"} />{' '}
+						<p>
+							<LocalizedText text={t('Baseline for members of this group:')} />{' '}
 							<span className='font-medium text-foreground'>
 								{SEMANTIC_LAYER_MODE_DETAILS[combinedMode].label}
-							</span><LocalizedText text={". Other group memberships can broaden this access."} /></p>
-						<p className='mt-1'><LocalizedText text={"Semantic queries: "} />{capabilities.semanticQueries ? <LocalizedText text={"Allowed"} /> : <LocalizedText text={"Blocked"} />}<LocalizedText text={" · Warehouse SQL:"} />{' '}
-							{capabilities.warehouseSql ? <LocalizedText text={"Allowed"} /> : <LocalizedText text={"Blocked"} />}
+							</span>
+							<LocalizedText text={t('. Other group memberships can broaden this access.')} />
+						</p>
+						<p className='mt-1'>
+							<LocalizedText text={t('Semantic queries: ')} />
+							{capabilities.semanticQueries ? (
+								<LocalizedText text={t('Allowed')} />
+							) : (
+								<LocalizedText text={t('Blocked')} />
+							)}
+							<LocalizedText text={t(' · Warehouse SQL:')} />{' '}
+							{capabilities.warehouseSql ? (
+								<LocalizedText text={t('Allowed')} />
+							) : (
+								<LocalizedText text={t('Blocked')} />
+							)}
 						</p>
 					</div>
 				))}
@@ -1623,18 +1698,26 @@ function UserGroupFeatures({
 		<div className='flex flex-col gap-6'>
 			<div className='flex flex-col gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Allowed features"} /></h3>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Choose which product features this group can use."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={t('Allowed features')} />
+					</h3>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('Choose which product features this group can use.')} />
+					</p>
 				</div>
 				{allUsersFeatureGrantsState !== 'ready' && (
 					<div className='flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2'>
 						<p className='text-sm text-muted-foreground'>
-							{allUsersFeatureGrantsState === 'loading'
-								? <LocalizedText text={"Loading All Users feature access..."} />
-								: <LocalizedText text={"Failed to load All Users feature access."} />}
+							{allUsersFeatureGrantsState === 'loading' ? (
+								<LocalizedText text={t('Loading All Users feature access...')} />
+							) : (
+								<LocalizedText text={t('Failed to load All Users feature access.')} />
+							)}
 						</p>
 						{allUsersFeatureGrantsState === 'error' && (
-							<Button type='button' size='sm' variant='outline' onClick={onRetryAllUsersFeatureGrants}><LocalizedText text={"Retry"} /></Button>
+							<Button type='button' size='sm' variant='outline' onClick={onRetryAllUsersFeatureGrants}>
+								<LocalizedText text={t('Retry')} />
+							</Button>
 						)}
 					</div>
 				)}
@@ -1680,16 +1763,24 @@ function UserGroupFeatures({
 
 			<div className='flex flex-col gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Tool call density"} /></h3>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Set how tool calls appear for this group."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={t('Tool call density')} />
+					</h3>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('Set how tool calls appear for this group.')} />
+					</p>
 				</div>
 				<div className='flex items-center justify-between gap-4 rounded-lg border p-3'>
 					<div>
-						<p className='text-sm font-medium'><LocalizedText text={"Default density"} /></p>
+						<p className='text-sm font-medium'>
+							<LocalizedText text={t('Default density')} />
+						</p>
 						<p className='text-xs text-muted-foreground'>
-							{toolCallDensityPolicy.canChange
-								? <LocalizedText text={"Members start with this setting."} />
-								: <LocalizedText text={"Members always use this setting."} />}
+							{toolCallDensityPolicy.canChange ? (
+								<LocalizedText text={t('Members start with this setting.')} />
+							) : (
+								<LocalizedText text={t('Members always use this setting.')} />
+							)}
 						</p>
 					</div>
 					<ToolCallDensitySlider
@@ -1701,8 +1792,8 @@ function UserGroupFeatures({
 				</div>
 				<UserGroupSwitchRow
 					id='user-group-density-can-change'
-					label={t("Let users choose")}
-					description={t("Members can override the default in their account settings.")}
+					label={t('Let users choose')}
+					description={t('Members can override the default in their account settings.')}
 					checked={toolCallDensityPolicy.canChange}
 					onCheckedChange={(canChange) =>
 						onToolCallDensityPolicyChange({ ...toolCallDensityPolicy, canChange })

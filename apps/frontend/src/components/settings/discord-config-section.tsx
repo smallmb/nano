@@ -113,7 +113,7 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 
 	if (!isAdmin) {
 		return (
-			<SettingsCard title={t("Connection")} description={t("Your Discord bot credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Discord bot credentials')}>
 				{projectConfig ? (
 					<DiscordConnectionDetails
 						applicationId={projectConfig.applicationId}
@@ -123,7 +123,9 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 						respondToChannelIds={projectConfig.respondToChannelIds}
 					/>
 				) : (
-					<p className='text-sm text-muted-foreground'><LocalizedText text={"No Discord integration configured. Contact an admin to set it up."} /></p>
+					<p className='text-sm text-muted-foreground'>
+						<LocalizedText text={t('No Discord integration configured. Contact an admin to set it up.')} />
+					</p>
 				)}
 			</SettingsCard>
 		);
@@ -151,7 +153,7 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 
 	return (
 		<div className='flex flex-col gap-6'>
-			<SettingsCard title={t("Connection")} description={t("Your Discord bot credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Discord bot credentials')}>
 				<div className='flex items-center gap-4'>
 					<div className='flex-1'>
 						<DiscordConnectionDetails
@@ -166,7 +168,7 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 						<Button
 							variant='ghost'
 							size='icon-sm'
-							aria-label={t("Edit Discord configuration")}
+							aria-label={t('Edit Discord configuration')}
 							onClick={handleStartEditing}
 						>
 							<Pencil className='size-3 text-muted-foreground' />
@@ -174,7 +176,7 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 						<Button
 							variant='ghost'
 							size='icon-sm'
-							aria-label={t("Delete Discord configuration")}
+							aria-label={t('Delete Discord configuration')}
 							onClick={handleDelete}
 							disabled={deleteDiscordConfig.isPending}
 						>
@@ -185,13 +187,17 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 			</SettingsCard>
 
 			<SettingsCard
-				title={t("Add to your server")}
-				description={t("Invite the bot to a Discord server you manage, then mention it or send it a direct message")}
+				title={t('Add to your server')}
+				description={t(
+					'Invite the bot to a Discord server you manage, then mention it or send it a direct message',
+				)}
 			>
 				<div className='flex flex-col gap-3'>
 					<Button asChild variant='secondary' className='w-fit'>
 						<a href={inviteUrl} target='_blank' rel='noreferrer'>
-							<ExternalLink className='size-4' /><LocalizedText text={"Add to Discord"} /></a>
+							<ExternalLink className='size-4' />
+							<LocalizedText text={t('Add to Discord')} />
+						</a>
 					</Button>
 					<CopyableUrl url={inviteUrl} />
 				</div>
@@ -199,24 +205,30 @@ export function DiscordConfigSection({ isAdmin, onCancelSetup }: DiscordConfigSe
 
 			{webhookUrl && (
 				<SettingsCard
-					title={t("Interactions Endpoint URL")}
-					description={t("Set this URL in your Discord application general information to enable the Stop button")}
+					title={t('Interactions Endpoint URL')}
+					description={t(
+						'Set this URL in your Discord application general information to enable the Stop button',
+					)}
 				>
 					<CopyableUrl url={webhookUrl} />
 				</SettingsCard>
 			)}
 
-			<SettingsCard title={t("Settings")} description={t("Configure how the Discord bot behaves")}>
+			<SettingsCard title={t('Settings')} description={t('Configure how the Discord bot behaves')}>
 				<div className='grid gap-2'>
-					<label className='text-sm font-medium text-foreground'><LocalizedText text={"Model"} /></label>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"The model used to answer questions asked in Discord."} /></p>
+					<label className='text-sm font-medium text-foreground'>
+						<LocalizedText text={t('Model')} />
+					</label>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('The model used to answer questions asked in Discord.')} />
+					</p>
 					{hasMultipleModels ? (
 						<Select
 							value={selectedModel ? llmModelValue(selectedModel) : undefined}
 							onValueChange={handleModelChange}
 							disabled={updateDiscordModel.isPending}
 						>
-							<SelectTrigger className='w-full' aria-label={t("Model")}>
+							<SelectTrigger className='w-full' aria-label={t('Model')}>
 								<SelectValue>
 									{selectedModel && (
 										<div className='flex items-center gap-2'>
@@ -283,15 +295,39 @@ function DiscordConnectionDetails({
 	mentionRoleIds: string[];
 	respondToChannelIds: string[];
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='grid gap-1'>
-			<span className='text-sm font-medium text-foreground'><LocalizedText text={"Discord Bot"} /></span>
-			<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Application ID: "} />{applicationId}</span>
-			<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Public key: "} />{publicKey}</span>
-			<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Bot token: "} />{botTokenPreview}</span>
-			<span className='text-xs text-muted-foreground'><LocalizedText text={"Trigger roles: "} />{mentionRoleIds.length > 0 ? mentionRoleIds.join(', ') : <LocalizedText text={"Any"} />}
+			<span className='text-sm font-medium text-foreground'>
+				<LocalizedText text={translateVisible('Discord Bot')} />
 			</span>
-			<span className='text-xs text-muted-foreground'><LocalizedText text={"Respond to channels: "} />{respondToChannelIds.length > 0 ? respondToChannelIds.join(', ') : <LocalizedText text={"All"} />}
+			<span className='text-xs font-mono text-muted-foreground'>
+				<LocalizedText text={translateVisible('Application ID: ')} />
+				{applicationId}
+			</span>
+			<span className='text-xs font-mono text-muted-foreground'>
+				<LocalizedText text={translateVisible('Public key: ')} />
+				{publicKey}
+			</span>
+			<span className='text-xs font-mono text-muted-foreground'>
+				<LocalizedText text={translateVisible('Bot token: ')} />
+				{botTokenPreview}
+			</span>
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Trigger roles: ')} />
+				{mentionRoleIds.length > 0 ? (
+					mentionRoleIds.join(', ')
+				) : (
+					<LocalizedText text={translateVisible('Any')} />
+				)}
+			</span>
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Respond to channels: ')} />
+				{respondToChannelIds.length > 0 ? (
+					respondToChannelIds.join(', ')
+				) : (
+					<LocalizedText text={translateVisible('All')} />
+				)}
 			</span>
 		</div>
 	);

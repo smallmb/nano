@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { ChevronRight, Lock, Users } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useDndContext, useDroppable } from '@dnd-kit/core';
@@ -8,12 +9,13 @@ import { cn } from '@/lib/utils';
 export type BreadcrumbNode = { id: string | null; name: string; isPrivate?: boolean; isTeam?: boolean };
 
 export function FolderBreadcrumb({ path, rootIcon }: { path: BreadcrumbNode[]; rootIcon: LucideIcon }) {
+	const { t: translateVisible } = useLocale();
 	const root = path[0];
 	const rest = path.slice(1);
 	const rootIsLast = rest.length === 0;
 
 	return (
-		<nav aria-label='Folder navigation' className='flex items-center gap-0.5 min-w-0'>
+		<nav aria-label={translateVisible('Folder navigation')} className='flex items-center gap-0.5 min-w-0'>
 			<span className='shrink-0 flex items-center gap-0.5'>
 				<DroppableCrumb node={root} isLast={rootIsLast} rootIcon={rootIcon} />
 				{!rootIsLast && <ChevronRight className='size-3.5 text-muted-foreground/50 shrink-0' />}

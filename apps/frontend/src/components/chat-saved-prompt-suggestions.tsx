@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SavedPrompt } from '@nao/backend/saved-prompts';
 import {
@@ -11,6 +12,7 @@ import { pickUniqueFrom } from '@/lib/random';
 const SHOW_DURATION = 8_000;
 
 export function SavedPromptSuggestions({ projectId }: { projectId?: string }) {
+	const { t: translateVisible } = useLocale();
 	const { data: savedPrompts } = useSavedPromptsQuery(projectId);
 	const { displayedPrompts, animationKey, hidePrompts, pause, resume } = usePromptRotation(savedPrompts, 3);
 	const suggestions = useMemo(
@@ -21,7 +23,7 @@ export function SavedPromptSuggestions({ projectId }: { projectId?: string }) {
 	return (
 		<PromptSuggestions
 			key={animationKey}
-			title='Suggested ideas based on your data set'
+			title={translateVisible('Suggested ideas based on your data set')}
 			suggestions={suggestions}
 			isFadingOut={hidePrompts}
 			className='max-w-3xl mx-auto'

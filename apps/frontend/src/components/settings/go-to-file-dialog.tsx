@@ -43,14 +43,15 @@ export function GoToFileDialog() {
 	}
 
 	return (
-		<CommandDialog open={isOpen} onOpenChange={handleOpenChange} shouldFilter={false} loop title={t("Go to file")}>
-			<CommandInput placeholder={t("Search files by name...")} value={query} onValueChange={setQuery} />
+		<CommandDialog open={isOpen} onOpenChange={handleOpenChange} shouldFilter={false} loop title={t('Go to file')}>
+			<CommandInput placeholder={t('Search files by name...')} value={query} onValueChange={setQuery} />
 			{isOpen && <MatchingFiles query={query} onSelect={handleSelect} />}
 		</CommandDialog>
 	);
 }
 
 function MatchingFiles({ query, onSelect }: { query: string; onSelect: (path: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	const fileTree = useContextFileTree();
 	const filePaths = useMemo(() => collectFilePaths(fileTree.entries), [fileTree.entries]);
 	const shownPaths = useMemo(() => rankPathsByQuery(filePaths, query).slice(0, MAX_SHOWN_FILES), [filePaths, query]);
@@ -63,12 +64,18 @@ function MatchingFiles({ query, onSelect }: { query: string; onSelect: (path: st
 		);
 	}
 	if (fileTree.isError) {
-		return <p className='py-6 text-center text-sm text-muted-foreground'><LocalizedText text={"Failed to load files."} /></p>;
+		return (
+			<p className='py-6 text-center text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Failed to load files.')} />
+			</p>
+		);
 	}
 
 	return (
 		<CommandList>
-			<CommandEmpty><LocalizedText text={"No matching files."} /></CommandEmpty>
+			<CommandEmpty>
+				<LocalizedText text={translateVisible('No matching files.')} />
+			</CommandEmpty>
 			{shownPaths.length > 0 && (
 				<CommandGroup>
 					{shownPaths.map((path) => (

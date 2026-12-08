@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { Pencil, Check, Copy, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Message } from 'prompt-mentions';
@@ -190,6 +191,7 @@ export const UserMessageBubble = memo(({ message }: { message: UIMessage }) => {
 });
 
 export const UserMessage = memo(({ message }: { message: UIMessage }) => {
+	const { t: translateVisible } = useLocale();
 	const { isRunning, editMessage, resendMessage, switchMessageVersion } = useAgentContext();
 	const { isCopied, copy } = useCopyToClipboard();
 	const isEditing = useIsEditingMessage(message.id);
@@ -242,35 +244,35 @@ export const UserMessage = memo(({ message }: { message: UIMessage }) => {
 					)}
 				>
 					{message.createdAt && <MessageTimestamp createdAt={message.createdAt} />}
-					<SimpleTooltip content='Resend'>
+					<SimpleTooltip content={translateVisible('Resend')}>
 						<Button
 							variant='ghost-muted'
 							size='icon-sm'
 							className='hover:rounded-full'
-							aria-label='Resend'
+							aria-label={translateVisible('Resend')}
 							disabled={isRunning}
 							onClick={() => resendMessage({ messageId: message.id })}
 						>
 							<RotateCcw />
 						</Button>
 					</SimpleTooltip>
-					<SimpleTooltip content='Edit'>
+					<SimpleTooltip content={translateVisible('Edit')}>
 						<Button
 							variant='ghost-muted'
 							size='icon-sm'
 							className='hover:rounded-full'
-							aria-label='Edit'
+							aria-label={translateVisible('Edit')}
 							onClick={() => editedMessageIdStore.setEditingId(message.id)}
 						>
 							<Pencil />
 						</Button>
 					</SimpleTooltip>
-					<SimpleTooltip content='Copy'>
+					<SimpleTooltip content={translateVisible('Copy')}>
 						<Button
 							variant='ghost-muted'
 							size='icon-sm'
 							className='hover:rounded-full'
-							aria-label='Copy'
+							aria-label={translateVisible('Copy')}
 							onClick={() => copy(quoteCitationTokens(getMessageText(message), message.citations ?? []))}
 						>
 							{isCopied ? <Check className='size-4' /> : <Copy />}
@@ -308,6 +310,7 @@ function MessageVersionNav({
 	disabled: boolean;
 	onSwitch: (messageId: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { currentVersion, totalVersions, versionIds } = versionInfo;
 	const goToPrevious = () => onSwitch(versionIds[currentVersion - 2]);
 	const goToNext = () => onSwitch(versionIds[currentVersion]);
@@ -318,7 +321,7 @@ function MessageVersionNav({
 				variant='ghost-muted'
 				size='icon-sm'
 				className='hover:rounded-full size-6'
-				aria-label='Previous version'
+				aria-label={translateVisible('Previous version')}
 				disabled={disabled || currentVersion <= 1}
 				onClick={goToPrevious}
 			>
@@ -331,7 +334,7 @@ function MessageVersionNav({
 				variant='ghost-muted'
 				size='icon-sm'
 				className='hover:rounded-full size-6'
-				aria-label='Next version'
+				aria-label={translateVisible('Next version')}
 				disabled={disabled || currentVersion >= totalVersions}
 				onClick={goToNext}
 			>

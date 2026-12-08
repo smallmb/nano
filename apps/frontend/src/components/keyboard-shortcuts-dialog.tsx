@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Kbd } from '@/components/ui/kbd';
 import { SHORTCUTS } from '@/lib/keyboard-shortcuts';
@@ -8,15 +9,20 @@ type KeyboardShortcutsDialogProps = {
 };
 
 export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcutsDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const groups = Array.from(new Set(SHORTCUTS.map((entry) => entry.group)));
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle>Keyboard shortcuts</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Keyboard shortcuts')} />
+					</DialogTitle>
 					<DialogDescription className='sr-only'>
-						List of available keyboard shortcuts and their key combinations.
+						<LocalizedText
+							text={translateVisible('List of available keyboard shortcuts and their key combinations.')}
+						/>
 					</DialogDescription>
 				</DialogHeader>
 				<div className='space-y-5'>

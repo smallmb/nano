@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, TerminalSquare, XCircle } from 'lucide-react';
@@ -31,6 +32,7 @@ function buildCallbackUrl(port: number, params: Record<string, string>): string 
 }
 
 function CliLogin() {
+	const { t: translateVisible } = useLocale();
 	const { port, state } = Route.useSearch();
 	const callbackPort = parseCallbackPort(port);
 
@@ -58,7 +60,9 @@ function CliLogin() {
 	if (!callbackPort || !state) {
 		return (
 			<CenteredCard>
-				<ErrorMessage message='Invalid CLI login request: missing or invalid port or state parameter.' />
+				<ErrorMessage
+					message={translateVisible('Invalid CLI login request: missing or invalid port or state parameter.')}
+				/>
 			</CenteredCard>
 		);
 	}
@@ -74,11 +78,17 @@ function CliLogin() {
 						<XCircle className='size-10 text-muted-foreground' />
 					)}
 					<div className='space-y-2'>
-						<h2 className='text-lg font-semibold'>{accepted ? 'CLI authorized' : 'Access denied'}</h2>
+						<h2 className='text-lg font-semibold'>
+							<LocalizedText text={translateVisible(accepted ? 'CLI authorized' : 'Access denied')} />
+						</h2>
 						<p className='text-sm text-muted-foreground'>
-							{accepted
-								? 'You can close this window and return to your terminal.'
-								: 'You have denied the nao CLI access to your account. You can close this window.'}
+							<LocalizedText
+								text={translateVisible(
+									accepted
+										? 'You can close this window and return to your terminal.'
+										: 'You have denied the nao CLI access to your account. You can close this window.',
+								)}
+							/>
 						</p>
 					</div>
 				</div>
@@ -92,16 +102,25 @@ function CliLogin() {
 				<CardHeader>
 					<CardTitle className='flex items-center gap-2'>
 						<TerminalSquare className='size-5' />
-						Authorize nao CLI
+						<LocalizedText text={translateVisible('Authorize nao CLI')} />
 					</CardTitle>
 					<CardDescription>
-						The nao CLI on this computer is requesting access to your nao account.
+						<LocalizedText
+							text={translateVisible(
+								'The nao CLI on this computer is requesting access to your nao account.',
+							)}
+						/>
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<p className='text-xs text-muted-foreground'>
-						Only continue if you started this login from your own terminal, for example by running{' '}
-						<code className='font-mono'>nao login</code> or <code className='font-mono'>nao test</code>.
+						<LocalizedText
+							text={translateVisible(
+								'Only continue if you started this login from your own terminal, for example by running',
+							)}
+						/>{' '}
+						<code className='font-mono'>nao login</code> <LocalizedText text={translateVisible(' or ')} />
+						<code className='font-mono'>nao test</code>.
 					</p>
 					{decision.isError && (
 						<div className='mt-3'>
@@ -111,14 +130,14 @@ function CliLogin() {
 				</CardContent>
 				<CardFooter className='flex justify-end gap-2'>
 					<Button variant='outline' onClick={() => decision.mutate(false)} disabled={decision.isPending}>
-						Deny
+						<LocalizedText text={translateVisible('Deny')} />
 					</Button>
 					<Button
 						variant='primary-gradient'
 						onClick={() => decision.mutate(true)}
 						isLoading={decision.isPending}
 					>
-						Authorize
+						<LocalizedText text={translateVisible('Authorize')} />
 					</Button>
 				</CardFooter>
 			</Card>
@@ -127,11 +146,14 @@ function CliLogin() {
 }
 
 function CenteredCard({ children }: { children: React.ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='mx-auto w-full max-w-md p-8 my-auto'>
 			<div className='flex flex-col items-center gap-8 mb-10 pb-2'>
 				<NaoLogo className='w-20 h-auto text-foreground' />
-				<h1 className='font-borna text-2xl font-medium text-center'>Connect the CLI</h1>
+				<h1 className='font-borna text-2xl font-medium text-center'>
+					<LocalizedText text={translateVisible('Connect the CLI')} />
+				</h1>
 			</div>
 			{children}
 		</div>

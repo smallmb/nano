@@ -102,7 +102,7 @@ export function MattermostConfigSection({ isAdmin, onCancelSetup }: MattermostCo
 
 	if (!isAdmin) {
 		return (
-			<SettingsCard title={t("Connection")} description={t("Your Mattermost bot credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Mattermost bot credentials')}>
 				{projectConfig ? (
 					<MattermostConnectionDetails
 						baseUrl={projectConfig.baseUrl}
@@ -110,7 +110,11 @@ export function MattermostConfigSection({ isAdmin, onCancelSetup }: MattermostCo
 						interactiveButtonsEnabled={projectConfig.interactiveButtonsEnabled}
 					/>
 				) : (
-					<p className='text-sm text-muted-foreground'><LocalizedText text={"No Mattermost integration configured. Contact an admin to set it up."} /></p>
+					<p className='text-sm text-muted-foreground'>
+						<LocalizedText
+							text={t('No Mattermost integration configured. Contact an admin to set it up.')}
+						/>
+					</p>
 				)}
 			</SettingsCard>
 		);
@@ -134,7 +138,7 @@ export function MattermostConfigSection({ isAdmin, onCancelSetup }: MattermostCo
 
 	return (
 		<div className='flex flex-col gap-6'>
-			<SettingsCard title={t("Connection")} description={t("Your Mattermost bot credentials")}>
+			<SettingsCard title={t('Connection')} description={t('Your Mattermost bot credentials')}>
 				<div className='flex items-center gap-4'>
 					<div className='flex-1'>
 						<MattermostConnectionDetails
@@ -159,10 +163,14 @@ export function MattermostConfigSection({ isAdmin, onCancelSetup }: MattermostCo
 				</div>
 			</SettingsCard>
 
-			<SettingsCard title={t("Settings")} description={t("Configure how the Mattermost bot behaves")}>
+			<SettingsCard title={t('Settings')} description={t('Configure how the Mattermost bot behaves')}>
 				<div className='grid gap-2'>
-					<label className='text-sm font-medium text-foreground'><LocalizedText text={"Model"} /></label>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"The model used to answer questions asked in Mattermost."} /></p>
+					<label className='text-sm font-medium text-foreground'>
+						<LocalizedText text={t('Model')} />
+					</label>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('The model used to answer questions asked in Mattermost.')} />
+					</p>
 					{hasMultipleModels ? (
 						<Select
 							value={selectedModel ? llmModelValue(selectedModel) : undefined}
@@ -232,12 +240,27 @@ function MattermostConnectionDetails({
 	botTokenPreview: string;
 	interactiveButtonsEnabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='grid gap-1'>
-			<span className='text-sm font-medium text-foreground'><LocalizedText text={"Mattermost Bot"} /></span>
-			<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Server URL: "} />{baseUrl}</span>
-			<span className='text-xs font-mono text-muted-foreground'><LocalizedText text={"Bot Token: "} />{botTokenPreview}</span>
-			<span className='text-xs text-muted-foreground'><LocalizedText text={"Interactive buttons: "} />{interactiveButtonsEnabled ? <LocalizedText text={"Enabled"} /> : <LocalizedText text={"Disabled"} />}
+			<span className='text-sm font-medium text-foreground'>
+				<LocalizedText text={translateVisible('Mattermost Bot')} />
+			</span>
+			<span className='text-xs font-mono text-muted-foreground'>
+				<LocalizedText text={translateVisible('Server URL: ')} />
+				{baseUrl}
+			</span>
+			<span className='text-xs font-mono text-muted-foreground'>
+				<LocalizedText text={translateVisible('Bot Token: ')} />
+				{botTokenPreview}
+			</span>
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Interactive buttons: ')} />
+				{interactiveButtonsEnabled ? (
+					<LocalizedText text={translateVisible('Enabled')} />
+				) : (
+					<LocalizedText text={translateVisible('Disabled')} />
+				)}
 			</span>
 		</div>
 	);

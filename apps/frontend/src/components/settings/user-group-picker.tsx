@@ -87,17 +87,23 @@ export function UserGroupPicker({
 
 	return (
 		<div className='flex flex-col gap-2'>
-			<label className='text-sm font-medium'><LocalizedText text={"Groups"} /></label>
+			<label className='text-sm font-medium'>
+				<LocalizedText text={t('Groups')} />
+			</label>
 			<UserGroupTokenField
 				tokens={tokens}
 				triggerLabel={triggerLabel}
-				placeholder={selectedGroups.length < selectableGroups.length ? t("Add groups") : ''}
+				placeholder={selectedGroups.length < selectableGroups.length ? t('Add groups') : ''}
 				disabled={loading}
 			>
 				{menuContent}
 			</UserGroupTokenField>
 			<p className='px-4 text-xs text-muted-foreground'>
-				{loading ? <LocalizedText text={"Loading groups..."} /> : `${defaultGroupName} is added automatically.`}
+				{loading ? (
+					<LocalizedText text={t('Loading groups...')} />
+				) : (
+					`${defaultGroupName} is added automatically.`
+				)}
 			</p>
 		</div>
 	);
@@ -114,10 +120,13 @@ function GroupMenuContent({
 	selectedGroupIds: string[];
 	onToggleGroup: (groupId: string, selected: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenuContent align='start' className='max-h-64 min-w-56'>
 			<DropdownMenuCheckboxItem checked disabled>
-				{defaultGroupName}<LocalizedText text={" (automatic)"} /></DropdownMenuCheckboxItem>
+				{defaultGroupName}
+				<LocalizedText text={translateVisible(' (automatic)')} />
+			</DropdownMenuCheckboxItem>
 			{selectableGroups.map((group) => (
 				<DropdownMenuCheckboxItem
 					key={group.id}

@@ -48,7 +48,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useCanSeeAdvancedSettings } from '@/hooks/use-can-see-advanced-settings';
 import { useUnreadAutomationRunCount, useUnreadCount } from '@/queries/use-notifications';
 import { useSession } from '@/lib/auth-client';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 
 const SIDEBAR_TRANSITION_STYLE: React.CSSProperties = {
 	transitionDuration: `${SIDE_PANEL_ANIMATION_DURATION}ms`,
@@ -441,7 +441,12 @@ function SidebarNav({
 						t('No chats shared with you.')
 					) : isTrial ? (
 						<>
-							{username && <span className='mb-3 block'>Welcome to nao, {capitalize(username)}!</span>}
+							{username && (
+								<span className='mb-3 block'>
+									<LocalizedText text={t('Welcome to nao, ')} />
+									{capitalize(username)}!
+								</span>
+							)}
 							<span className='block'>
 								{t('Your chat history will appear here.')}
 								<br />

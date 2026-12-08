@@ -45,13 +45,18 @@ export function SyncedRepos({ selectedPath, hasUnsavedFileChanges, onViewDiff, o
 
 	return (
 		<ChangesSection
-			title={t("Synced repos")}
+			title={t('Synced repos')}
 			count={repos.data.length}
 			isDefaultOpen={source !== null}
 			actions={
-				<span title={t("Read-only here: change them in their repository")} className='px-1 text-muted-foreground'>
+				<span
+					title={t('Read-only here: change them in their repository')}
+					className='px-1 text-muted-foreground'
+				>
 					<Lock className='size-3' />
-					<span className='sr-only'><LocalizedText text={"Read-only"} /></span>
+					<span className='sr-only'>
+						<LocalizedText text={t('Read-only')} />
+					</span>
 				</span>
 			}
 		>
@@ -110,7 +115,10 @@ function SyncedRepoRow({
 		<>
 			<div className='flex h-7 min-w-0 items-center gap-1 pr-2 pl-1.5 text-xs'>
 				<FolderGit2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
-				<span className='min-w-0 flex-1 truncate font-medium' title={formatLocaleText(translateSettingsTemplate, "repos/{0}", [name])}>
+				<span
+					className='min-w-0 flex-1 truncate font-medium'
+					title={formatLocaleText(translateSettingsTemplate, 'repos/{0}', [name])}
+				>
 					{name}
 				</span>
 				{pickedBranch && (
@@ -156,13 +164,18 @@ function RepoBranchPicker({
 						'h-6 max-w-full min-w-0 shrink gap-1 px-1.5 text-[11px] font-normal text-muted-foreground hover:text-foreground',
 						pickedBranch && 'text-foreground',
 					)}
-					aria-label={formatLocaleText(translateSettingsText, "Branch of {0}: {1}", [repo, pickedBranch ?? productionBranch ?? translateSettingsText("default")])}
+					aria-label={formatLocaleText(translateSettingsText, 'Branch of {0}: {1}', [
+						repo,
+						pickedBranch ?? productionBranch ?? translateSettingsText('default'),
+					])}
 					disabled={disabledReason !== null}
 					title={
 						disabledReason ??
 						(pickedBranch
-							? formatLocaleText(translateSettingsText, "Compared with {0} in production", [productionBranch ?? translateSettingsText("the default branch")])
-							: translateSettingsText("Production"))
+							? formatLocaleText(translateSettingsText, 'Compared with {0} in production', [
+									productionBranch ?? translateSettingsText('the default branch'),
+								])
+							: translateSettingsText('Production'))
 					}
 				>
 					<GitBranch className='size-3 shrink-0' />
@@ -204,7 +217,7 @@ function PickedBranchActions({ source, onOpenTests }: { source: UpstreamTestSour
 			<Button
 				variant='ghost-muted'
 				size='icon-xs'
-				aria-label={t("Pull the latest commit")}
+				aria-label={t('Pull the latest commit')}
 				title={describePullButton(source.branch, upstreamChanges.data?.commit)}
 				disabled={upstreamChanges.isFetching}
 				onClick={() => void refreshBranch(source)}
@@ -212,7 +225,7 @@ function PickedBranchActions({ source, onOpenTests }: { source: UpstreamTestSour
 				<RefreshCw className={cn(upstreamChanges.isFetching && 'animate-spin')} />
 			</Button>
 			<TestStatusButton
-				label={t("Test this branch")}
+				label={t('Test this branch')}
 				result={latestRun}
 				disabled={!upstreamChanges.data?.changes.length}
 				onClick={onOpenTests}
@@ -222,7 +235,7 @@ function PickedBranchActions({ source, onOpenTests }: { source: UpstreamTestSour
 					href={reviewRequest.url}
 					target='_blank'
 					rel='noopener noreferrer'
-					title={t("Open the pull request of this branch")}
+					title={t('Open the pull request of this branch')}
 					className='flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11px] transition-colors hover:bg-muted'
 				>
 					<GitPullRequest className='size-3 text-emerald-600 dark:text-emerald-400' />
@@ -242,9 +255,14 @@ function UpstreamBranchChanges({
 	selectedPath: string | null;
 	onViewDiff: (path: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const upstreamChanges = useUpstreamChanges(source);
 	if (upstreamChanges.isLoading) {
-		return <SectionNote><LocalizedText text={"Syncing the branch…"} /></SectionNote>;
+		return (
+			<SectionNote>
+				<LocalizedText text={translateVisible('Syncing the branch…')} />
+			</SectionNote>
+		);
 	}
 	if (upstreamChanges.isError) {
 		return (
@@ -254,14 +272,20 @@ function UpstreamBranchChanges({
 					type='button'
 					className='cursor-pointer text-foreground hover:underline'
 					onClick={() => upstreamChanges.refetch()}
-				><LocalizedText text={"Retry"} /></button>
+				>
+					<LocalizedText text={translateVisible('Retry')} />
+				</button>
 			</SectionNote>
 		);
 	}
 
 	const changes = upstreamChanges.data?.changes ?? [];
 	if (changes.length === 0) {
-		return <SectionNote><LocalizedText text={"No changes vs production"} /></SectionNote>;
+		return (
+			<SectionNote>
+				<LocalizedText text={translateVisible('No changes vs production')} />
+			</SectionNote>
+		);
 	}
 	return (
 		<div className='flex flex-col'>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Download, Loader2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { McpAppHeader } from './mcp-app-header';
@@ -126,6 +127,7 @@ function StoryBody({
 }
 
 function StoryDownloadButton({ onDownload }: { onDownload: (format: DownloadFormat) => Promise<void> }) {
+	const { t: translateVisible } = useLocale();
 	const [isDownloading, setIsDownloading] = useState(false);
 
 	const handleSelect = async (format: DownloadFormat) => {
@@ -142,12 +144,18 @@ function StoryDownloadButton({ onDownload }: { onDownload: (format: DownloadForm
 			<DropdownMenuTrigger asChild>
 				<Button variant='outline' size='sm' className='gap-1.5' disabled={isDownloading}>
 					{isDownloading ? <Loader2 className='size-3.5 animate-spin' /> : <Download className='size-3.5' />}
-					<span className='hidden sm:inline'>Download</span>
+					<span className='hidden sm:inline'>
+						<LocalizedText text={translateVisible('Download')} />
+					</span>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end'>
-				<DropdownMenuItem onClick={() => handleSelect('pdf')}>PDF</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => handleSelect('html')}>HTML</DropdownMenuItem>
+				<DropdownMenuItem onClick={() => handleSelect('pdf')}>
+					<LocalizedText text={translateVisible('PDF')} />
+				</DropdownMenuItem>
+				<DropdownMenuItem onClick={() => handleSelect('html')}>
+					<LocalizedText text={translateVisible('HTML')} />
+				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

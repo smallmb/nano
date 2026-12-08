@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { FlaskConical, Lightbulb, ThumbsUp, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type {
@@ -61,11 +62,14 @@ export function NaoEventsSubmenu({
 	context: NaoEventTriggerContext;
 	onAdd: (eventType: NaoEventType) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenuSub>
 			<DropdownMenuSubTrigger>
 				<NaoEventsIcon />
-				<span>nao Events</span>
+				<span>
+					<LocalizedText text={translateVisible('nao Events')} />
+				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent sideOffset={6} alignOffset={-5} className='w-auto min-w-36'>
 				{NAO_EVENT_TRIGGER_OPTIONS.map((option) => {
@@ -79,7 +83,11 @@ export function NaoEventsSubmenu({
 						>
 							<option.Icon className='size-4' />
 							<span>{NAO_EVENT_LABELS[option.type]}</span>
-							{isAdded && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+							{isAdded && (
+								<span className='ml-auto text-xs text-muted-foreground'>
+									<LocalizedText text={translateVisible('Added')} />
+								</span>
+							)}
 						</DropdownMenuItem>
 					);
 				})}
@@ -175,6 +183,7 @@ function RunOutcomeTriggerRow({
 	onRemove: () => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { Icon, label } = RUN_EVENT_ROWS[eventType];
 	return (
 		<div className='grid gap-1.5 rounded-lg px-2 py-1.5'>
@@ -205,7 +214,11 @@ function RunOutcomeTriggerRow({
 			</div>
 			{!canUseRunEvents && (
 				<p className='text-xs text-muted-foreground'>
-					Only admins and context admins can run automations on test and recommendation runs.
+					<LocalizedText
+						text={translateVisible(
+							'Only admins and context admins can run automations on test and recommendation runs.',
+						)}
+					/>
 				</p>
 			)}
 		</div>

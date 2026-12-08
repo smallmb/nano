@@ -47,8 +47,8 @@ export function ProjectUsersToolbar({
 						type='search'
 						value={filters.search}
 						onChange={(event) => onFiltersChange({ ...filters, search: event.target.value })}
-						placeholder={t("Search by name or email…")}
-						aria-label={t("Search users")}
+						placeholder={t('Search by name or email…')}
+						aria-label={t('Search users')}
 						className='h-8 pl-8 text-sm'
 					/>
 				</div>
@@ -85,12 +85,16 @@ function GroupFilter({
 	const { t } = useLocale();
 	return (
 		<Select value={value} onValueChange={onChange}>
-			<SelectTrigger aria-label={t("Filter by group")} className='min-w-40 rounded-md font-normal'>
+			<SelectTrigger aria-label={t('Filter by group')} className='min-w-40 rounded-md font-normal'>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
-				<SelectItem value={ALL_GROUPS_FILTER}><LocalizedText text={"All groups"} /></SelectItem>
-				<SelectItem value={NO_CUSTOM_GROUP_FILTER}><LocalizedText text={"No custom group"} /></SelectItem>
+				<SelectItem value={ALL_GROUPS_FILTER}>
+					<LocalizedText text={t('All groups')} />
+				</SelectItem>
+				<SelectItem value={NO_CUSTOM_GROUP_FILTER}>
+					<LocalizedText text={t('No custom group')} />
+				</SelectItem>
 				{customGroups.length > 0 && <SelectSeparator />}
 				{customGroups.map((group) => (
 					<SelectItem key={group.id} value={group.id}>
@@ -123,27 +127,34 @@ function BulkGroupActions({
 	return (
 		<div
 			role='toolbar'
-			aria-label={t("Bulk group actions")}
+			aria-label={t('Bulk group actions')}
 			className='flex flex-wrap items-center gap-2 rounded-md bg-muted/40 px-3 py-2'
 		>
 			<span className='text-sm font-medium'>
-				{selectedCount} {selectedCount === 1 ? <LocalizedText text={"user"} /> : <LocalizedText text={"users"} />}<LocalizedText text={" selected"} /></span>
+				{selectedCount}{' '}
+				{selectedCount === 1 ? <LocalizedText text={t('user')} /> : <LocalizedText text={t('users')} />}
+				<LocalizedText text={t(' selected')} />
+			</span>
 			<BulkGroupMenu
-				label={t("Add to group")}
+				label={t('Add to group')}
 				groups={customGroups}
 				disabled={isDisabled}
 				onSelectGroup={(groupId) => onMembershipChange(groupId, true)}
 			/>
 			<BulkGroupMenu
-				label={t("Remove from group")}
+				label={t('Remove from group')}
 				groups={customGroups}
 				disabled={isDisabled}
 				onSelectGroup={(groupId) => onMembershipChange(groupId, false)}
 			/>
 			<Button variant='ghost' size='sm' onClick={onClearSelection} disabled={isPending}>
-				<X /><LocalizedText text={"Clear selection"} /></Button>
+				<X />
+				<LocalizedText text={t('Clear selection')} />
+			</Button>
 			{customGroups.length === 0 && (
-				<span className='text-xs text-muted-foreground'><LocalizedText text={"Create a group to assign users in bulk."} /></span>
+				<span className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('Create a group to assign users in bulk.')} />
+				</span>
 			)}
 			{error && <span className='text-xs text-destructive'>{error}</span>}
 		</div>

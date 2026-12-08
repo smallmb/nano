@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Editor } from '@monaco-editor/react';
 import { validateStoryCode } from '@nao/shared/story-validation';
 import { AlertTriangle } from 'lucide-react';
@@ -180,6 +181,7 @@ export const StoryCodeView = memo(function StoryCodeView({
 });
 
 function ValidationErrorBanner({ errors }: { errors: StoryValidationError[] }) {
+	const { t: translateVisible } = useLocale();
 	const fixMessage = [
 		"I'm seeing validation errors in the story code:",
 		...errors.slice(0, 10).map((error) => `- L${error.line}: ${error.message}`),
@@ -194,7 +196,8 @@ function ValidationErrorBanner({ errors }: { errors: StoryValidationError[] }) {
 				<div className='flex items-center gap-1.5 font-medium'>
 					<AlertTriangle className='size-3.5' />
 					<span>
-						{errors.length} validation {errors.length === 1 ? 'error' : 'errors'}
+						{errors.length} <LocalizedText text={translateVisible(' validation ')} />
+						<LocalizedText text={translateVisible(errors.length === 1 ? 'error' : 'errors')} />
 					</span>
 				</div>
 				<ul className='mt-1 flex flex-col gap-0.5'>
@@ -203,7 +206,12 @@ function ValidationErrorBanner({ errors }: { errors: StoryValidationError[] }) {
 							<span className='font-mono opacity-70'>L{error.line}:</span> {error.message}
 						</li>
 					))}
-					{errors.length > 5 && <li className='opacity-70'>and {errors.length - 5} more...</li>}
+					{errors.length > 5 && (
+						<li className='opacity-70'>
+							<LocalizedText text={translateVisible('and ')} />
+							{errors.length - 5} <LocalizedText text={translateVisible(' more...')} />
+						</li>
+					)}
 				</ul>
 			</div>
 			<FixInChatButton message={fixMessage} className='shrink-0 gap-1.5' />

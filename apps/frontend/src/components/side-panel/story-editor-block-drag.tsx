@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { groupBlocksIntoGrid } from '@nao/shared/story-segments';
 import { CornerUpRight, GripVertical, Trash2 } from 'lucide-react';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -82,6 +83,7 @@ export function useStoryBlockDrag({ node, editor, getPos }: Pick<ReactNodeViewPr
 }
 
 export function StoryBlockDragGrip({ node, editor, getPos }: Pick<ReactNodeViewProps, 'node' | 'editor' | 'getPos'>) {
+	const { t: translateVisible } = useLocale();
 	const { handleDragStart, handleDragEnd } = useStoryBlockDrag({ node, editor, getPos });
 	const getOrigin = useCallback((): DragOrigin | null => {
 		const pos = getPos();
@@ -95,7 +97,7 @@ export function StoryBlockDragGrip({ node, editor, getPos }: Pick<ReactNodeViewP
 		<StoryBlockActionGrip
 			editor={editor}
 			getOrigin={getOrigin}
-			ariaLabel='Move story block'
+			ariaLabel={translateVisible('Move story block')}
 			draggable
 			onDragStart={handleDragStart}
 			onDragEnd={handleDragEnd}
@@ -124,6 +126,7 @@ export function StoryBlockActionGrip({
 	lockHandleWhileOpen?: boolean;
 	wrapperClassName?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const selectionActions = useStoryEditorSelectionActions();
 	const dragContext = useContext(StoryBlockDragContext);
 	const [open, setOpen] = useState(false);
@@ -268,12 +271,20 @@ export function StoryBlockActionGrip({
 					</TooltipTrigger>
 					<TooltipContent side='bottom' align='center' className='space-y-0.5'>
 						<div>
-							<span className='font-medium text-foreground'>Click</span>{' '}
-							<span className='text-muted-foreground'>to open menu</span>
+							<span className='font-medium text-foreground'>
+								<LocalizedText text={translateVisible('Click')} />
+							</span>{' '}
+							<span className='text-muted-foreground'>
+								<LocalizedText text={translateVisible('to open menu')} />
+							</span>
 						</div>
 						<div>
-							<span className='font-medium text-foreground'>Drag</span>{' '}
-							<span className='text-muted-foreground'>to move</span>
+							<span className='font-medium text-foreground'>
+								<LocalizedText text={translateVisible('Drag')} />
+							</span>{' '}
+							<span className='text-muted-foreground'>
+								<LocalizedText text={translateVisible('to move')} />
+							</span>
 						</div>
 					</TooltipContent>
 				</Tooltip>
@@ -299,7 +310,9 @@ export function StoryBlockActionGrip({
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
 							<CornerUpRight />
-							<span>Move to a tab</span>
+							<span>
+								<LocalizedText text={translateVisible('Move to a tab')} />
+							</span>
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent
 							className={STORY_ACTION_SUBMENU_CLASS_NAME}
@@ -328,7 +341,9 @@ export function StoryBlockActionGrip({
 				)}
 				<DropdownMenuItem variant='destructive' onSelect={deleteSelection}>
 					<Trash2 />
-					<span>Delete</span>
+					<span>
+						<LocalizedText text={translateVisible('Delete')} />
+					</span>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

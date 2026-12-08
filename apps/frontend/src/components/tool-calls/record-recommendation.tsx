@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ToolCallComponentProps } from '.';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +22,7 @@ interface RecordRecommendationInput {
 }
 
 export const RecordRecommendationToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	const input = toolPart.input as RecordRecommendationInput | undefined;
@@ -31,7 +33,7 @@ export const RecordRecommendationToolCall = ({ toolPart }: ToolCallComponentProp
 			defaultExpanded={false}
 			title={
 				<span>
-					Recommendation{' '}
+					<LocalizedText text={translateVisible('Recommendation')} />{' '}
 					<span className='text-xs font-normal truncate'>{input?.title ?? input?.subjectKey}</span>
 				</span>
 			}
@@ -41,12 +43,16 @@ export const RecordRecommendationToolCall = ({ toolPart }: ToolCallComponentProp
 					{input.summary && <p className='text-foreground/70'>{input.summary}</p>}
 					{input.suggestedAction && (
 						<p>
-							<span className='font-medium'>Fix:</span> {input.suggestedAction}
+							<span className='font-medium'>
+								<LocalizedText text={translateVisible('Fix:')} />
+							</span>{' '}
+							{input.suggestedAction}
 						</p>
 					)}
 					{input.suggestedFile && (
 						<p className='text-xs text-foreground/50'>
-							File: <code className='bg-background/50 px-1 py-0.5 rounded'>{input.suggestedFile}</code>
+							<LocalizedText text={translateVisible('File: ')} />
+							<code className='bg-background/50 px-1 py-0.5 rounded'>{input.suggestedFile}</code>
 						</p>
 					)}
 					{insights.length > 0 && (
@@ -62,7 +68,9 @@ export const RecordRecommendationToolCall = ({ toolPart }: ToolCallComponentProp
 					)}
 				</div>
 			) : (
-				<div className='p-4 text-center text-foreground/50 text-sm'>Recording recommendation...</div>
+				<div className='p-4 text-center text-foreground/50 text-sm'>
+					<LocalizedText text={translateVisible('Recording recommendation...')} />
+				</div>
 			)}
 		</ToolCallWrapper>
 	);

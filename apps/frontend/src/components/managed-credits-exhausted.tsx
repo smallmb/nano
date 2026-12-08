@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowUpRight, CircleDollarSign, KeyRound } from 'lucide-react';
@@ -20,6 +21,7 @@ export function ManagedCreditsExhausted({
 	canAddProviderKey,
 	creditOrganizationId,
 }: ManagedCreditsExhaustedProps) {
+	const { t: translateVisible } = useLocale();
 	const openOrganizationBilling = useOpenOrganizationBilling();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -45,7 +47,13 @@ export function ManagedCreditsExhausted({
 					<DialogDescription className='leading-relaxed'>
 						{canAddCredits ? (
 							<>
-								{canAddProviderKey ? 'Add credits, bring your own API key, or ' : 'Add credits or '}
+								<LocalizedText
+									text={
+										canAddProviderKey
+											? 'Add credits, bring your own API key, or '
+											: 'Add credits or '
+									}
+								/>
 								<Link
 									to='/settings/organization/members'
 									className='inline-flex items-center gap-0.5 font-medium text-foreground hover:underline'
@@ -54,10 +62,14 @@ export function ManagedCreditsExhausted({
 										void openOrganizationMembers();
 									}}
 								>
-									invite users
+									<LocalizedText text={translateVisible('invite users')} />
 									<ArrowUpRight className='size-3.5' />
 								</Link>{' '}
-								to continue chatting. Your chats, projects, and data are safe.
+								<LocalizedText
+									text={translateVisible(
+										'to continue chatting. Your chats, projects, and data are safe.',
+									)}
+								/>
 							</>
 						) : canAddProviderKey ? (
 							'Bring your own API key to continue chatting. Your chats, projects, and data are safe.'
@@ -80,7 +92,7 @@ export function ManagedCreditsExhausted({
 							className='rounded-full'
 							onClick={() => onOpenChange(false)}
 						>
-							Got it
+							<LocalizedText text={translateVisible('Got it')} />
 						</Button>
 					)}
 				</DialogFooter>
@@ -98,6 +110,7 @@ function ManagedCreditsActions({
 	creditOrganizationId?: string;
 	onAddCredits: (organizationId: string) => Promise<void>;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
 			{creditOrganizationId && (
@@ -108,7 +121,7 @@ function ManagedCreditsActions({
 					onClick={() => void onAddCredits(creditOrganizationId)}
 				>
 					<CircleDollarSign />
-					Buy nao credits
+					<LocalizedText text={translateVisible('Buy nao credits')} />
 				</Button>
 			)}
 			{canAddProviderKey && (
@@ -120,7 +133,7 @@ function ManagedCreditsActions({
 				>
 					<Link to='/settings/project/agent' search={{ tab: 'models' }}>
 						<KeyRound />
-						Use your own AI provider
+						<LocalizedText text={translateVisible('Use your own AI provider')} />
 					</Link>
 				</Button>
 			)}

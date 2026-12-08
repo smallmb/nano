@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import type { AutomationsMonitoring, MonitoringRange } from '@nao/backend/monitoring';
 import type { AutomationHealth } from '@/components/monitoring/automations-data-grid';
 import { getAutomationHealth } from '@/components/monitoring/automations-data-grid';
@@ -13,6 +14,7 @@ import {
 
 /** Each tile carries its own trend over the range, as on the Stories tab. */
 export function AutomationsKpis({ monitoring, range }: { monitoring: AutomationsMonitoring; range: MonitoringRange }) {
+	const { t: translateVisible } = useLocale();
 	const { kpis, runsOverTime } = monitoring;
 	const tooltips = (describe: (index: number) => string) =>
 		runsOverTime.map((bucket, index) => `${formatBucketLabel(bucket.bucket, range)} · ${describe(index)}`);
@@ -35,7 +37,7 @@ export function AutomationsKpis({ monitoring, range }: { monitoring: Automations
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Success rate'
+				label={translateVisible('Success rate')}
 				value={formatPercent(successRate)}
 				detail={`${formatInteger(kpis.failedRuns.current)} failed of ${formatInteger(kpis.runs.current)}`}
 				delta={
@@ -58,7 +60,7 @@ export function AutomationsKpis({ monitoring, range }: { monitoring: Automations
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Median duration'
+				label={translateVisible('Median duration')}
 				value={formatDuration(kpis.durationP50Ms)}
 				detail={kpis.durationP95Ms === null ? 'per run' : `p95 ${formatDuration(kpis.durationP95Ms)}`}
 				delta={null}
@@ -72,7 +74,7 @@ export function AutomationsKpis({ monitoring, range }: { monitoring: Automations
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Active automations'
+				label={translateVisible('Active automations')}
 				value={formatInteger(kpis.activeAutomations)}
 				detail={`of ${formatInteger(kpis.totalAutomations)} in this project`}
 				delta={null}

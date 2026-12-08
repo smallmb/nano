@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import type { ComponentProps } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ export function ConfirmationDialog({
 	preventCloseWhilePending = false,
 	confirmVariant = 'destructive',
 }: ConfirmationDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen && preventCloseWhilePending && isPending) {
 			return;
@@ -52,7 +54,7 @@ export function ConfirmationDialog({
 						disabled={isPending}
 						onClick={() => handleOpenChange(false)}
 					>
-						Cancel
+						<LocalizedText text={translateVisible('Cancel')} />
 					</Button>
 					<Button
 						variant={confirmVariant}

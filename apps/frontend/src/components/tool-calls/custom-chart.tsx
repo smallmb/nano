@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { DEFAULT_COLORS } from '@nao/shared';
 import { useQuery } from '@tanstack/react-query';
 import * as React from 'react';
@@ -18,6 +19,7 @@ export const CustomChart = React.memo(function CustomChart({
 	config: displayChart.ChartInput;
 	data: Record<string, unknown>[];
 }) {
+	const { t: translateVisible } = useLocale();
 	const containerRef = React.useRef<HTMLDivElement>(null);
 	const { theme } = useTheme();
 	const [module, setModule] = React.useState<ChartPluginModule | null>(null);
@@ -120,16 +122,35 @@ export const CustomChart = React.memo(function CustomChart({
 
 	const error = loadError ?? renderError ?? (manifest.error ? toErrorMessage(manifest.error) : null);
 	if (error) {
-		return <ChartPluginMessage>Could not render custom chart: {error}</ChartPluginMessage>;
+		return (
+			<ChartPluginMessage>
+				<LocalizedText text={translateVisible('Could not render custom chart: ')} />
+				{error}
+			</ChartPluginMessage>
+		);
 	}
 	if (manifest.isPending) {
-		return <ChartPluginMessage>Loading custom chart...</ChartPluginMessage>;
+		return (
+			<ChartPluginMessage>
+				<LocalizedText text={translateVisible('Loading custom chart...')} />
+			</ChartPluginMessage>
+		);
 	}
 	if (!plugin) {
-		return <ChartPluginMessage>Custom chart &quot;{config.chart_type}&quot; is not available.</ChartPluginMessage>;
+		return (
+			<ChartPluginMessage>
+				<LocalizedText text={translateVisible('Custom chart "')} />
+				{config.chart_type}
+				<LocalizedText text={translateVisible('" is not available.')} />
+			</ChartPluginMessage>
+		);
 	}
 	if (source.isPending || !module) {
-		return <ChartPluginMessage>Loading custom chart...</ChartPluginMessage>;
+		return (
+			<ChartPluginMessage>
+				<LocalizedText text={translateVisible('Loading custom chart...')} />
+			</ChartPluginMessage>
+		);
 	}
 
 	return <div ref={containerRef} className='h-full min-h-64 w-full' />;

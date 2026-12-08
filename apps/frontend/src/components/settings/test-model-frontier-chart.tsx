@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronRight } from 'lucide-react';
 
 import type { TestModelSummary, TestRunWithResults } from '@/components/settings/test-run-types';
@@ -28,6 +28,7 @@ interface PlottedSummary {
  * tried at all of them, so that the cheapest effort that stays accurate stands out.
  */
 export function ModelFrontierChart({ run }: { run: TestRunWithResults }) {
+	const { t: translateVisible } = useLocale();
 	const [isExpanded, setIsExpanded] = useLocalStorage(chartExpandedStorage);
 	const series = buildFrontierSeries(run);
 	const pointCount = series.reduce((count, entry) => count + (entry.line?.length ?? 1), 0);
@@ -45,13 +46,16 @@ export function ModelFrontierChart({ run }: { run: TestRunWithResults }) {
 				<ChevronRight
 					className={cn('size-3 text-muted-foreground transition-transform', isExpanded && 'rotate-90')}
 				/>
-				<LocalizedText text={"Accuracy vs. cost "} /></button>
+				<LocalizedText text={translateVisible('Accuracy vs. cost ')} />
+			</button>
 			{isExpanded && (
 				<TestTradeoffChart
 					series={series}
-					xLabel='Cost per question'
+					xLabel={translateVisible('Cost per question')}
 					formatX={formatCostTick}
-					ariaLabel='Accuracy against cost per question of each model, at each reasoning effort it ran at'
+					ariaLabel={translateVisible(
+						'Accuracy against cost per question of each model, at each reasoning effort it ran at',
+					)}
 				/>
 			)}
 		</div>

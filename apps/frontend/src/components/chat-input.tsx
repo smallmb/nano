@@ -18,7 +18,7 @@ import { ALLOWED_IMAGE_MEDIA_TYPES, ATTACHMENT_ACCEPT } from '@nao/shared/attach
 import { toStoryReferenceMentionId } from '@nao/shared';
 import { story } from '@nao/shared/tools';
 import { isModifierPressed } from '@nao/shared/keyboard-shortcut';
-import { formatLocaleText, useLocale } from '@/contexts/locale.provider';
+import { formatLocaleText, useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { Button, ChatButton, MicButton } from './ui/button';
 import { SlidingWaveform } from './chat-input-sliding-waveform';
 import {
@@ -869,7 +869,7 @@ function ChatInputBase({
 
 							{onCancel && (
 								<Button variant='ghost' type='button' size='sm' onClick={onCancel}>
-									Cancel
+									<LocalizedText text={t('Cancel')} />
 								</Button>
 							)}
 
@@ -915,6 +915,7 @@ function ChatInputBase({
 }
 
 function ManagedCreditsLockedComposer({ isExample, onOpen }: { isExample: boolean; onOpen: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<InputGroup className='mx-auto h-12 border-none bg-muted/50 shadow-xs dark:bg-muted/30 max-md:rounded-4xl'>
 			<button
@@ -924,8 +925,12 @@ function ManagedCreditsLockedComposer({ isExample, onOpen }: { isExample: boolea
 			>
 				<LockKeyhole className='size-4 shrink-0' />
 				<span className='truncate'>
-					<span className='sm:hidden'>Credits required</span>
-					<span className='hidden sm:inline'>Credits required to continue chatting</span>
+					<span className='sm:hidden'>
+						<LocalizedText text={translateVisible('Credits required')} />
+					</span>
+					<span className='hidden sm:inline'>
+						<LocalizedText text={translateVisible('Credits required to continue chatting')} />
+					</span>
 				</span>
 			</button>
 			<div className='shrink-0 pr-4'>
@@ -936,14 +941,15 @@ function ManagedCreditsLockedComposer({ isExample, onOpen }: { isExample: boolea
 }
 
 function ChatAllowanceExhausted({ scope }: { scope: ChatAllowanceExhaustedScope }) {
+	const { t: translateVisible } = useLocale();
 	const isOnboarding = scope === 'onboarding';
 	if (!isOnboarding) {
 		return (
 			<div className='pb-2'>
 				<SuggestionCard
 					icon={<MessageCircleOff className='size-4 text-muted-foreground' />}
-					message='Example chat limit reached'
-					description='Set up your own project to keep chatting with your data.'
+					message={translateVisible('Example chat limit reached')}
+					description={translateVisible('Set up your own project to keep chatting with your data.')}
 				/>
 			</div>
 		);
@@ -951,11 +957,17 @@ function ChatAllowanceExhausted({ scope }: { scope: ChatAllowanceExhaustedScope 
 
 	return (
 		<Callout icon={MessageCircleOff} className='mb-3 rounded-2xl px-4 py-3 text-sm shadow-xs' role='status'>
-			<p className='font-medium text-foreground'>Guided setup chat limit reached</p>
-			<p className='mt-1 text-muted-foreground'>
-				Your progress is safe. Contact support if you need help completing setup.
+			<p className='font-medium text-foreground'>
+				<LocalizedText text={translateVisible('Guided setup chat limit reached')} />
 			</p>
-			<ContactSupportButton>Contact support</ContactSupportButton>
+			<p className='mt-1 text-muted-foreground'>
+				<LocalizedText
+					text={translateVisible('Your progress is safe. Contact support if you need help completing setup.')}
+				/>
+			</p>
+			<ContactSupportButton>
+				<LocalizedText text={translateVisible('Contact support')} />
+			</ContactSupportButton>
 		</Callout>
 	);
 }
@@ -967,12 +979,13 @@ async function dataUrlToFile(url: string, mediaType: string, name: string): Prom
 }
 
 function ChatInputAdminBadge() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex justify-end pr-4'>
 			<SimpleTooltip
 				side='top'
 				align='end'
-				content='Chat with your internal nao data to understand what users are doing.'
+				content={translateVisible('Chat with your internal nao data to understand what users are doing.')}
 			>
 				<span
 					className={cn(
@@ -983,7 +996,7 @@ function ChatInputAdminBadge() {
 					)}
 				>
 					<Shield className='size-3' />
-					Admin Mode
+					<LocalizedText text={translateVisible('Admin Mode')} />
 				</span>
 			</SimpleTooltip>
 		</div>
@@ -1105,18 +1118,24 @@ function ChatInputPlusMenu({
 			>
 				<DropdownMenuItem onSelect={onAddAttachment}>
 					<Paperclip className='size-4' />
-					<span>Attach file</span>
+					<span>
+						<LocalizedText text={t('Attach file')} />
+					</span>
 				</DropdownMenuItem>
 				{hasDatabases && (
 					<DropdownMenuItem onSelect={() => deferUntilClosed(() => onOpenReferenceMenu(TABLES_ROOT_ID))}>
 						<Database className='size-4' />
-						<span>Database tables</span>
+						<span>
+							<LocalizedText text={t('Database tables')} />
+						</span>
 					</DropdownMenuItem>
 				)}
 				{hasStoryReferences && (
 					<DropdownMenuItem onSelect={() => deferUntilClosed(() => onOpenReferenceMenu(STORIES_ROOT_ID))}>
 						<Library className='size-4' />
-						<span>Reference stories</span>
+						<span>
+							<LocalizedText text={t('Reference stories')} />
+						</span>
 					</DropdownMenuItem>
 				)}
 				{storyMentions.map((mention) => (
@@ -1128,13 +1147,17 @@ function ChatInputPlusMenu({
 				{hasSkills && (
 					<DropdownMenuItem onSelect={() => deferUntilClosed(() => onOpenMentionMenu(SKILL_MENTION_TRIGGER))}>
 						<PencilRuler className='size-4' />
-						<span>Skills</span>
+						<span>
+							<LocalizedText text={t('Skills')} />
+						</span>
 					</DropdownMenuItem>
 				)}
 				{canCreateSkill && (
 					<DropdownMenuItem onSelect={() => deferUntilClosed(onCreateSkill)}>
 						<SquarePlus className='size-4' />
-						<span>Create a skill</span>
+						<span>
+							<LocalizedText text={t('Create a skill')} />
+						</span>
 					</DropdownMenuItem>
 				)}
 				{canChatWithNaoData && (
@@ -1146,7 +1169,9 @@ function ChatInputPlusMenu({
 							title={adminModeLocked && !isAdminMode ? t('Start a new chat in admin mode') : undefined}
 						>
 							<Shield className='size-4' />
-							<span>Admin mode</span>
+							<span>
+								<LocalizedText text={t('Admin mode')} />
+							</span>
 							{isAdminMode && <Check className='size-4 ml-auto' />}
 						</DropdownMenuItem>
 					</>
@@ -1175,9 +1200,7 @@ function buildShortcutPlaceholder({
 		hasStoryMode && t('# story mode'),
 	].filter(Boolean);
 	return shortcuts.length > 0
-		? formatLocaleText(t, 'Ask anything about your data, {0}', [
-				shortcuts.join(locale === 'zh-CN' ? '、' : ', '),
-			])
+		? formatLocaleText(t, 'Ask anything about your data, {0}', [shortcuts.join(locale === 'zh-CN' ? '、' : ', ')])
 		: t('Ask anything about your data...');
 }
 
@@ -1200,6 +1223,7 @@ function RecordingTimer() {
 }
 
 function MicWarningBanner({ onDismiss }: { onDismiss: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='absolute bottom-full right-0 mb-2 w-64 rounded-md border bg-popover p-3 text-popover-foreground shadow-md animate-in fade-in slide-in-from-bottom-2 duration-200'>
 			<button
@@ -1210,14 +1234,14 @@ function MicWarningBanner({ onDismiss }: { onDismiss: () => void }) {
 				&times;
 			</button>
 			<p className='text-sm'>
-				Voice input is disabled.{' '}
+				<LocalizedText text={translateVisible('Voice input is disabled.')} />{' '}
 				<Link
 					to='/settings/project/models'
 					className='font-medium text-primary underline underline-offset-2 hover:text-primary/80'
 				>
-					Go to Settings &rarr; Models
+					<LocalizedText text={translateVisible('Go to Settings → Models')} />
 				</Link>{' '}
-				to enable transcription. Ask your admin.
+				<LocalizedText text={translateVisible('to enable transcription. Ask your admin.')} />
 			</p>
 		</div>
 	);

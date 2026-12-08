@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { sanitizeConditionalFormats } from '@nao/shared/conditional-formatting';
 import { buildStoryTableBlock } from '@nao/shared';
 import { appendBlockToStoryCode } from '@nao/shared/story-tabs';
@@ -30,6 +31,7 @@ interface DisplayChartTableProps {
 }
 
 export function DisplayChartTable({ config, outputError, toolCallId }: DisplayChartTableProps) {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	const getMessages = useAgentMessagesGetter();
 	const chatId = useChatId();
@@ -149,7 +151,7 @@ export function DisplayChartTable({ config, outputError, toolCallId }: DisplayCh
 							className='hover:rounded-full hover:bg-accent/70'
 							onClick={handleAddToStory}
 							disabled={isAddingToStory || isAddingToCustomStory}
-							title='Add to story'
+							title={translateVisible('Add to story')}
 						>
 							<FilePlus className='size-3 text-muted-foreground/70' />
 						</Button>
@@ -159,7 +161,7 @@ export function DisplayChartTable({ config, outputError, toolCallId }: DisplayCh
 						size='icon-xs'
 						className='hover:rounded-full hover:bg-accent/70'
 						onClick={() => setIsEditOpen(true)}
-						title='Edit formatting'
+						title={translateVisible('Edit formatting')}
 					>
 						<Pencil className='size-3 text-muted-foreground/70' />
 					</Button>
@@ -188,20 +190,24 @@ export function DisplayChartTable({ config, outputError, toolCallId }: DisplayCh
 
 	if (outputError) {
 		return (
-			<ToolCallWrapper defaultExpanded title='Could not display the table'>
+			<ToolCallWrapper defaultExpanded title={translateVisible('Could not display the table')}>
 				<div className='p-4 text-red-400 text-sm'>{outputError}</div>
 			</ToolCallWrapper>
 		);
 	}
 
 	if (!config || isLoadingRows) {
-		return <div className='my-2 text-foreground/50 text-sm'>Loading table...</div>;
+		return (
+			<div className='my-2 text-foreground/50 text-sm'>
+				<LocalizedText text={translateVisible('Loading table...')} />
+			</div>
+		);
 	}
 
 	if (!sourceData?.data || sourceData.data.length === 0) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Could not display the table because the data is missing.
+				<LocalizedText text={translateVisible('Could not display the table because the data is missing.')} />
 			</div>
 		);
 	}
@@ -220,7 +226,8 @@ export function DisplayChartTable({ config, outputError, toolCallId }: DisplayCh
 
 			{addToCustomStoryError && (
 				<div className='mt-1 text-xs text-red-400' role='alert'>
-					Could not add the table to the story: {addToCustomStoryError.message}
+					<LocalizedText text={translateVisible('Could not add the table to the story: ')} />
+					{addToCustomStoryError.message}
 				</div>
 			)}
 
@@ -233,7 +240,9 @@ export function DisplayChartTable({ config, outputError, toolCallId }: DisplayCh
 					formats={conditionalFormats}
 					onSave={persistFormats}
 					isSaving={isUpdatingChart}
-					description='Apply conditional formatting to columns. Changes are saved to the chat.'
+					description={translateVisible(
+						'Apply conditional formatting to columns. Changes are saved to the chat.',
+					)}
 				/>
 			)}
 		</div>

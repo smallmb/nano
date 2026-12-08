@@ -13,6 +13,7 @@ import { trpc } from '@/main';
 
 /** What runs and what waits, opening the list of active runs with who started each and a button to cancel it. */
 export function RunQueueStatus({ queue }: { queue: RunQueue }) {
+	const { t: translateVisible } = useLocale();
 	const running = queue.runs.filter((run) => run.status === 'running');
 	if (queue.runs.length === 0) {
 		return null;
@@ -35,7 +36,9 @@ export function RunQueueStatus({ queue }: { queue: RunQueue }) {
 				))}
 				{queue.maxConcurrentThreads !== null && (
 					<div className='mt-1 flex justify-between border-t px-2 pt-1.5 pb-1 text-muted-foreground'>
-						<span><LocalizedText text={"Threads in use"} /></span>
+						<span>
+							<LocalizedText text={translateVisible('Threads in use')} />
+						</span>
 						<span className='tabular-nums'>
 							{countThreadsInUse(queue)} / {queue.maxConcurrentThreads}
 						</span>
@@ -81,8 +84,8 @@ function CancelRunButton({ run }: { run: TestRunSummary }) {
 			size='icon-sm'
 			variant='ghost'
 			className='size-5 shrink-0'
-			aria-label={translateSettingsText("Cancel the run")}
-			title={translateSettingsText("Cancel the run")}
+			aria-label={translateSettingsText('Cancel the run')}
+			title={translateSettingsText('Cancel the run')}
 			disabled={cancelRun.isPending}
 			onClick={() => cancelRun.mutate({ runId: run.id })}
 		>

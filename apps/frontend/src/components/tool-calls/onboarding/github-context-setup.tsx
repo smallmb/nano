@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -39,6 +40,7 @@ export function GithubContextSetup({
 	onValuesChange,
 	onValidate,
 }: GithubContextSetupProps) {
+	const { t: translateVisible } = useLocale();
 	const [expanded, setExpanded] = useState(Boolean(values.repoFullName));
 	const [isAuthorizing, setIsAuthorizing] = useState(false);
 	const [popupBlocked, setPopupBlocked] = useState(false);
@@ -129,15 +131,21 @@ export function GithubContextSetup({
 				</div>
 				<div className='min-w-0 flex-1'>
 					<div className='flex items-center gap-2'>
-						<h3 className='text-sm font-medium'>GitHub</h3>
+						<h3 className='text-sm font-medium'>
+							<LocalizedText text={translateVisible('GitHub')} />
+						</h3>
 						<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-							Optional
+							<LocalizedText text={translateVisible('Optional')} />
 						</Badge>
 					</div>
-					<p className='text-xs text-muted-foreground'>Sync a repository as business context.</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Sync a repository as business context.')} />
+					</p>
 				</div>
 				<Button type='button' variant='outline' size='sm' onClick={() => setExpanded((current) => !current)}>
-					{expanded ? 'Hide' : repositoryConnected ? 'Edit' : 'Connect'}
+					<LocalizedText
+						text={translateVisible(expanded ? 'Hide' : repositoryConnected ? 'Edit' : 'Connect')}
+					/>
 				</Button>
 			</div>
 
@@ -145,21 +153,26 @@ export function GithubContextSetup({
 				<div className='space-y-4 border-t pt-4'>
 					{availability.data === false ? (
 						<p className='text-sm text-muted-foreground'>
-							GitHub connections are not configured on this deployment.
+							<LocalizedText
+								text={translateVisible('GitHub connections are not configured on this deployment.')}
+							/>
 						</p>
 					) : accountConnected ? (
 						<>
 							<div className='flex items-center justify-between gap-3'>
 								<div>
-									<p className='text-sm font-medium'>Choose a repository</p>
+									<p className='text-sm font-medium'>
+										<LocalizedText text={translateVisible('Choose a repository')} />
+									</p>
 									<p className='text-xs text-muted-foreground'>
-										Connected as {status.data?.connected ? status.data.user.login : ''}
+										<LocalizedText text={translateVisible('Connected as ')} />
+										{status.data?.connected ? status.data.user.login : ''}
 									</p>
 								</div>
 								{repositoryConnected && (
 									<div className='flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400'>
 										<CircleCheck className='size-4' />
-										Connected
+										<LocalizedText text={translateVisible('Connected')} />
 									</div>
 								)}
 							</div>
@@ -180,7 +193,7 @@ export function GithubContextSetup({
 							/>
 							<div className='grid gap-2'>
 								<label htmlFor='github-context-token' className='text-sm font-medium'>
-									Fine-grained access token
+									<LocalizedText text={translateVisible('Fine-grained access token')} />
 								</label>
 								<Input
 									id='github-context-token'
@@ -196,9 +209,11 @@ export function GithubContextSetup({
 									}
 								/>
 								<p className='text-[11px] text-muted-foreground'>
-									We recommend that you create a new PAT limited to this repository, and only grant
-									read-only access to its content. Do not grant access to other repositories or write
-									permissions.
+									<LocalizedText
+										text={translateVisible(
+											'We recommend that you create a new PAT limited to this repository, and only grant read-only access to its content. Do not grant access to other repositories or write permissions.',
+										)}
+									/>
 								</p>
 							</div>
 							{validationError && <FormError error={validationError.message} />}
@@ -212,7 +227,11 @@ export function GithubContextSetup({
 										disabled={!canValidate || isValidating || isStarting}
 										isLoading={isValidating}
 									>
-										{isValidating ? 'Checking access…' : 'Connect repository'}
+										<LocalizedText
+											text={translateVisible(
+												isValidating ? 'Checking access…' : 'Connect repository',
+											)}
+										/>
 									</Button>
 								</div>
 							)}
@@ -220,9 +239,13 @@ export function GithubContextSetup({
 					) : (
 						<div className='flex items-center justify-between gap-4'>
 							<div>
-								<p className='text-sm font-medium'>Connect your GitHub account</p>
+								<p className='text-sm font-medium'>
+									<LocalizedText text={translateVisible('Connect your GitHub account')} />
+								</p>
 								<p className='text-xs text-muted-foreground'>
-									Choose from repositories you can access.
+									<LocalizedText
+										text={translateVisible('Choose from repositories you can access.')}
+									/>
 								</p>
 							</div>
 							<Button
@@ -233,12 +256,18 @@ export function GithubContextSetup({
 								disabled={availability.isLoading || isAuthorizing || isStarting}
 								isLoading={isAuthorizing}
 							>
-								{isAuthorizing ? 'Waiting for GitHub…' : 'Connect GitHub'}
+								<LocalizedText
+									text={translateVisible(isAuthorizing ? 'Waiting for GitHub…' : 'Connect GitHub')}
+								/>
 							</Button>
 						</div>
 					)}
 
-					{popupBlocked && <FormError error='Allow popups for nao, then try connecting GitHub again.' />}
+					{popupBlocked && (
+						<FormError
+							error={translateVisible('Allow popups for nao, then try connecting GitHub again.')}
+						/>
+					)}
 					{authorizationError && <FormError error={authorizationError} />}
 					{status.error && <FormError error={status.error.message} />}
 				</div>

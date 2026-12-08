@@ -20,7 +20,12 @@ export default function IconPickerGrid({
 	const visibleNames = matchingNames.slice(0, MAX_VISIBLE_ICONS);
 
 	if (matchingNames.length === 0) {
-		return <p className='py-6 text-center text-xs text-muted-foreground'><LocalizedText text={"No icon matches “"} />{query}”.</p>;
+		return (
+			<p className='py-6 text-center text-xs text-muted-foreground'>
+				<LocalizedText text={t('No icon matches “')} />
+				{query}”.
+			</p>
+		);
 	}
 
 	return (
@@ -49,7 +54,10 @@ export default function IconPickerGrid({
 			</div>
 			<p className='text-[11px] text-muted-foreground'>
 				{matchingNames.length > MAX_VISIBLE_ICONS
-					? formatLocaleText(t, 'Showing {0} of {1} icons. Search to narrow down.', [MAX_VISIBLE_ICONS, matchingNames.length])
+					? formatLocaleText(t, 'Showing {0} of {1} icons. Search to narrow down.', [
+							MAX_VISIBLE_ICONS,
+							matchingNames.length,
+						])
 					: formatLocaleText(t, '{0} icons', [matchingNames.length])}
 			</p>
 		</div>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { generateOnboardingRules } from '@nao/shared/tools';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -87,6 +88,7 @@ export function useWarehouseProvisioningJob(jobId: string | null) {
 }
 
 function WarehouseConnectionCard({ provider }: { provider: Provider }) {
+	const { t: translateVisible } = useLocale();
 	const { chatId, queueOrSendMessage } = useAgentContext();
 	const queryClient = useQueryClient();
 	const onboardingChatId = chatId && chatId !== NEW_CHAT_ID ? chatId : null;
@@ -276,7 +278,9 @@ function WarehouseConnectionCard({ provider }: { provider: Provider }) {
 							</TabPanel>
 						</div>
 					) : (
-						<p className='text-sm text-muted-foreground'>{label} connection setup is not available yet.</p>
+						<p className='text-sm text-muted-foreground'>
+							{label} <LocalizedText text={translateVisible(' connection setup is not available yet.')} />
+						</p>
 					)
 				) : (
 					job && (
@@ -349,6 +353,7 @@ function FloatingSetupAction({
 	onRetry: () => void;
 	isRetrying: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isStoppedStatus(job.status) && job.canRetry) {
 		return (
 			<Button
@@ -357,7 +362,7 @@ function FloatingSetupAction({
 				onClick={onRetry}
 				isLoading={isRetrying}
 			>
-				Retry
+				<LocalizedText text={translateVisible('Retry')} />
 			</Button>
 		);
 	}
@@ -365,10 +370,14 @@ function FloatingSetupAction({
 }
 
 function ReplacedConnectionCard({ provider }: { provider: Provider }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground'>
 			<DatabaseIcon dialect={provider} className='size-4 shrink-0' />
-			<span>{WAREHOUSE_PROVIDER_LABELS[provider]} connection form replaced by a newer one.</span>
+			<span>
+				{WAREHOUSE_PROVIDER_LABELS[provider]}{' '}
+				<LocalizedText text={translateVisible(' connection form replaced by a newer one.')} />
+			</span>
 		</div>
 	);
 }

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { formatCount } from '@nao/shared';
 import { useState } from 'react';
 import { Streamdown } from 'streamdown';
@@ -21,6 +22,7 @@ interface QueryAppDbOutput {
 }
 
 export const QueryAppDbToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const [viewMode, setViewMode] = useState<ViewMode>('results');
 	const { isSettled } = useToolCallContext();
 
@@ -60,7 +62,8 @@ export const QueryAppDbToolCall = ({ toolPart }: ToolCallComponentProps) => {
 			overrideError={viewMode === 'query'}
 			title={
 				<span>
-					SQL <span className='text-xs font-normal truncate'>{input?.sql}</span>
+					<LocalizedText text={translateVisible('SQL ')} />
+					<span className='text-xs font-normal truncate'>{input?.sql}</span>
 				</span>
 			}
 			badge={output && formatCount(output.rowCount, 'row')}
@@ -80,7 +83,7 @@ export const QueryAppDbToolCall = ({ toolPart }: ToolCallComponentProps) => {
 					showRowCount={false}
 				/>
 			) : (
-				<ToolOutputFallback runningLabel='Executing query...' />
+				<ToolOutputFallback runningLabel={translateVisible('Executing query...')} />
 			)}
 		</ToolCallWrapper>
 	);

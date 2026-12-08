@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState, useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -46,6 +47,7 @@ type CommandConfig = {
 };
 
 export function CommandMenu({ onOpenKeyboardShortcuts }: { onOpenKeyboardShortcuts: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const [searchValue, setSearchValue] = useState('');
 	const debouncedSearch = useDebouncedValue(searchValue, 300);
@@ -178,11 +180,19 @@ export function CommandMenu({ onOpenKeyboardShortcuts }: { onOpenKeyboardShortcu
 				onValueChange={setSearchValue}
 			/>
 			<CommandList>
-				{showNoResults && <CommandEmpty>No results found.</CommandEmpty>}
-				{showNoSettingsResults && <CommandEmpty>No results found.</CommandEmpty>}
+				{showNoResults && (
+					<CommandEmpty>
+						<LocalizedText text={translateVisible('No results found.')} />
+					</CommandEmpty>
+				)}
+				{showNoSettingsResults && (
+					<CommandEmpty>
+						<LocalizedText text={translateVisible('No results found.')} />
+					</CommandEmpty>
+				)}
 
 				{isSettingsMode && displayedSettingsEntries.length > 0 && (
-					<CommandGroup heading='Settings'>
+					<CommandGroup heading={translateVisible('Settings')}>
 						{displayedSettingsEntries.map((entry) => (
 							<SettingsCommandItem
 								key={`${entry.page}-${entry.section ?? ''}-${JSON.stringify(entry.search ?? {})}`}
@@ -202,7 +212,7 @@ export function CommandMenu({ onOpenKeyboardShortcuts }: { onOpenKeyboardShortcu
 				)}
 
 				{!isSettingsMode && jumpToCommands.length > 0 && (
-					<CommandGroup heading='Jump to'>
+					<CommandGroup heading={translateVisible('Jump to')}>
 						{jumpToCommands.map((command) => (
 							<CommandItem
 								key={command.id}
@@ -218,7 +228,7 @@ export function CommandMenu({ onOpenKeyboardShortcuts }: { onOpenKeyboardShortcu
 				)}
 
 				{hasSearchResults ? (
-					<CommandGroup heading='Search results'>
+					<CommandGroup heading={translateVisible('Search results')}>
 						{searchResults.map((chat) => (
 							<CommandItem
 								key={chat.id}
@@ -244,12 +254,12 @@ export function CommandMenu({ onOpenKeyboardShortcuts }: { onOpenKeyboardShortcu
 					</CommandGroup>
 				) : isPendingSearch ? (
 					<div className='px-4 py-3'>
-						<TextShimmer text='Searching deeper...' />
+						<TextShimmer text={translateVisible('Searching deeper...')} />
 					</div>
 				) : null}
 
 				{!isSettingsMode && actionCommands.length > 0 && (
-					<CommandGroup heading='Actions'>
+					<CommandGroup heading={translateVisible('Actions')}>
 						{actionCommands.map((command) => (
 							<CommandItem
 								key={command.id}

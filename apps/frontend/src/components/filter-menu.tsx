@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ListFilter, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -29,13 +30,14 @@ export function FilterMenu({
 	onClear: () => void;
 	children: ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant='ghost'
 					className={cn('relative h-8 px-2', hasActiveFilters ? 'text-foreground' : 'text-muted-foreground')}
-					aria-label='Filter'
+					aria-label={translateVisible('Filter')}
 				>
 					<span className='relative'>
 						<ListFilter className='size-4' />
@@ -52,7 +54,7 @@ export function FilterMenu({
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={onClear}>
 							<X className='size-3.5' />
-							Clear filters
+							<LocalizedText text={translateVisible('Clear filters')} />
 						</DropdownMenuItem>
 					</>
 				)}

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { memo, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
@@ -60,6 +61,7 @@ export function ChatMessagesReadonly({
 	/** Mounts every turn up front, for views that look up their elements across the whole chat. */
 	renderAllMessages?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const messageGroups = useMemo(() => groupMessages(filterSupersededExecuteSqlParts(messages)), [messages]);
 
 	const citation = useMemo(() => {
@@ -86,7 +88,7 @@ export function ChatMessagesReadonly({
 					data-selection-container
 				>
 					{messageGroups.length === 0 ? (
-						<ConversationEmptyState title='No messages' description='' />
+						<ConversationEmptyState title={translateVisible('No messages')} description='' />
 					) : (
 						<MessageGroupsReadonly
 							groups={messageGroups}
@@ -236,6 +238,7 @@ const AssistantMessageReadonly = memo(
 		answerStartedAt: number | undefined;
 		showTimestamp: boolean;
 	}) => {
+		const { t: translateVisible } = useLocale();
 		const [toolCallDensity] = useToolCallDensity();
 		const messageParts = useMemo(
 			() => groupToolCalls(message.parts, toolCallDensity),
@@ -279,7 +282,9 @@ const AssistantMessageReadonly = memo(
 							) : (
 								<ThumbsDown className='size-3.5 text-red-500 dark:text-red-400' />
 							)}
-							<span>Feedback</span>
+							<span>
+								<LocalizedText text={translateVisible('Feedback')} />
+							</span>
 							{message.feedback.explanation != null && message.feedback.explanation.trim() !== '' && (
 								<span className='text-xs font-semibold'> : {message.feedback.explanation}</span>
 							)}
@@ -292,13 +297,17 @@ const AssistantMessageReadonly = memo(
 									}}
 									className='ml-1 text-primary underline-offset-4 hover:underline'
 								>
-									View recommendation
+									<LocalizedText text={translateVisible('View recommendation')} />
 								</Link>
 							)}
 						</div>
 					)}
 
-					{!hasContent && <div className='text-muted-foreground italic text-sm'>No response</div>}
+					{!hasContent && (
+						<div className='text-muted-foreground italic text-sm'>
+							<LocalizedText text={translateVisible('No response')} />
+						</div>
+					)}
 
 					{isCompacting && <AssistantCompaction />}
 				</div>

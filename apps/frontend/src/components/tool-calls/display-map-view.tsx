@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import {
@@ -83,6 +84,7 @@ export default memo(function MapView({
 	customBoundaries: injectedBoundaries,
 	boundaryProjectId,
 }: MapViewProps) {
+	const { t: translateVisible } = useLocale();
 	const containerRef = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<maplibregl.Map | null>(null);
 	const configRef = useRef(config);
@@ -362,7 +364,9 @@ export default memo(function MapView({
 	if (initFailed) {
 		return (
 			<div className='my-2 text-foreground/50 text-sm'>
-				Interactive maps are not supported in this browser (WebGL unavailable).
+				<LocalizedText
+					text={translateVisible('Interactive maps are not supported in this browser (WebGL unavailable).')}
+				/>
 			</div>
 		);
 	}
@@ -387,6 +391,7 @@ export default memo(function MapView({
 });
 
 function MapPlaceholder({ isPaused, onReload }: { isPaused: boolean; onReload: () => void }) {
+	const { t: translateVisible } = useLocale();
 	if (!isPaused) {
 		return <Skeleton className='absolute inset-0' />;
 	}
@@ -396,7 +401,7 @@ function MapPlaceholder({ isPaused, onReload }: { isPaused: boolean; onReload: (
 			onClick={onReload}
 			className='absolute inset-0 flex items-center justify-center rounded-lg bg-accent text-sm text-foreground/60 hover:text-foreground'
 		>
-			Map paused, click to reload
+			<LocalizedText text={translateVisible('Map paused, click to reload')} />
 		</button>
 	);
 }

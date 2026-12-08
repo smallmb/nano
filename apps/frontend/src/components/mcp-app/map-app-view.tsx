@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { buildMapPoints, MAX_MAP_POINTS, resolveMapConfig } from '@nao/shared';
 import { lazy, memo, Suspense, useMemo } from 'react';
 import { McpAppHeader } from './mcp-app-header';
@@ -24,6 +25,7 @@ export const MapAppView = memo(function MapAppView({
 	projectId,
 	customBoundaries,
 }: MapAppViewProps) {
+	const { t: translateVisible } = useLocale();
 	const resolvedConfig = useMemo(() => resolveMapConfig(data, config), [data, config]);
 	const points = useMemo<MapPoint[]>(() => buildMapPoints(data, resolvedConfig), [data, resolvedConfig]);
 	const visiblePoints = useMemo<MapPoint[]>(() => points.slice(0, MAX_MAP_POINTS), [points]);
@@ -52,8 +54,9 @@ export const MapAppView = memo(function MapAppView({
 					)}
 					{isTruncated && (
 						<span className='mt-2 px-1 text-xs text-foreground/50'>
-							Showing the first {MAX_MAP_POINTS.toLocaleString()} of {points.length.toLocaleString()}{' '}
-							points.
+							<LocalizedText text={translateVisible('Showing the first ')} />
+							{MAX_MAP_POINTS.toLocaleString()} <LocalizedText text={translateVisible(' of ')} />
+							{points.length.toLocaleString()} <LocalizedText text={translateVisible('points.')} />
 						</span>
 					)}
 				</div>

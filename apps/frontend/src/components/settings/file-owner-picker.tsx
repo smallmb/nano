@@ -50,7 +50,13 @@ export function FileOwnerPicker({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label={owner ? formatLocaleText(translateSettingsTemplate, "Change owner, currently {0}", [ownerUser?.name || owner]) : t("Change owner")}
+					aria-label={
+						owner
+							? formatLocaleText(translateSettingsTemplate, 'Change owner, currently {0}', [
+									ownerUser?.name || owner,
+								])
+							: t('Change owner')
+					}
 					className='flex h-7 max-w-full min-w-0 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-accent focus-visible:bg-accent'
 				>
 					{display}
@@ -61,9 +67,15 @@ export function FileOwnerPicker({
 					<OwnersError onRetry={onRetryOwners} />
 				) : (
 					<Command>
-						<CommandInput placeholder={t("Search users…")} />
+						<CommandInput placeholder={t('Search users…')} />
 						<CommandList>
-							<CommandEmpty>{owners ? <LocalizedText text={"No user found."} /> : <LocalizedText text={"Loading users…"} />}</CommandEmpty>
+							<CommandEmpty>
+								{owners ? (
+									<LocalizedText text={t('No user found.')} />
+								) : (
+									<LocalizedText text={t('Loading users…')} />
+								)}
+							</CommandEmpty>
 							<CommandGroup>
 								{(owners ?? []).map((user) => (
 									<CommandItem
@@ -83,7 +95,9 @@ export function FileOwnerPicker({
 							{owner && (
 								<CommandGroup>
 									<CommandItem value='remove owner' onSelect={() => selectOwner(null)}>
-										<UserRoundX className='size-4 text-muted-foreground' /><LocalizedText text={"Remove owner"} /></CommandItem>
+										<UserRoundX className='size-4 text-muted-foreground' />
+										<LocalizedText text={t('Remove owner')} />
+									</CommandItem>
 								</CommandGroup>
 							)}
 						</CommandList>
@@ -95,10 +109,15 @@ export function FileOwnerPicker({
 }
 
 function OwnersError({ onRetry }: { onRetry: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div role='alert' className='flex flex-col items-start gap-2 p-3 text-sm'>
-			<span className='text-muted-foreground'><LocalizedText text={"The users of this project could not be loaded."} /></span>
-			<Button type='button' size='sm' variant='outline' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+			<span className='text-muted-foreground'>
+				<LocalizedText text={translateVisible('The users of this project could not be loaded.')} />
+			</span>
+			<Button type='button' size='sm' variant='outline' onClick={onRetry}>
+				<LocalizedText text={translateVisible('Retry')} />
+			</Button>
 		</div>
 	);
 }
@@ -112,12 +131,19 @@ function OwnerDisplay({
 	ownerUser: ContextFileOwner | undefined;
 	isUnknown: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (!owner) {
-		return <span className='text-sm text-muted-foreground'><LocalizedText text={"Empty"} /></span>;
+		return (
+			<span className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Empty')} />
+			</span>
+		);
 	}
 	if (isUnknown) {
 		return (
-			<SimpleTooltip content='This owner is not a user of this project. Pick an existing user.'>
+			<SimpleTooltip
+				content={translateVisible('This owner is not a user of this project. Pick an existing user.')}
+			>
 				<span className='flex min-w-0 items-center gap-1.5 text-sm text-amber-600 dark:text-amber-500'>
 					<TriangleAlert className='size-4 shrink-0' />
 					<span className='truncate'>{owner}</span>

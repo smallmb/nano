@@ -84,8 +84,12 @@ export function UserGroupBudget({
 		<section className='flex min-h-64 flex-col gap-4'>
 			<div className='flex items-start justify-between gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Budget per member"} /></h3>
-					<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"Cap what each member of this group can spend across all providers."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={t('Budget per member')} />
+					</h3>
+					<p className='mt-1 text-xs text-muted-foreground'>
+						<LocalizedText text={t('Cap what each member of this group can spend across all providers.')} />
+					</p>
 				</div>
 				<div className='flex shrink-0 items-center gap-2'>
 					{!isLicensed && <UpgradeToEnterprise />}
@@ -93,20 +97,26 @@ export function UserGroupBudget({
 						to='/settings/project/budgets'
 						search={{ tab: 'advanced' }}
 						className='text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground'
-					><LocalizedText text={"Manage all member budgets"} /></Link>
+					>
+						<LocalizedText text={t('Manage all member budgets')} />
+					</Link>
 				</div>
 			</div>
 			{isLicensed && isLoading ? (
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"Loading budgets..."} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('Loading budgets...')} />
+				</p>
 			) : isLicensed && isError ? (
-				<p className='text-sm text-destructive'><LocalizedText text={"Failed to load budgets. Reload the page to edit them."} /></p>
+				<p className='text-sm text-destructive'>
+					<LocalizedText text={t('Failed to load budgets. Reload the page to edit them.')} />
+				</p>
 			) : (
 				<LockedFieldset disabled={!isLicensed}>
 					<BudgetLimitRow
 						description={
 							isDefaultGroup
-								? t("Everyone starts with this budget unless a group or personal budget applies.")
-								: t("Members get this budget instead of the project default.")
+								? t('Everyone starts with this budget unless a group or personal budget applies.')
+								: t('Members get this budget instead of the project default.')
 						}
 						unitLabel={`/member per ${PERIOD_LABELS[period].toLowerCase()}`}
 					>
@@ -131,13 +141,19 @@ export function UserGroupBudget({
 						spendUsd={sumSpend(applicableMembers)}
 						limitUsd={(limitUsd ?? defaultLimitUsd) * applicableMembers.length}
 						memberLimitUsd={limitUsd ?? defaultLimitUsd}
-						membersLabel='covered members'
-						caption={formatMemberCount(applicableMembers.length, "covered")}
+						membersLabel={t('covered members')}
+						caption={formatMemberCount(applicableMembers.length, 'covered')}
 						period={period}
 					/>
 				</LockedFieldset>
 			)}
-			<p className='text-xs text-muted-foreground'><LocalizedText text={"A member's personal budget always wins, and members in several groups get the most generous group budget."} /></p>
+			<p className='text-xs text-muted-foreground'>
+				<LocalizedText
+					text={t(
+						"A member's personal budget always wins, and members in several groups get the most generous group budget.",
+					)}
+				/>
+			</p>
 			{isBudgetReady && (
 				<GroupSharedBudget
 					isLicensed={isLicensed}
@@ -171,13 +187,21 @@ function GroupSharedBudget({
 	return (
 		<div className='flex flex-col gap-4 border-t pt-4'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Shared budget"} /></h3>
-				<p className='mt-1 text-xs text-muted-foreground'><LocalizedText text={"One cap on the combined spend of all members of this group. Members are blocked as soon as their own budget or this shared budget is used up, until it resets."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('Shared budget')} />
+				</h3>
+				<p className='mt-1 text-xs text-muted-foreground'>
+					<LocalizedText
+						text={t(
+							'One cap on the combined spend of all members of this group. Members are blocked as soon as their own budget or this shared budget is used up, until it resets.',
+						)}
+					/>
+				</p>
 			</div>
 			<LockedFieldset disabled={!isLicensed}>
 				<BudgetLimitRow
-					label={t("Shared limit")}
-					description={t("Applies to the combined spend of the whole group.")}
+					label={t('Shared limit')}
+					description={t('Applies to the combined spend of the whole group.')}
 					unitLabel={`/group per ${PERIOD_LABELS[period].toLowerCase()}`}
 				>
 					<BudgetCell
@@ -191,8 +215,8 @@ function GroupSharedBudget({
 					spendUsd={spendUsd}
 					limitUsd={sharedLimitUsd ?? 0}
 					memberLimitUsd={null}
-					membersLabel='group members'
-					caption={formatMemberCount(members.length, "sharing this budget")}
+					membersLabel={t('group members')}
+					caption={formatMemberCount(members.length, 'sharing this budget')}
 					period={period}
 				/>
 			</LockedFieldset>
@@ -217,6 +241,7 @@ function GroupBudgetUsage({
 	caption: string;
 	period: MemberBudgetPeriod;
 }) {
+	const { t: translateVisible } = useLocale();
 	const status = getMemberBudgetStatus(spendUsd, limitUsd);
 	const periodLabel = PERIOD_LABELS[period].toLowerCase();
 
@@ -244,7 +269,10 @@ function GroupBudgetUsage({
 				/>
 				<div className='flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground'>
 					<span>{caption}</span>
-					<span><LocalizedText text={"Resets on "} />{toUtcDateString(getNextPeriodStart(period))}</span>
+					<span>
+						<LocalizedText text={translateVisible('Resets on ')} />
+						{toUtcDateString(getNextPeriodStart(period))}
+					</span>
 				</div>
 			</div>
 		</div>
@@ -275,7 +303,11 @@ function GroupBudgetUsageBar({
 			<TooltipTrigger asChild>
 				<div
 					className='flex h-2 w-full overflow-hidden rounded-full bg-muted'
-					aria-label={formatLocaleText(translateSettingsTemplate, "{0} spent across {1} {2}", [formatUsd(sumSpend(members), 2), members.length, membersLabel])}
+					aria-label={formatLocaleText(translateSettingsTemplate, '{0} spent across {1} {2}', [
+						formatUsd(sumSpend(members), 2),
+						members.length,
+						membersLabel,
+					])}
 				>
 					{limitUsd <= 0 ? (
 						sortedMembers.map((member, index) => (
@@ -340,8 +372,13 @@ function GroupBudgetUsageTooltip({
 	memberLimitUsd: number;
 	membersLabel: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (members.length === 0) {
-		return <span><LocalizedText text={"No members are currently covered by this budget."} /></span>;
+		return (
+			<span>
+				<LocalizedText text={translateVisible('No members are currently covered by this budget.')} />
+			</span>
+		);
 	}
 
 	return (

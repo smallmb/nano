@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { EllipsisVertical } from 'lucide-react';
 
 import { USER_ROLE_LABELS } from '@nao/shared/types';
@@ -32,8 +32,13 @@ export function TeamMembersList({
 	onRemove,
 	extraActions,
 }: TeamMembersListProps) {
+	const { t: translateVisible } = useLocale();
 	if (members.length === 0) {
-		return <div className='p-4 text-sm text-muted-foreground'><LocalizedText text={"No members found."} /></div>;
+		return (
+			<div className='p-4 text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('No members found.')} />
+			</div>
+		);
 	}
 
 	const hasActions = isAdmin && (onEdit || onRemove || extraActions);
@@ -42,9 +47,15 @@ export function TeamMembersList({
 		<Table>
 			<TableHeader>
 				<TableRow>
-					<TableHead><LocalizedText text={"Name"} /></TableHead>
-					<TableHead><LocalizedText text={"Email"} /></TableHead>
-					<TableHead><LocalizedText text={"Role"} /></TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Name')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Email')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Role')} />
+					</TableHead>
 					{hasActions && <TableHead className='w-0' />}
 				</TableRow>
 			</TableHeader>
@@ -55,13 +66,19 @@ export function TeamMembersList({
 						<TableRow key={member.id}>
 							<TableCell className='font-medium'>
 								{member.name}
-								{isCurrentUser && <span className='text-muted-foreground ml-1'><LocalizedText text={"(you)"} /></span>}
+								{isCurrentUser && (
+									<span className='text-muted-foreground ml-1'>
+										<LocalizedText text={translateVisible('(you)')} />
+									</span>
+								)}
 								{member.status === 'invited' && (
-									<Badge variant='outline' className='ml-2'><LocalizedText text={"Invited"} /></Badge>
+									<Badge variant='outline' className='ml-2'>
+										<LocalizedText text={translateVisible('Invited')} />
+									</Badge>
 								)}
 								{member.twoFactorEnabled && (
 									<Badge variant='success' className='ml-2'>
-										2FA
+										<LocalizedText text={translateVisible('2FA')} />
 									</Badge>
 								)}
 							</TableCell>
@@ -100,6 +117,7 @@ function MemberActions({
 	onRemove?: (member: TeamMember) => void;
 	extraActions?: (member: TeamMember) => React.ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -109,10 +127,16 @@ function MemberActions({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent onClick={(e) => e.stopPropagation()}>
 				<DropdownMenuGroup>
-					{onEdit && <DropdownMenuItem onSelect={() => onEdit(member)}><LocalizedText text={"Edit user"} /></DropdownMenuItem>}
+					{onEdit && (
+						<DropdownMenuItem onSelect={() => onEdit(member)}>
+							<LocalizedText text={translateVisible('Edit user')} />
+						</DropdownMenuItem>
+					)}
 					{extraActions?.(member)}
 					{onRemove && (
-						<DropdownMenuItem className='text-destructive' onSelect={() => onRemove(member)}><LocalizedText text={"Remove"} /></DropdownMenuItem>
+						<DropdownMenuItem className='text-destructive' onSelect={() => onRemove(member)}>
+							<LocalizedText text={translateVisible('Remove')} />
+						</DropdownMenuItem>
 					)}
 				</DropdownMenuGroup>
 			</DropdownMenuContent>

@@ -11,7 +11,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { queryClient, trpc } from '@/main';
 import { SettingsCard, SettingsPageWrapper } from '@/components/ui/settings-card';
 import { Empty } from '@/components/ui/empty';
-import { useLocale , LocalizedText} from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 
 declare module '@tanstack/react-router' {
 	interface StaticDataRouteOption {
@@ -40,7 +40,7 @@ function ProjectPage() {
 
 	const emptyMessage = isCloud
 		? t('No project found. Create a project or ask your organization admin to add you to one.')
-	: t('No project configured. Set NAO_DEFAULT_PROJECT_PATH environment variable.');
+		: t('No project configured. Set NAO_DEFAULT_PROJECT_PATH environment variable.');
 
 	return (
 		<SettingsPageWrapper>
@@ -96,8 +96,8 @@ function NoProjectCloudState({ isAdmin }: { isAdmin: boolean }) {
 					providerLabel='GitHub'
 					icon={GithubIcon}
 					connectHref='/api/github/connect'
-					resourceNounSingular='repository'
-					resourceNounPlural='repositories'
+					resourceNounSingular={t('repository')}
+					resourceNounPlural={t('repositories')}
 					connected={isGithubConnected}
 					Picker={GitHubRepoPicker}
 				/>
@@ -108,8 +108,8 @@ function NoProjectCloudState({ isAdmin }: { isAdmin: boolean }) {
 					providerLabel='GitLab'
 					icon={GitlabIcon}
 					connectHref='/api/gitlab/connect'
-					resourceNounSingular='project'
-					resourceNounPlural='projects'
+					resourceNounSingular={t('project')}
+					resourceNounPlural={t('projects')}
 					connected={isGitlabConnected}
 					Picker={GitLabRepoPicker}
 				/>
@@ -120,11 +120,22 @@ function NoProjectCloudState({ isAdmin }: { isAdmin: boolean }) {
 					<SettingsCard title={t('Deploy your first project')}>
 						<div className='space-y-3 text-sm text-muted-foreground'>
 							<p>
-								{t('Use')} <code><LocalizedText text={"nao deploy"} /></code> {t('to send a local project context to this nao instance.')}
+								{t('Use')}{' '}
+								<code>
+									<LocalizedText text={'nao deploy'} />
+								</code>{' '}
+								{t('to send a local project context to this nao instance.')}
 							</p>
 							<p>
-								{t('Run it from the directory that contains')} <code><LocalizedText text={"nao_config.yaml"} /></code>{t(', or add')}{' '}
-								<code><LocalizedText text={"--path /path/to/project"} /></code> {t('if you want to deploy from somewhere else.')}
+								{t('Run it from the directory that contains')}{' '}
+								<code>
+									<LocalizedText text={t('nao_config.yaml')} />
+								</code>
+								{t(', or add')}{' '}
+								<code>
+									<LocalizedText text={'--path /path/to/project'} />
+								</code>{' '}
+								{t('if you want to deploy from somewhere else.')}
 							</p>
 						</div>
 					</SettingsCard>
@@ -132,8 +143,10 @@ function NoProjectCloudState({ isAdmin }: { isAdmin: boolean }) {
 					<OrgApiKeys
 						isAdmin
 						deployUrl={deployUrl}
-					title={t('Generate a deploy key')}
-					description={t('Create an organization API key and copy the exact command you can run to deploy your first project.')}
+						title={t('Generate a deploy key')}
+						description={t(
+							'Create an organization API key and copy the exact command you can run to deploy your first project.',
+						)}
 					/>
 				</>
 			)}

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation } from '@tanstack/react-query';
 import { BookOpenText } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -44,6 +45,7 @@ export function RequestBusinessContext({
 	jobId: string;
 	onSubmitted: (provided: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState<BusinessContextTab>('about');
 	const [website, setWebsite] = useState('');
@@ -169,16 +171,20 @@ export function RequestBusinessContext({
 						</div>
 						<div className='min-w-0'>
 							<div className='font-borna text-lg font-medium tracking-tight text-foreground'>
-								Business context
+								<LocalizedText text={translateVisible('Business context')} />
 							</div>
 							<p className='text-xs text-muted-foreground'>
-								Connect documentation or a repository before syncing.
+								<LocalizedText
+									text={translateVisible('Connect documentation or a repository before syncing.')}
+								/>
 							</p>
 						</div>
 					</div>
 					<div className='relative w-full shrink-0 sm:w-auto'>
 						<DialogTrigger asChild>
-							<Button className='w-full rounded-full sm:w-auto'>Add business context</Button>
+							<Button className='w-full rounded-full sm:w-auto'>
+								<LocalizedText text={translateVisible('Add business context')} />
+							</Button>
 						</DialogTrigger>
 						<Button
 							type='button'
@@ -188,7 +194,7 @@ export function RequestBusinessContext({
 							disabled={isStarting}
 							onClick={() => void skip()}
 						>
-							Skip
+							<LocalizedText text={translateVisible('Skip')} />
 						</Button>
 					</div>
 				</div>
@@ -208,9 +214,15 @@ export function RequestBusinessContext({
 							<BookOpenText className='size-5' />
 						</div>
 						<div className='space-y-1'>
-							<DialogTitle>Add business context</DialogTitle>
+							<DialogTitle>
+								<LocalizedText text={translateVisible('Add business context')} />
+							</DialogTitle>
 							<DialogDescription>
-								Optionally connect documentation or a repository before starting sync.
+								<LocalizedText
+									text={translateVisible(
+										'Optionally connect documentation or a repository before starting sync.',
+									)}
+								/>
 							</DialogDescription>
 						</div>
 					</div>
@@ -228,7 +240,7 @@ export function RequestBusinessContext({
 							<section className='space-y-4 rounded-xl border bg-muted/20 p-4'>
 								<div className='grid gap-2'>
 									<label htmlFor='business-website' className='text-sm font-medium'>
-										Company website
+										<LocalizedText text={translateVisible('Company website')} />
 									</label>
 									<Input
 										id='business-website'
@@ -240,18 +252,24 @@ export function RequestBusinessContext({
 										autoComplete='url'
 									/>
 									<p className='text-[11px] text-muted-foreground'>
-										Paste a website nao can use to understand your company.
+										<LocalizedText
+											text={translateVisible(
+												'Paste a website nao can use to understand your company.',
+											)}
+										/>
 									</p>
 								</div>
 								<div className='grid gap-2'>
 									<label htmlFor='business-description' className='text-sm font-medium'>
-										Tell us more about your business
+										<LocalizedText text={translateVisible('Tell us more about your business')} />
 									</label>
 									<Textarea
 										id='business-description'
 										value={businessDescription}
 										onChange={(event) => setBusinessDescription(event.target.value)}
-										placeholder='What does your company do, and what should nao understand about it?'
+										placeholder={translateVisible(
+											'What does your company do, and what should nao understand about it?',
+										)}
 										rows={5}
 									/>
 								</div>
@@ -264,7 +282,7 @@ export function RequestBusinessContext({
 									onClick={() => setOpen(false)}
 									disabled={isStarting}
 								>
-									Close
+									<LocalizedText text={translateVisible('Close')} />
 								</Button>
 								<Button
 									type='button'
@@ -272,7 +290,7 @@ export function RequestBusinessContext({
 									size='sm'
 									onClick={() => setActiveTab('sources')}
 								>
-									Next
+									<LocalizedText text={translateVisible('Next')} />
 								</Button>
 							</div>
 						</div>
@@ -351,7 +369,7 @@ export function RequestBusinessContext({
 								setValidatedNotionPages(result.pages);
 							}}
 							onBack={() => setActiveTab('about')}
-							backLabel='Previous'
+							backLabel={translateVisible('Previous')}
 							onSkip={() => void submit({})}
 							onSubmit={() => void submit(selectedContextSources)}
 						/>

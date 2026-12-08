@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Plus } from 'lucide-react';
 import { useMemo } from 'react';
@@ -54,6 +55,7 @@ export function ContextHubOverview({
 	onOpenFile: (path: string) => void;
 	onNewSkill: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const summaries = useQuery(trpc.contextExplorer.getFileSummaries.queryOptions());
 	const summariesByPath = useMemo(
 		() => new Map((summaries.data ?? []).map((summary) => [summary.path, summary])),
@@ -75,11 +77,13 @@ export function ContextHubOverview({
 				)}
 				<div className='grid gap-x-10 gap-y-8 @2xl:grid-cols-2'>
 					<FileList
-						title='Most read by the agent'
-						meta='Last 30 days'
+						title={translateVisible('Most read by the agent')}
+						meta={translateVisible('Last 30 days')}
 						files={mostRead.files}
 						isLoading={mostRead.isLoading}
-						emptyMessage='The agent has not read any of these files in the last 30 days.'
+						emptyMessage={translateVisible(
+							'The agent has not read any of these files in the last 30 days.',
+						)}
 						onOpenFile={onOpenFile}
 					/>
 					<RecentChanges content={content} onOpenFile={onOpenFile} />
@@ -107,6 +111,7 @@ export function ContextHubOverview({
 }
 
 function OverviewHeader({ content }: { content: ContextHubContent }) {
+	const { t: translateVisible } = useLocale();
 	const counts = [
 		formatCount(content.tables.length, 'table'),
 		...BROWSED_SECTIONS.map((section) =>
@@ -116,7 +121,9 @@ function OverviewHeader({ content }: { content: ContextHubContent }) {
 
 	return (
 		<header className='flex flex-col gap-1'>
-			<h1 className='text-lg font-semibold tracking-tight'>Overview</h1>
+			<h1 className='text-lg font-semibold tracking-tight'>
+				<LocalizedText text={translateVisible('Overview')} />
+			</h1>
 			<p className='text-sm text-muted-foreground'>{counts.join(' · ')}</p>
 		</header>
 	);
@@ -131,6 +138,7 @@ function RulesCard({
 	readCount: number | undefined;
 	onOpen: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<button
 			type='button'
@@ -143,14 +151,23 @@ function RulesCard({
 			<div className='flex min-w-0 flex-1 flex-col gap-2 p-5'>
 				<div className='flex items-center gap-2'>
 					<ContextHubSectionIcon section='rules' />
-					<span className='text-xs font-medium text-muted-foreground'>Start here</span>
+					<span className='text-xs font-medium text-muted-foreground'>
+						<LocalizedText text={translateVisible('Start here')} />
+					</span>
 				</div>
-				<h2 className='text-sm font-semibold'>RULES.md</h2>
+				<h2 className='text-sm font-semibold'>
+					<LocalizedText text={translateVisible('RULES.md')} />
+				</h2>
 				<p className='max-w-xl text-sm text-muted-foreground'>{RULES_DESCRIPTION}</p>
 				<div className='mt-auto flex items-center gap-3 pt-2 text-xs text-muted-foreground'>
-					{readCount !== undefined && <span>{formatCount(readCount, 'read')} in the last 30 days</span>}
+					{readCount !== undefined && (
+						<span>
+							{formatCount(readCount, 'read')}{' '}
+							<LocalizedText text={translateVisible(' in the last 30 days')} />
+						</span>
+					)}
 					<span className='ml-auto flex items-center gap-1 text-foreground/80 group-hover:text-foreground'>
-						Open
+						<LocalizedText text={translateVisible('Open')} />
 						<ArrowRight className='size-3.5' />
 					</span>
 				</div>
@@ -160,6 +177,7 @@ function RulesCard({
 }
 
 function RecentChanges({ content, onOpenFile }: { content: ContextHubContent; onOpenFile: (path: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	const recentChanges = useQuery(trpc.contextExplorer.getRecentChanges.queryOptions());
 	const changes = recentChanges.data?.changes;
 	if (changes === null) {
@@ -181,11 +199,11 @@ function RecentChanges({ content, onOpenFile }: { content: ContextHubContent; on
 
 	return (
 		<FileList
-			title='Recently changed'
-			meta='From Git'
+			title={translateVisible('Recently changed')}
+			meta={translateVisible('From Git')}
 			files={files.slice(0, LIST_LIMIT)}
 			isLoading={recentChanges.isLoading}
-			emptyMessage='No recent change to these files.'
+			emptyMessage={translateVisible('No recent change to these files.')}
 			onOpenFile={onOpenFile}
 		/>
 	);
@@ -202,6 +220,7 @@ function OwnedFiles({
 	isLoading: boolean;
 	onOpenFile: (path: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const email = useSession().data?.user.email.toLowerCase();
 	const files = (summaries ?? []).flatMap((summary): ListedFile[] => {
 		const item = email && summary.owner?.toLowerCase() === email ? findContextHubItem(content, summary.path) : null;
@@ -210,11 +229,11 @@ function OwnedFiles({
 
 	return (
 		<FileList
-			title='Owned by you'
+			title={translateVisible('Owned by you')}
 			meta={files.length > 0 ? formatCount(files.length, 'file') : undefined}
 			files={files.slice(0, LIST_LIMIT)}
 			isLoading={isLoading}
-			emptyMessage='Files whose header names you as owner show here.'
+			emptyMessage={translateVisible('Files whose header names you as owner show here.')}
 			onOpenFile={onOpenFile}
 		/>
 	);
@@ -222,6 +241,7 @@ function OwnedFiles({
 
 /** The files nao recommends changing, from what went wrong in real chats. */
 function SuggestedChanges({ content, onOpenFile }: { content: ContextHubContent; onOpenFile: (path: string) => void }) {
+	const { t: translateVisible } = useLocale();
 	const { isEnabled, isLoading, recommendationsByFile } = useOpenRecommendationsByFile();
 	if (!isEnabled) {
 		return null;
@@ -242,11 +262,11 @@ function SuggestedChanges({ content, onOpenFile }: { content: ContextHubContent;
 
 	return (
 		<FileList
-			title='Suggested by nao'
-			meta='From real chats'
+			title={translateVisible('Suggested by nao')}
+			meta={translateVisible('From real chats')}
 			files={files.slice(0, LIST_LIMIT)}
 			isLoading={isLoading}
-			emptyMessage='No open recommendation changes these files.'
+			emptyMessage={translateVisible('No open recommendation changes these files.')}
 			onOpenFile={onOpenFile}
 		/>
 	);
@@ -320,6 +340,7 @@ function ThumbnailSection({
 	onOpenFile: (path: string) => void;
 	onNewSkill?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (docs.length === 0 && !onNewSkill) {
 		return null;
 	}
@@ -344,7 +365,7 @@ function ThumbnailSection({
 						className='flex h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground'
 					>
 						<Plus className='size-4' />
-						New skill
+						<LocalizedText text={translateVisible('New skill')} />
 					</button>
 				)}
 			</div>

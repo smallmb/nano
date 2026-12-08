@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SYSTEM_EXAMPLE_PROJECT_ID } from '@nao/shared';
 import type { UIMessage } from '@nao/backend/chat';
 import type { StoryItem } from '@/lib/stories-page';
-import { formatLocaleText, useLocale } from '@/contexts/locale.provider';
+import { formatLocaleText, useLocale, LocalizedText } from '@/contexts/locale.provider';
 
 import { ChatInput } from '@/components/chat-input';
 import { ChatMessages } from '@/components/chat-messages/chat-messages';
@@ -182,7 +182,9 @@ function HomePage() {
 					>
 						<div className='flex items-center justify-center gap-2 flex-1 min-w-0 pl-1.5'>
 							<PlusIcon className='size-3 shrink-0' />
-							<span className='text-xs truncate'>Show more</span>
+							<span className='text-xs truncate'>
+								<LocalizedText text={t('Show more')} />
+							</span>
 						</div>
 					</button>
 				)}
@@ -247,9 +249,9 @@ function HomePage() {
 							<div className='flex w-full max-w-3xl justify-center px-4 py-6'>
 								<HomeLinkCard
 									to='/settings/project'
-									label='Project required'
-									title='Configure your nao project'
-									subtitle='Set NAO_DEFAULT_PROJECT_PATH to start chatting'
+									label={t('Project required')}
+									title={t('Configure your nao project')}
+									subtitle={t('Set NAO_DEFAULT_PROJECT_PATH to start chatting')}
 									logoSrc={cardLogoSrc}
 								/>
 							</div>

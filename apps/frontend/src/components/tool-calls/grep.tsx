@@ -1,9 +1,11 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { FileSearch, AlertCircle } from 'lucide-react';
 import { useToolCallContext } from '../../contexts/tool-call';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ToolCallComponentProps } from '.';
 
 export const GrepToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'grep'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	if (!isSettled) {
@@ -11,11 +13,15 @@ export const GrepToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 			<ToolCallWrapper
 				title={
 					<>
-						Searching for{' '}
+						<LocalizedText text={translateVisible('Searching for')} />{' '}
 						<code className='text-xs bg-background/50 px-1 py-0.5 rounded font-mono'>{input?.pattern}</code>
 					</>
 				}
-				children={<div className='p-4 text-center text-foreground/50 text-sm'>Searching...</div>}
+				children={
+					<div className='p-4 text-center text-foreground/50 text-sm'>
+						<LocalizedText text={translateVisible('Searching...')} />
+					</div>
+				}
 			/>
 		);
 	}
@@ -30,11 +36,12 @@ export const GrepToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 		<ToolCallWrapper
 			title={
 				<>
-					Grepped{' '}
+					<LocalizedText text={translateVisible('Grepped')} />{' '}
 					<code className='text-xs bg-background/50 px-1 py-0.5 rounded font-mono'>{input?.pattern}</code>
 					{input?.glob && (
 						<span className='text-foreground/50 text-xs ml-1'>
-							in <code className='bg-background/50 px-1 py-0.5 rounded'>{input.glob}</code>
+							<LocalizedText text={translateVisible('in ')} />
+							<code className='bg-background/50 px-1 py-0.5 rounded'>{input.glob}</code>
 						</span>
 					)}
 				</>
@@ -47,7 +54,9 @@ export const GrepToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 						<div className='px-3 py-2 border-b border-amber-500/20 bg-amber-500/5 flex items-center gap-2'>
 							<AlertCircle size={14} className='text-amber-500 shrink-0' />
 							<span className='text-xs text-amber-500'>
-								Results truncated. Showing {output.matches.length} of {output.total_matches} matches.
+								<LocalizedText text={translateVisible('Results truncated. Showing ')} />
+								{output.matches.length} <LocalizedText text={translateVisible(' of ')} />
+								{output.total_matches} <LocalizedText text={translateVisible(' matches.')} />
 							</span>
 						</div>
 					)}
@@ -126,7 +135,9 @@ export const GrepToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 					</div>
 
 					{output.matches.length === 0 && (
-						<div className='p-4 text-center text-foreground/50 text-sm'>No matches found</div>
+						<div className='p-4 text-center text-foreground/50 text-sm'>
+							<LocalizedText text={translateVisible('No matches found')} />
+						</div>
 					)}
 				</div>
 			)}

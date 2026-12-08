@@ -1,3 +1,4 @@
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
@@ -170,6 +171,7 @@ function useStoryFormat(
 type MovedStory = { ownerName: string; storyId: string | null };
 
 function ClosableSidePanelNotice({ children, className }: { children: React.ReactNode; className?: string }) {
+	const { t: translateVisible } = useLocale();
 	const { close } = useSidePanelActions();
 	return (
 		<div className={cn('relative flex h-full', className)}>
@@ -178,7 +180,7 @@ function ClosableSidePanelNotice({ children, className }: { children: React.Reac
 				size='icon-sm'
 				className='absolute top-2 left-4 z-10 hover:rounded-full'
 				onClick={close}
-				aria-label='Close'
+				aria-label={translateVisible('Close')}
 			>
 				<X className='size-3.5' strokeWidth={2.25} />
 			</Button>
@@ -199,6 +201,7 @@ function readonlyViewerAccess(
 }
 
 function ClassicStoryViewer({ chatId, storySlug, isReadonlyMode: readonlyProp, initialTabIndex }: StoryViewerProps) {
+	const { t: translateVisible } = useLocale();
 	const tiptapEditorRef = useRef<TiptapEditor | null>(null);
 	const codeViewRef = useRef<StoryCodeViewHandle | null>(null);
 	const tabbedEditCodeRef = useRef<(() => string) | null>(null);
@@ -477,7 +480,11 @@ function ClassicStoryViewer({ chatId, storySlug, isReadonlyMode: readonlyProp, i
 		}
 		return (
 			<ClosableSidePanelNotice className='items-center justify-center text-muted-foreground text-sm'>
-				{isAgentRunning ? 'Waiting for story stream...' : 'No Story content available.'}
+				<LocalizedText
+					text={translateVisible(
+						isAgentRunning ? 'Waiting for story stream...' : 'No Story content available.',
+					)}
+				/>
 			</ClosableSidePanelNotice>
 		);
 	}

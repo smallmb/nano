@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { CircleAlert } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/email-verified')({
 });
 
 export function EmailVerified() {
+	const { t: translateVisible } = useLocale();
 	const router = useRouter();
 	const { error, redirect } = Route.useSearch();
 	const safeRedirect = getSafeRedirectPath(redirect);
@@ -35,7 +37,7 @@ export function EmailVerified() {
 						</p>
 						<Button asChild variant='outline' className='mt-6 h-11 w-full rounded-full'>
 							<Link to='/login' search={{ error: undefined, redirect: safeRedirect ?? undefined }}>
-								Back to log in
+								<LocalizedText text={translateVisible('Back to log in')} />
 							</Link>
 						</Button>
 					</div>
@@ -46,19 +48,23 @@ export function EmailVerified() {
 
 	return (
 		<AuthForm
-			title='Email verified'
+			title={translateVisible('Email verified')}
 			titleClassName='text-emerald-600 dark:text-emerald-400'
 			content={
 				<div className='flex flex-col items-center text-center'>
 					<div className='max-w-sm'>
-						<p className='text-sm text-muted-foreground'>Your email address has been verified.</p>
+						<p className='text-sm text-muted-foreground'>
+							<LocalizedText text={translateVisible('Your email address has been verified.')} />
+						</p>
 						<p className='mt-3 text-sm leading-6 text-muted-foreground'>
-							Return to your original tab, or continue here.
+							<LocalizedText text={translateVisible('Return to your original tab, or continue here.')} />
 						</p>
 					</div>
 					{isOAuthAuthorization ? (
 						<Button asChild variant='outline' className='mt-6 h-11 w-full rounded-full'>
-							<a href={safeRedirect ?? '/'}>Continue to nao</a>
+							<a href={safeRedirect ?? '/'}>
+								<LocalizedText text={translateVisible('Continue to nao')} />
+							</a>
 						</Button>
 					) : (
 						<Button
@@ -67,7 +73,7 @@ export function EmailVerified() {
 							className='mt-6 h-11 w-full rounded-full'
 							onClick={() => router.history.push(safeRedirect ?? '/')}
 						>
-							Continue to nao
+							<LocalizedText text={translateVisible('Continue to nao')} />
 						</Button>
 					)}
 				</div>

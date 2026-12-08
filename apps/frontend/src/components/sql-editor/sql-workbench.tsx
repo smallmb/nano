@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMemo, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { AlignLeft, Loader2, Play, Sparkles } from 'lucide-react';
@@ -34,6 +35,7 @@ interface SqlDraft {
  * and the result of the last run. Mount one per project: the draft is read once, from the project's own slot.
  */
 export function SqlWorkbench({ projectId }: { projectId: string }) {
+	const { t: translateVisible } = useLocale();
 	const catalog = useSqlEditorCatalog();
 	const run = useMutation(trpc.sql.runEditorQuery.mutationOptions());
 	const draftStorage = useMemo(
@@ -92,7 +94,7 @@ export function SqlWorkbench({ projectId }: { projectId: string }) {
 								value={databaseId}
 								onValueChange={(next) => setDraft((previous) => ({ ...previous, databaseId: next }))}
 							>
-								<SelectTrigger className='gap-2' aria-label='Connection'>
+								<SelectTrigger className='gap-2' aria-label={translateVisible('Connection')}>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
@@ -121,7 +123,7 @@ export function SqlWorkbench({ projectId }: { projectId: string }) {
 							}
 						>
 							<AlignLeft className='size-3.5' />
-							Format
+							<LocalizedText text={translateVisible('Format')} />
 						</Button>
 						<Button
 							variant='outline'
@@ -130,7 +132,7 @@ export function SqlWorkbench({ projectId }: { projectId: string }) {
 							onClick={() => editorRef.current?.trigger('toolbar', SQL_ASSIST_ACTION_ID, null)}
 						>
 							<Sparkles className='size-3.5' />
-							Ask AI
+							<LocalizedText text={translateVisible('Ask AI')} />
 							<kbd className='font-sans text-[10px] opacity-60'>{MOD_KEY}L</kbd>
 						</Button>
 						<Button size='sm' className='h-8 gap-1.5' onClick={runAtCursor} disabled={run.isPending}>
@@ -139,7 +141,7 @@ export function SqlWorkbench({ projectId }: { projectId: string }) {
 							) : (
 								<Play className='size-3.5' />
 							)}
-							Run
+							<LocalizedText text={translateVisible('Run')} />
 							<kbd className='font-sans text-[10px] opacity-60'>{MOD_KEY}↵</kbd>
 						</Button>
 					</div>
@@ -182,11 +184,12 @@ interface SqlResultsProps {
 }
 
 function SqlResults({ isRunning, error, result }: SqlResultsProps) {
+	const { t: translateVisible } = useLocale();
 	if (isRunning) {
 		return (
 			<ResultMessage>
 				<Loader2 className='size-4 animate-spin' />
-				Running…
+				<LocalizedText text={translateVisible('Running…')} />
 			</ResultMessage>
 		);
 	}
@@ -202,7 +205,10 @@ function SqlResults({ isRunning, error, result }: SqlResultsProps) {
 	if (!result) {
 		return (
 			<ResultMessage>
-				{MOD_KEY}↵ runs the statement under the cursor · {MOD_KEY}L asks AI to write or change it
+				{MOD_KEY}
+				<LocalizedText text={translateVisible('↵ runs the statement under the cursor · ')} />
+				{MOD_KEY}
+				<LocalizedText text={translateVisible('L asks AI to write or change it')} />
 			</ResultMessage>
 		);
 	}
@@ -214,7 +220,7 @@ function SqlResults({ isRunning, error, result }: SqlResultsProps) {
 				columns={result.columns}
 				className='min-h-0 flex-1'
 				tableContainerClassName='flex-1 rounded-none border-0'
-				emptyLabel='No rows returned'
+				emptyLabel={translateVisible('No rows returned')}
 				maxRowsBeforePagination={ROWS_PER_PAGE}
 			/>
 		</div>

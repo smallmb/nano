@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { TESTS_FOLDER, toExplorerTestPath } from '@nao/shared/test-paths';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronRight, FileCode, Play, User } from 'lucide-react';
@@ -130,6 +131,7 @@ export function ContextHubTestPage({
 	/** Absent for people who only get the doc view. */
 	onEditFile?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { runQueue, draft, tests, invalidateRuns } = useTestDrawerData();
 	const runSettings = useTestRunSettings();
 	const runsColumnWidth = useRunsColumnWidthState();
@@ -156,7 +158,7 @@ export function ContextHubTestPage({
 								className='shrink-0 cursor-pointer hover:underline'
 								onClick={onOpenSuite}
 							>
-								All tests
+								<LocalizedText text={translateVisible('All tests')} />
 							</button>
 							<ChevronRight className='size-3 shrink-0 text-muted-foreground' />
 							<span className='truncate font-medium'>{definition?.name ?? testPath}</span>
@@ -174,7 +176,7 @@ export function ContextHubTestPage({
 									onClick={onEditFile}
 								>
 									<FileCode className='size-3.5' />
-									Edit the YAML
+									<LocalizedText text={translateVisible('Edit the YAML')} />
 								</Button>
 							)}
 							{testFile && (
@@ -191,7 +193,9 @@ export function ContextHubTestPage({
 					}
 				/>
 				{savedTest.isError ? (
-					<Empty className='flex-1'>Could not load this test.</Empty>
+					<Empty className='flex-1'>
+						<LocalizedText text={translateVisible('Could not load this test.')} />
+					</Empty>
 				) : !testFile ? (
 					<div className='flex flex-1 items-center justify-center'>
 						<Spinner />
@@ -221,10 +225,11 @@ export function ContextHubTestPage({
 }
 
 function TestsPageHeader({ trail, actions }: { trail: ReactNode; actions: ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex shrink-0 items-center gap-2 border-b px-2.5 text-xs' style={{ height: TAB_BAR_HEIGHT }}>
 			<ContextHubSectionIcon section='tests' />
-			<nav aria-label='Tests' className='flex min-w-0 flex-1 items-center gap-1 text-[13px]'>
+			<nav aria-label={translateVisible('Tests')} className='flex min-w-0 flex-1 items-center gap-1 text-[13px]'>
 				{trail}
 			</nav>
 			<div className='flex shrink-0 items-center gap-3'>{actions}</div>
@@ -239,10 +244,11 @@ function TestDefinitionSummary({
 	test: TestDefinition;
 	testFile: { path: string; content: string };
 }) {
+	const { t: translateVisible } = useLocale();
 	const referenceQuery = useReferenceQuery(testFile);
 
 	return (
-		<section aria-label='Test' className='max-h-[50%] shrink-0 overflow-y-auto border-b'>
+		<section aria-label={translateVisible('Test')} className='max-h-[50%] shrink-0 overflow-y-auto border-b'>
 			<div className='flex max-w-5xl flex-col gap-4 px-6 py-5'>
 				<div className='flex flex-col gap-1.5'>
 					<h1 className='text-lg font-semibold'>{test.name}</h1>
@@ -264,11 +270,11 @@ function TestDefinitionSummary({
 					</div>
 				</div>
 				<div className='grid gap-4 lg:grid-cols-2'>
-					<SummaryBlock title='Question asked to the agent'>
+					<SummaryBlock title={translateVisible('Question asked to the agent')}>
 						<p className='rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-wrap'>{test.prompt}</p>
 					</SummaryBlock>
 					<SummaryBlock
-						title='Expected answer'
+						title={translateVisible('Expected answer')}
 						action={
 							test.sql && (
 								<Button
@@ -284,7 +290,7 @@ function TestDefinitionSummary({
 									) : (
 										<Play className='size-3' />
 									)}
-									Run query
+									<LocalizedText text={translateVisible('Run query')} />
 								</Button>
 							)
 						}
@@ -292,11 +298,16 @@ function TestDefinitionSummary({
 						{test.sql ? (
 							<>
 								<p className='text-xs text-muted-foreground'>
-									The data of the answer must match the result of this query
+									<LocalizedText
+										text={translateVisible(
+											'The data of the answer must match the result of this query',
+										)}
+									/>
 									{test.databaseId && (
 										<>
 											{' '}
-											on <span className='font-mono'>{test.databaseId}</span>
+											<LocalizedText text={translateVisible('on ')} />
+											<span className='font-mono'>{test.databaseId}</span>
 										</>
 									)}
 									.
@@ -307,20 +318,31 @@ function TestDefinitionSummary({
 							</>
 						) : (
 							<p className='text-xs text-muted-foreground'>
-								No reference query: only the checks below decide whether the agent passes.
+								<LocalizedText
+									text={translateVisible(
+										'No reference query: only the checks below decide whether the agent passes.',
+									)}
+								/>
 							</p>
 						)}
 					</SummaryBlock>
 				</div>
 				{referenceQuery.result && <ReferenceQueryResult result={referenceQuery.result} />}
 				{test.assertions.length > 0 && (
-					<SummaryBlock title='Checks'>
+					<SummaryBlock title={translateVisible('Checks')}>
 						<ul className='flex flex-col gap-1 text-sm'>
 							{test.assertions.map((assertion, index) => (
 								<li key={index} className='flex flex-wrap items-center gap-1.5'>
-									<span>Calls</span>
+									<span>
+										<LocalizedText text={translateVisible('Calls')} />
+									</span>
 									<code className='rounded bg-muted px-1 font-mono text-xs'>{assertion.tool}</code>
-									{assertion.min_count > 1 && <span>at least {assertion.min_count} times</span>}
+									{assertion.min_count > 1 && (
+										<span>
+											<LocalizedText text={translateVisible('at least ')} />
+											{assertion.min_count} <LocalizedText text={translateVisible(' times')} />
+										</span>
+									)}
 									{assertion.args && <AssertionArgs args={assertion.args} />}
 								</li>
 							))}
@@ -345,9 +367,12 @@ function SummaryBlock({ title, action, children }: { title: string; action?: Rea
 }
 
 function AssertionArgs({ args }: { args: Record<string, unknown> }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
-			<span>with</span>
+			<span>
+				<LocalizedText text={translateVisible('with')} />
+			</span>
 			{Object.entries(args).map(([name, value]) => (
 				<code key={name} className='rounded bg-muted px-1 font-mono text-xs'>
 					{name}: {typeof value === 'string' ? value : JSON.stringify(value)}
@@ -358,8 +383,9 @@ function AssertionArgs({ args }: { args: Record<string, unknown> }) {
 }
 
 function ReferenceQueryResult({ result }: { result: ReferenceQueryOutcome }) {
+	const { t: translateVisible } = useLocale();
 	return (
-		<SummaryBlock title='Result of the reference query'>
+		<SummaryBlock title={translateVisible('Result of the reference query')}>
 			{result.error ? (
 				<p className='rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-destructive'>
 					{result.error}
@@ -371,12 +397,14 @@ function ReferenceQueryResult({ result }: { result: ReferenceQueryOutcome }) {
 						columns={result.columns}
 						tableContainerClassName='max-h-72 rounded-none border-0 bg-transparent'
 						maxRowsBeforePagination={REFERENCE_ROWS_PER_PAGE}
-						emptyLabel='The query returned no rows.'
+						emptyLabel={translateVisible('The query returned no rows.')}
 						compactFooter
 					/>
 					{result.rowCount > result.rows.length && (
 						<p className='border-t px-3 py-1.5 text-muted-foreground'>
-							Showing the first {result.rows.length} of {result.rowCount} rows.
+							<LocalizedText text={translateVisible('Showing the first ')} />
+							{result.rows.length} <LocalizedText text={translateVisible(' of ')} />
+							{result.rowCount} <LocalizedText text={translateVisible(' rows.')} />
 						</p>
 					)}
 				</div>

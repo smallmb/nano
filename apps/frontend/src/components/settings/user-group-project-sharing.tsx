@@ -49,14 +49,20 @@ export function UserGroupProjectSharing({
 	return (
 		<div className='flex flex-col gap-3'>
 			<div>
-				<h3 className='text-sm font-medium'><LocalizedText text={"Sharing"} /></h3>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Choose who members can share chats and stories with."} /></p>
+				<h3 className='text-sm font-medium'>
+					<LocalizedText text={t('Sharing')} />
+				</h3>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={t('Choose who members can share chats and stories with.')} />
+				</p>
 			</div>
 			{isDefaultGroup ? (
 				<UserGroupSwitchRow
 					id={PERMISSION_ID}
 					label={PERMISSION_LABEL}
-					description={t("Default for every project member. When off, members can only share with the groups their groups allow and content shared with everyone is unshared.")}
+					description={t(
+						'Default for every project member. When off, members can only share with the groups their groups allow and content shared with everyone is unshared.',
+					)}
 					checked={value !== 'blocked'}
 					onCheckedChange={(checked) => onChange(checked ? 'allowed' : 'blocked')}
 				/>
@@ -84,13 +90,20 @@ function GroupOverrideRow({
 	value: ProjectSharingPermission;
 	onChange: (value: ProjectSharingPermission) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center justify-between gap-4 rounded-lg border p-3'>
 			<div>
 				<label htmlFor={PERMISSION_ID} className='text-sm font-medium'>
 					{PERMISSION_LABEL}
 				</label>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"When not allowed, members can only share with the groups below and content they shared with everyone is unshared."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible(
+							'When not allowed, members can only share with the groups below and content they shared with everyone is unshared.',
+						)}
+					/>
+				</p>
 			</div>
 			<Select value={value} onValueChange={(nextValue) => onChange(nextValue as ProjectSharingPermission)}>
 				<SelectTrigger id={PERMISSION_ID} className='w-60 shrink-0'>
@@ -98,8 +111,12 @@ function GroupOverrideRow({
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value='inherit'>{describeInheritOption(defaultAllowed)}</SelectItem>
-					<SelectItem value='allowed'><LocalizedText text={"Allowed"} /></SelectItem>
-					<SelectItem value='blocked'><LocalizedText text={"Not allowed"} /></SelectItem>
+					<SelectItem value='allowed'>
+						<LocalizedText text={translateVisible('Allowed')} />
+					</SelectItem>
+					<SelectItem value='blocked'>
+						<LocalizedText text={translateVisible('Not allowed')} />
+					</SelectItem>
 				</SelectContent>
 			</Select>
 		</div>
@@ -139,7 +156,13 @@ function ShareTargetsRow({
 				<label htmlFor={SHARE_TARGETS_ID} className='text-sm font-medium'>
 					{SHARE_TARGETS_LABEL}
 				</label>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Applies when members cannot share with the entire project. Unselect this group to let members share exclusively with other groups."} /></p>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateSettingsText(
+							'Applies when members cannot share with the entire project. Unselect this group to let members share exclusively with other groups.',
+						)}
+					/>
+				</p>
 			</div>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
@@ -148,7 +171,10 @@ function ShareTargetsRow({
 						type='button'
 						variant='outline'
 						className='w-60 shrink-0 justify-between overflow-hidden bg-background font-normal'
-						aria-label={formatLocaleText(translateSettingsText, "{0}. Current groups: {1}", [SHARE_TARGETS_LABEL, selectedNames.join(', ') || translateSettingsText("none")])}
+						aria-label={formatLocaleText(translateSettingsText, '{0}. Current groups: {1}', [
+							SHARE_TARGETS_LABEL,
+							selectedNames.join(', ') || translateSettingsText('none'),
+						])}
 					>
 						<ResponsiveGroupChips names={selectedNames} />
 						<ChevronDown className='shrink-0' />

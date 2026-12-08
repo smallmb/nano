@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { colorToHex, DEFAULT_THRESHOLD_COLOR } from '@nao/shared/conditional-formatting';
 import { getFormattableColumnType } from '@nao/shared/story-table-utils';
 import { useMemo, useState } from 'react';
@@ -63,11 +64,14 @@ export function TableFormatEditDialog({
 	description = 'Apply conditional formatting to table columns.',
 	...form
 }: TableFormatEditDialogProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-xl max-h-[90vh] overflow-y-auto'>
 				<DialogHeader>
-					<DialogTitle>Edit table formatting</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Edit table formatting')} />
+					</DialogTitle>
 					<DialogDescription className='text-sm text-muted-foreground font-medium'>
 						{description}
 					</DialogDescription>
@@ -103,6 +107,7 @@ function TableFormatEditForm({
 	onCancel,
 	onSaved,
 }: TableFormatEditFormProps) {
+	const { t: translateVisible } = useLocale();
 	const [draft, setDraft] = useState<ColumnConditionalFormats>(formats);
 	const [error, setError] = useState<string | null>(null);
 
@@ -139,7 +144,9 @@ function TableFormatEditForm({
 	return (
 		<form onSubmit={handleSubmit} className='flex flex-col gap-3'>
 			{formattableColumns.length === 0 ? (
-				<p className='text-sm text-muted-foreground'>No columns available to format.</p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={translateVisible('No columns available to format.')} />
+				</p>
 			) : (
 				formattableColumns.map(({ column, type }) => (
 					<ColumnRuleRow
@@ -156,7 +163,7 @@ function TableFormatEditForm({
 
 			<DialogFooter>
 				<Button type='button' variant='ghost' className='rounded-full border' onClick={onCancel}>
-					Cancel
+					<LocalizedText text={translateVisible('Cancel')} />
 				</Button>
 				<Button
 					variant='primary-gradient'
@@ -165,7 +172,7 @@ function TableFormatEditForm({
 					isLoading={isSaving}
 					disabled={isSaving}
 				>
-					Save
+					<LocalizedText text={translateVisible('Save')} />
 				</Button>
 			</DialogFooter>
 		</form>
@@ -180,6 +187,7 @@ interface ColumnRuleRowProps {
 }
 
 function ColumnRuleRow({ column, columnType, rule, onChange }: ColumnRuleRowProps) {
+	const { t: translateVisible } = useLocale();
 	const kind: RuleKind = rule?.type ?? 'none';
 	const availableKinds = RULE_KINDS_BY_TYPE[columnType];
 
@@ -196,7 +204,9 @@ function ColumnRuleRow({ column, columnType, rule, onChange }: ColumnRuleRowProp
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent className='bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
-						<SelectItem value='none'>None</SelectItem>
+						<SelectItem value='none'>
+							<LocalizedText text={translateVisible('None')} />
+						</SelectItem>
 						{availableKinds.map((option) => (
 							<SelectItem key={option} value={option}>
 								{RULE_KIND_LABELS[option]}
@@ -208,7 +218,9 @@ function ColumnRuleRow({ column, columnType, rule, onChange }: ColumnRuleRowProp
 
 			{rule?.type === 'color-scale' && (
 				<div className='flex items-center gap-2 pl-0.5'>
-					<span className='text-xs text-muted-foreground'>Color</span>
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Color')} />
+					</span>
 					<ColorSwatch
 						ariaLabel={`Color scale color for ${column}`}
 						value={toHexColor(rule.color ?? rule.maxColor ?? rule.minColor, DEFAULT_SCALE_HEX)}
@@ -252,7 +264,7 @@ function ColumnRuleRow({ column, columnType, rule, onChange }: ColumnRuleRowProp
 			{rule?.type === 'boolean' && (
 				<div className='flex items-center gap-4 pl-0.5'>
 					<label className='flex items-center gap-2 text-xs text-muted-foreground'>
-						True
+						<LocalizedText text={translateVisible('True')} />
 						<ColorSwatch
 							ariaLabel={`True color for ${column}`}
 							value={toHexColor(rule.trueColor, DEFAULT_TRUE_HEX)}
@@ -260,7 +272,7 @@ function ColumnRuleRow({ column, columnType, rule, onChange }: ColumnRuleRowProp
 						/>
 					</label>
 					<label className='flex items-center gap-2 text-xs text-muted-foreground'>
-						False
+						<LocalizedText text={translateVisible('False')} />
 						<ColorSwatch
 							ariaLabel={`False color for ${column}`}
 							value={toHexColor(rule.falseColor, DEFAULT_FALSE_HEX)}

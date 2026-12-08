@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Clock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -217,6 +218,7 @@ function useMakeStoryLiveOffer({
 
 /** Sits in the card's status line, inside the button that opens the story, so it is a span that keeps clicks to itself. */
 function MakeStoryLivePill({ onClick }: { onClick: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const handleClick = (event: React.MouseEvent) => {
 		event.stopPropagation();
 		onClick();
@@ -230,10 +232,12 @@ function MakeStoryLivePill({ onClick }: { onClick: () => void }) {
 					className='flex cursor-pointer items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium text-foreground hover:bg-secondary @max-sm/story-card:hidden'
 				>
 					<Activity className='size-3 text-primary' strokeWidth={2.25} />
-					Make live
+					<LocalizedText text={translateVisible('Make live')} />
 				</span>
 			</TooltipTrigger>
-			<TooltipContent>Re-run this story's queries on a schedule</TooltipContent>
+			<TooltipContent>
+				<LocalizedText text={translateVisible("Re-run this story's queries on a schedule")} />
+			</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -310,6 +314,7 @@ function StoryError({ message }: { message: string }) {
 }
 
 function LiveStoryTimestamp({ cachedAt }: { cachedAt: string | Date }) {
+	const { t: translateVisible } = useLocale();
 	const timestampMs = new Date(cachedAt).getTime();
 	const timeAgo = useTimeAgo(timestampMs);
 
@@ -318,10 +323,16 @@ function LiveStoryTimestamp({ cachedAt }: { cachedAt: string | Date }) {
 			<TooltipTrigger asChild>
 				<div className='flex items-center gap-1 rounded-full bg-secondary/50 px-1.5 py-0.5 text-[10px] text-muted-foreground'>
 					<Clock className='size-3' />
-					<span>Updated {timeAgo.humanReadable.toLowerCase()}</span>
+					<span>
+						<LocalizedText text={translateVisible('Updated ')} />
+						{timeAgo.humanReadable.toLowerCase()}
+					</span>
 				</div>
 			</TooltipTrigger>
-			<TooltipContent>Updated {new Date(cachedAt).toLocaleString()}</TooltipContent>
+			<TooltipContent>
+				<LocalizedText text={translateVisible('Updated ')} />
+				{new Date(cachedAt).toLocaleString()}
+			</TooltipContent>
 		</Tooltip>
 	);
 }

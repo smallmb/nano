@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Star, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -19,6 +20,7 @@ type PromptPhase = 'open' | 'leaving' | 'closed';
 
 /** Asks open-source users for a GitHub star, once they paused for a moment, until they close it. */
 export function GithubStarPrompt() {
+	const { t: translateVisible } = useLocale();
 	const isMobile = useIsMobile();
 	const prompt = useQuery(trpc.user.getGithubStarPrompt.queryOptions());
 	const isEligible = prompt.data?.shouldShow === true && !isMobile;
@@ -33,7 +35,7 @@ export function GithubStarPrompt() {
 
 	return (
 		<aside
-			aria-label='Star nao on GitHub'
+			aria-label={translateVisible('Star nao on GitHub')}
 			className={cn(
 				'fixed right-4 bottom-4 z-40 w-80 overflow-hidden rounded-2xl border bg-background p-1.5 shadow-lg',
 				'animate-in fade-in slide-in-from-bottom-6 duration-500 ease-out motion-reduce:animate-none',
@@ -82,18 +84,32 @@ function useGithubStarPromptState() {
 }
 
 function AskContent({ onStar, onClose }: { onStar: () => void; onClose: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
 			<div className='px-3 pt-3 pb-4'>
 				<div className='flex items-center justify-between'>
-					<span className='rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium'>Open source</span>
-					<Button variant='ghost-muted' size='icon-xs' aria-label='Close' onClick={onClose}>
+					<span className='rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium'>
+						<LocalizedText text={translateVisible('Open source')} />
+					</span>
+					<Button
+						variant='ghost-muted'
+						size='icon-xs'
+						aria-label={translateVisible('Close')}
+						onClick={onClose}
+					>
 						<X />
 					</Button>
 				</div>
-				<h2 className='mt-3 text-base font-medium tracking-tight text-foreground'>Enjoying nao?</h2>
+				<h2 className='mt-3 text-base font-medium tracking-tight text-foreground'>
+					<LocalizedText text={translateVisible('Enjoying nao?')} />
+				</h2>
 				<p className='mt-1.5 text-sm leading-relaxed text-muted-foreground'>
-					nao is free and open source. A star on GitHub helps more data teams find it and keeps us building.
+					<LocalizedText
+						text={translateVisible(
+							'nao is free and open source. A star on GitHub helps more data teams find it and keeps us building.',
+						)}
+					/>
 				</p>
 			</div>
 			<StarRepositoryPanel onStar={onStar} />
@@ -102,6 +118,7 @@ function AskContent({ onStar, onClose }: { onStar: () => void; onClose: () => vo
 }
 
 function StarRepositoryPanel({ onStar }: { onStar: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<a
 			href={REPOSITORY_URL}
@@ -122,10 +139,12 @@ function StarRepositoryPanel({ onStar }: { onStar: () => void }) {
 				aria-hidden
 				className='pointer-events-none absolute -right-6 -bottom-8 size-36 text-white opacity-15 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105'
 			/>
-			<span className='relative font-mono text-xs text-white/80'>getnao/nao</span>
+			<span className='relative font-mono text-xs text-white/80'>
+				<LocalizedText text={translateVisible('getnao/nao')} />
+			</span>
 			<span className='relative inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 shadow-sm transition-transform group-hover:-translate-y-0.5'>
 				<Star className='size-3.5 fill-amber-400 text-amber-400' />
-				Star on GitHub
+				<LocalizedText text={translateVisible('Star on GitHub')} />
 				<ArrowUpRight className='size-3.5 text-neutral-500' />
 			</span>
 		</a>
@@ -133,14 +152,19 @@ function StarRepositoryPanel({ onStar }: { onStar: () => void }) {
 }
 
 function ThanksContent() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='relative flex flex-col items-center px-4 py-8 text-center' role='status'>
 			<div className='relative'>
 				<ConfettiBurst count={18} distancePx={64} />
 				<Star className='thumb-up-pop size-8 fill-amber-400 text-amber-400' />
 			</div>
-			<h2 className='mt-4 text-base font-medium tracking-tight text-foreground'>Thanks for the star!</h2>
-			<p className='mt-1 text-sm text-muted-foreground'>It really helps nao grow.</p>
+			<h2 className='mt-4 text-base font-medium tracking-tight text-foreground'>
+				<LocalizedText text={translateVisible('Thanks for the star!')} />
+			</h2>
+			<p className='mt-1 text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('It really helps nao grow.')} />
+			</p>
 		</div>
 	);
 }

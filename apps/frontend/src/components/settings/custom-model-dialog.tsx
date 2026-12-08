@@ -105,13 +105,19 @@ export function CustomModelDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle><LocalizedText text={"Custom model settings"} /></DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={t('Custom model settings')} />
+					</DialogTitle>
 					<DialogDescription className='font-mono text-xs break-all'>{modelId}</DialogDescription>
 				</DialogHeader>
 
 				<div className='grid gap-4'>
 					<div className='grid gap-2'>
-						<label htmlFor='custom-model-display-name' className='text-sm font-medium text-foreground'><LocalizedText text={"Display name"} /><span className='text-muted-foreground font-normal ml-1'><LocalizedText text={"(optional)"} /></span>
+						<label htmlFor='custom-model-display-name' className='text-sm font-medium text-foreground'>
+							<LocalizedText text={t('Display name')} />
+							<span className='text-muted-foreground font-normal ml-1'>
+								<LocalizedText text={t('(optional)')} />
+							</span>
 						</label>
 						<Input
 							id='custom-model-display-name'
@@ -123,8 +129,12 @@ export function CustomModelDialog({
 
 					<div className='grid gap-2'>
 						<div className='flex items-baseline justify-between'>
-							<span className='text-sm font-medium text-foreground'><LocalizedText text={"Token cost"} /></span>
-							<span className='text-xs text-muted-foreground'><LocalizedText text={"USD / 1M tokens"} /></span>
+							<span className='text-sm font-medium text-foreground'>
+								<LocalizedText text={t('Token cost')} />
+							</span>
+							<span className='text-xs text-muted-foreground'>
+								<LocalizedText text={t('USD / 1M tokens')} />
+							</span>
 						</div>
 						<div className='grid grid-cols-2 gap-3'>
 							{COST_FIELDS.map((field) => (
@@ -145,7 +155,7 @@ export function CustomModelDialog({
 											inputMode='decimal'
 											step='0.01'
 											min='0'
-											placeholder={t("0")}
+											placeholder={t('0')}
 											className='pl-6'
 											value={costs[field.key]}
 											onChange={(e) =>
@@ -156,7 +166,9 @@ export function CustomModelDialog({
 								</div>
 							))}
 						</div>
-						<p className='text-xs text-muted-foreground'><LocalizedText text={"Leave a field empty to skip cost tracking for that token type."} /></p>
+						<p className='text-xs text-muted-foreground'>
+							<LocalizedText text={t('Leave a field empty to skip cost tracking for that token type.')} />
+						</p>
 					</div>
 
 					<div className='grid gap-2'>
@@ -164,9 +176,15 @@ export function CustomModelDialog({
 							<label
 								htmlFor='custom-model-context-window'
 								className='text-sm font-medium text-foreground'
-							><LocalizedText text={"Context window"} /><span className='text-muted-foreground font-normal ml-1'><LocalizedText text={"(optional)"} /></span>
+							>
+								<LocalizedText text={t('Context window')} />
+								<span className='text-muted-foreground font-normal ml-1'>
+									<LocalizedText text={t('(optional)')} />
+								</span>
 							</label>
-							<span className='text-xs text-muted-foreground'><LocalizedText text={"Tokens"} /></span>
+							<span className='text-xs text-muted-foreground'>
+								<LocalizedText text={t('Tokens')} />
+							</span>
 						</div>
 						<Input
 							id='custom-model-context-window'
@@ -174,16 +192,24 @@ export function CustomModelDialog({
 							inputMode='numeric'
 							step='1000'
 							min='1'
-							placeholder={t("200000")}
+							placeholder={t('200000')}
 							value={contextWindow}
 							onChange={(e) => setContextWindow(e.target.value)}
 						/>
-						<p className='text-xs text-muted-foreground'><LocalizedText text={"Set it for a model nao does not know, such as one routed through a gateway. It decides when a chat is compacted."} /></p>
+						<p className='text-xs text-muted-foreground'>
+							<LocalizedText
+								text={t(
+									'Set it for a model nao does not know, such as one routed through a gateway. It decides when a chat is compacted.',
+								)}
+							/>
+						</p>
 					</div>
 
 					{supportsModelParameters && (
 						<div className='grid gap-2 border-t border-border pt-4'>
-							<span className='text-sm font-medium text-foreground'><LocalizedText text={"Model parameters"} /></span>
+							<span className='text-sm font-medium text-foreground'>
+								<LocalizedText text={t('Model parameters')} />
+							</span>
 							<ModelParametersFields
 								controls={parameters.controls}
 								values={parameters.values}
@@ -194,8 +220,11 @@ export function CustomModelDialog({
 					)}
 					{isOpenAICompatible && (
 						<div className='grid gap-2 border-t border-border pt-4'>
-							<label htmlFor='custom-model-request-options' className='text-sm font-medium text-foreground'>
-								<LocalizedText text={"Additional request body fields (JSON)"} />
+							<label
+								htmlFor='custom-model-request-options'
+								className='text-sm font-medium text-foreground'
+							>
+								<LocalizedText text={t('Additional request body fields (JSON)')} />
 							</label>
 							<Textarea
 								id='custom-model-request-options'
@@ -208,10 +237,16 @@ export function CustomModelDialog({
 								className='font-mono text-xs'
 							/>
 							{customOptionsResult.error ? (
-								<p role='alert' className='text-xs text-destructive'>{customOptionsResult.error}</p>
+								<p role='alert' className='text-xs text-destructive'>
+									{customOptionsResult.error}
+								</p>
 							) : (
 								<p className='text-xs text-muted-foreground'>
-									<LocalizedText text={"Add provider-specific fields to the OpenAI-compatible request body. nao keeps control of the model, messages, tools, streaming and response format."} />
+									<LocalizedText
+										text={t(
+											'Add provider-specific fields to the OpenAI-compatible request body. nao keeps control of the model, messages, tools, streaming and response format.',
+										)}
+									/>
 								</p>
 							)}
 						</div>
@@ -219,8 +254,12 @@ export function CustomModelDialog({
 				</div>
 
 				<div className='flex justify-end gap-2 pt-2'>
-					<Button variant='ghost' size='sm' onClick={() => onOpenChange(false)} type='button'><LocalizedText text={"Cancel"} /></Button>
-					<Button size='sm' onClick={handleSave} type='button' disabled={hasErrors}><LocalizedText text={"Save"} /></Button>
+					<Button variant='ghost' size='sm' onClick={() => onOpenChange(false)} type='button'>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
+					<Button size='sm' onClick={handleSave} type='button' disabled={hasErrors}>
+						<LocalizedText text={t('Save')} />
+					</Button>
 				</div>
 			</DialogContent>
 		</Dialog>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { parseChartBlock, TAG_ATTRS } from '@nao/shared/story-segments';
 import { substituteStoryParameters } from '@nao/shared/story-parameter-template';
 import { mergeAttributes, Node } from '@tiptap/core';
@@ -13,6 +14,7 @@ import { chartBlockReference, StoryBlock } from '@/components/story-block';
 import { EditorStoryChartEditProvider } from '@/contexts/story-chart-edit';
 
 function ChartBlockView({ node, editor, getPos, updateAttributes }: ReactNodeViewProps) {
+	const { t: translateVisible } = useLocale();
 	const rawTag = node.attrs.rawTag as string;
 	const parameters = useContext(StoryEditorParametersContext);
 
@@ -38,7 +40,7 @@ function ChartBlockView({ node, editor, getPos, updateAttributes }: ReactNodeVie
 		return (
 			<NodeViewWrapper draggable data-type='chart-block'>
 				<div className='my-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground'>
-					Invalid chart block
+					<LocalizedText text={translateVisible('Invalid chart block')} />
 				</div>
 			</NodeViewWrapper>
 		);

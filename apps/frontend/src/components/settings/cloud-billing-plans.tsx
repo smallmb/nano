@@ -51,10 +51,14 @@ export function CloudBillingPlans({
 	return (
 		<>
 			{data.trialAvailable ? (
-				<SettingsCard title={t("Plan overview")}>
+				<SettingsCard title={t('Plan overview')}>
 					<div className='py-4 text-center'>
-						<p className='font-medium text-foreground'><LocalizedText text={"Deploy a project and start your trial to choose a plan."} /></p>
-						<p className='mt-1 text-sm text-muted-foreground'><LocalizedText text={"You can review the available plans below."} /></p>
+						<p className='font-medium text-foreground'>
+							<LocalizedText text={t('Deploy a project and start your trial to choose a plan.')} />
+						</p>
+						<p className='mt-1 text-sm text-muted-foreground'>
+							<LocalizedText text={t('You can review the available plans below.')} />
+						</p>
 					</div>
 				</SettingsCard>
 			) : (
@@ -74,13 +78,20 @@ export function CloudBillingPlans({
 				onKeepPlan={billingState.keepPlan}
 			/>
 			{!data.plan && !data.trialAvailable && (
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"To create your organization's Stripe billing profile, nao shares an organization admin's email address with Stripe."} />{' '}
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={t(
+							"To create your organization's Stripe billing profile, nao shares an organization admin's email address with Stripe.",
+						)}
+					/>{' '}
 					<a
 						href='https://getnao.io/privacy'
 						target='_blank'
 						rel='noreferrer'
 						className='underline underline-offset-2'
-					><LocalizedText text={"Privacy policy"} /></a>
+					>
+						<LocalizedText text={t('Privacy policy')} />
+					</a>
 					.
 				</p>
 			)}
@@ -132,7 +143,7 @@ function PlanOverview({
 			: null;
 
 	return (
-		<SettingsCard title={t("Plan overview")}>
+		<SettingsCard title={t('Plan overview')}>
 			<div className='grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-x-4'>
 				<PlanOverviewColumn plan={getCurrentPlanOverview(data)} />
 				<div className='my-4 flex justify-center sm:my-0 sm:self-center'>
@@ -150,7 +161,9 @@ function PlanOverview({
 								size='sm'
 								disabled={disabled}
 								onClick={billingState.cancelPendingChange}
-							><LocalizedText text={"Cancel change"} /></Button>
+							>
+								<LocalizedText text={t('Cancel change')} />
+							</Button>
 						)
 					}
 				/>
@@ -210,7 +223,8 @@ function PlanOverviewColumn({
 			{plan.note && <p className='mt-1 text-xs text-muted-foreground'>{t(plan.note)}</p>}
 			{plan.dateLabel && plan.date && (
 				<p className='mt-3 text-sm text-muted-foreground'>
-					{translateBillingText(plan.dateLabel, t)} <span className='font-medium text-foreground'>{formatBillingDate(plan.date)}</span>
+					{translateBillingText(plan.dateLabel, t)}{' '}
+					<span className='font-medium text-foreground'>{formatBillingDate(plan.date)}</span>
 				</p>
 			)}
 			{action}
@@ -292,13 +306,13 @@ function PlanComparison({
 
 	return (
 		<SettingsCard
-			title={t("Compare plans")}
-			description={t("All plans include every nao feature. Choose how much full-access capacity you need.")}
+			title={t('Compare plans')}
+			description={t('All plans include every nao feature. Choose how much full-access capacity you need.')}
 			action={
 				<div className='flex flex-wrap gap-2'>
 					{onCurrencyChange && (
 						<BillingToggle
-							label={t("Billing currency")}
+							label={t('Billing currency')}
 							options={CLOUD_BILLING_CURRENCIES.map((value) => ({ value, label: value.toUpperCase() }))}
 							value={currency}
 							disabled={disabled}
@@ -306,7 +320,7 @@ function PlanComparison({
 						/>
 					)}
 					<BillingToggle
-						label={t("Billing interval")}
+						label={t('Billing interval')}
 						options={[
 							{ value: 'monthly', label: 'Monthly' },
 							{ value: 'yearly', label: 'Yearly' },
@@ -322,8 +336,8 @@ function PlanComparison({
 				<PlanCard
 					name='Free'
 					price={formatBillingPrice(0, currency)}
-					priceSuffix='forever'
-					supportingText='No card required'
+					priceSuffix={t('forever')}
+					supportingText={t('No card required')}
 					status={freeStatus}
 					features={[
 						`Full access for up to ${freeSeatLimit} people`,
@@ -369,7 +383,7 @@ function PlanComparison({
 					name='Unlimited'
 					price={formatBillingPrice(unlimited.unitAmount, unlimited.currency)}
 					priceSuffix={`per ${intervalLabel}`}
-					supportingText='One price for your whole organization'
+					supportingText={t('One price for your whole organization')}
 					status={unlimitedStatus}
 					recommended={!informational && data.recommendation === 'unlimited'}
 					discount={
@@ -459,13 +473,22 @@ function PlanCard({
 				status && status !== 'current' && 'border-dashed border-primary/50',
 				!status && 'border-border',
 			)}
-			aria-label={formatLocaleText(translateSettingsTemplate, "{0} {1}", [t(name), t('plan')])}
+			aria-label={formatLocaleText(translateSettingsTemplate, '{0} {1}', [t(name), t('plan')])}
 		>
 			<div className='flex flex-wrap items-center gap-2'>
 				<h3 className='font-semibold'>{t(name)}</h3>
 				{status && <Badge variant={planStatusBadge[status].variant}>{t(planStatusBadge[status].label)}</Badge>}
-				{recommended && !status && <Badge><LocalizedText text={"Recommended"} /></Badge>}
-				{discount && <Badge>{discount}<LocalizedText text={" off"} /></Badge>}
+				{recommended && !status && (
+					<Badge>
+						<LocalizedText text={t('Recommended')} />
+					</Badge>
+				)}
+				{discount && (
+					<Badge>
+						{discount}
+						<LocalizedText text={t(' off')} />
+					</Badge>
+				)}
 			</div>
 			<div>
 				<p className='flex flex-wrap items-baseline gap-x-1.5'>
@@ -482,7 +505,11 @@ function PlanCard({
 					</li>
 				))}
 			</ul>
-			{notice && <p className='rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>{translateBillingText(notice, t)}</p>}
+			{notice && (
+				<p className='rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>
+					{translateBillingText(notice, t)}
+				</p>
+			)}
 			{actionLabel && (
 				<Button variant='secondary' disabled={actionDisabled} onClick={onAction}>
 					{t(actionLabel)}
@@ -608,7 +635,11 @@ function translateBillingText(text: string, t: (text: string) => string): string
 	}
 	match = text.match(/^(\d+) full-access seats and unlimited viewers\. Everyone else keeps read-only access\.$/);
 	if (match) {
-		return formatLocaleText(t, '{0} full-access seats and unlimited viewers. Everyone else keeps read-only access.', [match[1]]);
+		return formatLocaleText(
+			t,
+			'{0} full-access seats and unlimited viewers. Everyone else keeps read-only access.',
+			[match[1]],
+		);
 	}
 	match = text.match(/^per seat \/ (.+)$/);
 	if (match) {

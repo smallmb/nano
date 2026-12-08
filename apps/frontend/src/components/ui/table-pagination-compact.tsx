@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -24,16 +25,21 @@ export function TablePaginationCompact({
 	onPageChange,
 	onPageSizeChange,
 }: TablePaginationCompactProps) {
+	const { t: translateVisible } = useLocale();
 	const canPrevious = pageIndex > 0;
 	const canNext = pageIndex < pageCount - 1;
 
 	return (
 		<div className='flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-muted-foreground border-t'>
-			<span>{totalRows} rows</span>
+			<span>
+				{totalRows} <LocalizedText text={translateVisible(' rows')} />
+			</span>
 
 			<div className='flex flex-wrap items-center justify-end gap-2'>
 				<div className='flex items-center gap-1.5'>
-					<span>Rows per page</span>
+					<span>
+						<LocalizedText text={translateVisible('Rows per page')} />
+					</span>
 					<Select value={`${pageSize}`} onValueChange={(v) => onPageSizeChange(Number(v))}>
 						<SelectTrigger size='sm' variant='ghost' className='h-6 gap-1 px-1.5 text-xs'>
 							<SelectValue />
@@ -49,7 +55,9 @@ export function TablePaginationCompact({
 				</div>
 
 				<span>
-					Page {pageCount === 0 ? 0 : pageIndex + 1} of {pageCount}
+					<LocalizedText text={translateVisible('Page ')} />
+					{pageCount === 0 ? 0 : pageIndex + 1} <LocalizedText text={translateVisible(' of ')} />
+					{pageCount}
 				</span>
 
 				<div className='flex items-center gap-0.5'>
@@ -60,7 +68,7 @@ export function TablePaginationCompact({
 						className='transition-colors hover:rounded-full'
 						onClick={() => onPageChange(0)}
 						disabled={!canPrevious}
-						aria-label='Go to first page'
+						aria-label={translateVisible('Go to first page')}
 					>
 						<ChevronsLeft />
 					</Button>
@@ -71,7 +79,7 @@ export function TablePaginationCompact({
 						className='transition-colors hover:rounded-full'
 						onClick={() => onPageChange(pageIndex - 1)}
 						disabled={!canPrevious}
-						aria-label='Go to previous page'
+						aria-label={translateVisible('Go to previous page')}
 					>
 						<ChevronLeft />
 					</Button>
@@ -82,7 +90,7 @@ export function TablePaginationCompact({
 						className='transition-colors hover:rounded-full'
 						onClick={() => onPageChange(pageIndex + 1)}
 						disabled={!canNext}
-						aria-label='Go to next page'
+						aria-label={translateVisible('Go to next page')}
 					>
 						<ChevronRight />
 					</Button>
@@ -93,7 +101,7 @@ export function TablePaginationCompact({
 						className='transition-colors hover:rounded-full'
 						onClick={() => onPageChange(pageCount - 1)}
 						disabled={!canNext}
-						aria-label='Go to last page'
+						aria-label={translateVisible('Go to last page')}
 					>
 						<ChevronsRight />
 					</Button>

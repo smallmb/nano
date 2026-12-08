@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, HelpCircle, KeyRound } from 'lucide-react';
@@ -95,6 +96,7 @@ function OnboardingRoute() {
 }
 
 function OnboardingPage() {
+	const { t: translateVisible } = useLocale();
 	const hasMessages = useAgentMessagesSelector(hasSomeMessage);
 	const { chatId, isRunning, queueOrSendMessage } = useAgentContext();
 	const isSavedChat = Boolean(chatId && chatId !== NEW_CHAT_ID);
@@ -300,16 +302,24 @@ function OnboardingPage() {
 									</div>
 									<div className='min-w-0'>
 										<div className='font-borna text-lg font-medium tracking-tight text-foreground'>
-											Ready to deploy your project
+											<LocalizedText text={translateVisible('Ready to deploy your project')} />
 										</div>
 										<p className='text-xs text-muted-foreground'>
-											Generate your organization key and copy the complete deploy command.
+											<LocalizedText
+												text={translateVisible(
+													'Generate your organization key and copy the complete deploy command.',
+												)}
+											/>
 										</p>
 									</div>
 								</div>
 								<DialogTrigger asChild>
 									<Button onClick={alignActionDialogs} className='rounded-full'>
-										{isOrgAdmin ? 'Generate deploy key' : 'Deployment key required'}
+										<LocalizedText
+											text={translateVisible(
+												isOrgAdmin ? 'Generate deploy key' : 'Deployment key required',
+											)}
+										/>
 									</Button>
 								</DialogTrigger>
 							</div>
@@ -318,11 +328,17 @@ function OnboardingPage() {
 								style={deployDialogStyle}
 							>
 								<DialogHeader>
-									<DialogTitle>Deploy your nao project</DialogTitle>
+									<DialogTitle>
+										<LocalizedText text={translateVisible('Deploy your nao project')} />
+									</DialogTitle>
 									<DialogDescription>
-										{isOrgAdmin
-											? 'Generate a key, then run the command from your nao project folder.'
-											: 'An organization admin must generate the deploy key for you.'}
+										<LocalizedText
+											text={translateVisible(
+												isOrgAdmin
+													? 'Generate a key, then run the command from your nao project folder.'
+													: 'An organization admin must generate the deploy key for you.',
+											)}
+										/>
 									</DialogDescription>
 								</DialogHeader>
 								{isOrgAdmin && (
@@ -341,15 +357,17 @@ function OnboardingPage() {
 							className='animate-fade-in-up absolute bottom-[var(--onboarding-action-bottom)] left-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[calc(48rem-1.5rem)] -translate-x-1/2 rounded-xl border border-violet/20 bg-background p-5 shadow-lg'
 						>
 							{githubAvailable.isPending ? (
-								<p className='text-sm text-muted-foreground'>Checking GitHub availability…</p>
+								<p className='text-sm text-muted-foreground'>
+									<LocalizedText text={translateVisible('Checking GitHub availability…')} />
+								</p>
 							) : githubAvailable.data ? (
 								<ImportProviderCard
 									providerLabel='GitHub'
 									icon={GithubIcon}
 									connectHref='/api/github/connect?returnTo=%2Fonboarding'
 									connectTarget='github-oauth'
-									resourceNounSingular='repository'
-									resourceNounPlural='repositories'
+									resourceNounSingular={translateVisible('repository')}
+									resourceNounPlural={translateVisible('repositories')}
 									connected={githubStatus.data?.connected === true}
 									compact={true}
 									className='border-0 bg-transparent p-0 [&_[data-slot=button]]:rounded-full'
@@ -363,7 +381,9 @@ function OnboardingPage() {
 								/>
 							) : (
 								<p className='text-sm text-muted-foreground'>
-									GitHub OAuth is not configured for this nao instance.
+									<LocalizedText
+										text={translateVisible('GitHub OAuth is not configured for this nao instance.')}
+									/>
 								</p>
 							)}
 						</div>
@@ -385,7 +405,11 @@ function OnboardingPage() {
 								/>
 							) : (
 								<p className='text-sm text-muted-foreground'>
-									A project admin must set these environment variables before nao can connect:{' '}
+									<LocalizedText
+										text={translateVisible(
+											'A project admin must set these environment variables before nao can connect:',
+										)}
+									/>{' '}
 									<span className='font-mono text-foreground'>{missingEnvVars?.join(', ')}</span>
 								</p>
 							)}
@@ -419,10 +443,14 @@ function OnboardingPage() {
 						<>
 							<div className='max-w-2xl space-y-2 text-center'>
 								<h1 className='font-borna text-2xl tracking-tight md:text-3xl'>
-									Set up your nao project
+									<LocalizedText text={translateVisible('Set up your nao project')} />
 								</h1>
 								<p className='text-sm text-muted-foreground'>
-									Tell the onboarding agent what you already have, and it will guide you from there.
+									<LocalizedText
+										text={translateVisible(
+											'Tell the onboarding agent what you already have, and it will guide you from there.',
+										)}
+									/>
 								</p>
 							</div>
 							<div className='flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3'>
@@ -430,10 +458,14 @@ function OnboardingPage() {
 									<HelpCircle className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
 									<div className='flex flex-col gap-0.5'>
 										<span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-											Quick question
+											<LocalizedText text={translateVisible('Quick question')} />
 										</span>
 										<p className='text-sm leading-relaxed'>
-											Would you like to import a project or simply connect your warehouse?
+											<LocalizedText
+												text={translateVisible(
+													'Would you like to import a project or simply connect your warehouse?',
+												)}
+											/>
 										</p>
 									</div>
 								</div>
@@ -447,7 +479,7 @@ function OnboardingPage() {
 										}
 										className='h-auto min-h-7 rounded-2xl py-1'
 									>
-										Import project
+										<LocalizedText text={translateVisible('Import project')} />
 									</Button>
 									<Button
 										variant='outline'
@@ -458,11 +490,13 @@ function OnboardingPage() {
 										}
 										className='h-auto min-h-7 rounded-2xl py-1'
 									>
-										Connect warehouse
+										<LocalizedText text={translateVisible('Connect warehouse')} />
 									</Button>
 								</div>
 								<p className='pl-6 text-xs text-muted-foreground'>
-									Choose an option, or type your answer below.
+									<LocalizedText
+										text={translateVisible('Choose an option, or type your answer below.')}
+									/>
 								</p>
 							</div>
 							<ChatInput variant='onboarding' />
@@ -499,18 +533,25 @@ function formatSavedEnvVarsMessage(missingEnvVars: string[], savedEnvVars: Recor
 }
 
 function OnboardingCompleteActions({ trialActive }: { trialActive: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col items-center gap-2 pb-4'>
 			<p className='text-center text-sm font-medium text-violet'>
-				{trialActive ? 'Project created! Your free trial is active.' : 'Project setup successful!'}
+				<LocalizedText
+					text={translateVisible(
+						trialActive ? 'Project created! Your free trial is active.' : 'Project setup successful!',
+					)}
+				/>
 			</p>
 			<Button asChild className='rounded-full bg-violet text-white shadow-sm hover:bg-violet/90'>
 				<Link to='/'>
-					Start chatting
+					<LocalizedText text={translateVisible('Start chatting')} />
 					<ArrowRight className='size-4' />
 				</Link>
 			</Button>
-			<p className='text-center text-sm text-muted-foreground'>This onboarding conversation is complete.</p>
+			<p className='text-center text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('This onboarding conversation is complete.')} />
+			</p>
 		</div>
 	);
 }

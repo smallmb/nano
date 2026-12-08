@@ -8,7 +8,7 @@ import { ErrorMessage } from '@/components/ui/error-message';
 import { SettingsCard, SettingsPageWrapper } from '@/components/ui/settings-card';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStorageConfig, useStorageHealth, useStorageUploadLimits, useStorageUsage } from '@/hooks/use-storage';
-import { useLocale , LocalizedText} from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { requireNonViewerNonCloud } from '@/lib/route-guards';
 
 export const Route = createFileRoute('/_sidebar-layout/settings/storage')({
@@ -48,7 +48,10 @@ function AdminStoragePage() {
 	const description = (
 		<>
 			{t('Permanent storage is where the agent keeps files that outlive a chat. It appears to the agent as the')}{' '}
-			<Mono><LocalizedText text={"/home"} /></Mono> {t('folder for each user, alongside the project context.')}
+			<Mono>
+				<LocalizedText text={'/home'} />
+			</Mono>{' '}
+			{t('folder for each user, alongside the project context.')}
 		</>
 	);
 
@@ -75,7 +78,18 @@ function AdminStoragePage() {
 			{backend === 'none' ? (
 				<DisabledNotice>
 					{t('The agent cannot save files, and files saved earlier are not reachable. Set')}{' '}
-					<Mono><LocalizedText text={"NAO_STORAGE_BACKEND"} /></Mono> {t('to')} <Mono><LocalizedText text={"local"} /></Mono> {t('or')} <Mono>s3</Mono> {t('to turn it on.')}
+					<Mono>
+						<LocalizedText text={'NAO_STORAGE_BACKEND'} />
+					</Mono>{' '}
+					{t('to')}{' '}
+					<Mono>
+						<LocalizedText text={t('local')} />
+					</Mono>{' '}
+					{t('or')}{' '}
+					<Mono>
+						<LocalizedText text={'s3'} />
+					</Mono>{' '}
+					{t('to turn it on.')}
 				</DisabledNotice>
 			) : (
 				<>
@@ -89,10 +103,12 @@ function AdminStoragePage() {
 			<SettingsCard title={t('Configuration')} description={t('Read-only — set through environment variables.')}>
 				{backend !== 'none' && (
 					<DetailRow
-						label={t("Status")}
+						label={t('Status')}
 						value={
 							health.isLoading ? (
-								<Muted><LocalizedText text={"Checking…"} /></Muted>
+								<Muted>
+									<LocalizedText text={t('Checking…')} />
+								</Muted>
 							) : health.data?.ok ? (
 								t('Reachable')
 							) : (
@@ -102,7 +118,7 @@ function AdminStoragePage() {
 					/>
 				)}
 				<DetailRow
-					label={t("Backend")}
+					label={t('Backend')}
 					value={
 						<div className='flex items-center gap-2'>
 							<BackendIcon backend={backend} />
@@ -112,23 +128,26 @@ function AdminStoragePage() {
 					}
 				/>
 
-				{local && <DetailRow label={t("Path")} value={<Mono>{local.path}</Mono>} />}
+				{local && <DetailRow label={t('Path')} value={<Mono>{local.path}</Mono>} />}
 
 				{s3 && (
 					<>
-						<DetailRow label={t("Bucket")} value={<Mono>{s3.bucket}</Mono>} />
-						<DetailRow label={t("Region")} value={s3.region ? <Mono>{s3.region}</Mono> : <NotSet />} />
+						<DetailRow label={t('Bucket')} value={<Mono>{s3.bucket}</Mono>} />
+						<DetailRow label={t('Region')} value={s3.region ? <Mono>{s3.region}</Mono> : <NotSet />} />
 						<DetailRow
-							label={t("Endpoint")}
+							label={t('Endpoint')}
 							value={s3.endpoint ? <Mono>{s3.endpoint}</Mono> : <Muted>{t('AWS S3')}</Muted>}
 						/>
 						<DetailRow
-							label={t("Key prefix")}
+							label={t('Key prefix')}
 							value={s3.prefix ? <Mono>{s3.prefix}/</Mono> : <Muted>{t('bucket root')}</Muted>}
 						/>
-						<DetailRow label={t('Path-style addressing')} value={t(s3.forcePathStyle ? 'Enabled' : 'Disabled')} />
 						<DetailRow
-							label={t("Credentials")}
+							label={t('Path-style addressing')}
+							value={t(s3.forcePathStyle ? 'Enabled' : 'Disabled')}
+						/>
+						<DetailRow
+							label={t('Credentials')}
 							value={
 								s3.credentialSource === 'explicit' ? (
 									<div className='flex items-center gap-2'>
@@ -146,17 +165,23 @@ function AdminStoragePage() {
 				{backend !== 'none' && (
 					<>
 						<DetailRow
-							label={t("Max file size")}
+							label={t('Max file size')}
 							value={
 								<div className='flex items-center gap-2'>
-									<span>{maxFileSizeMb} MB</span>
+									<span>
+										{maxFileSizeMb} <LocalizedText text={t(' MB')} />
+									</span>
 									<EnvBadge />
 								</div>
 							}
 						/>
 						<DetailRow
-							label={t("File layout")}
-							value={<Mono><LocalizedText text={"projects/<project>/users/<user>/…"} /></Mono>}
+							label={t('File layout')}
+							value={
+								<Mono>
+									<LocalizedText text={'projects/<project>/users/<user>/…'} />
+								</Mono>
+							}
 						/>
 					</>
 				)}
@@ -172,9 +197,12 @@ function MyStoragePage() {
 	const limits = useStorageUploadLimits();
 	const isEnabled = limits.data?.enabled === true;
 	const usage = useStorageUsage({ enabled: isEnabled });
-	const limitsError = t(limits.error instanceof Error ? limits.error.message : 'Failed to load storage configuration.');
-	const description =
-		t('Permanent storage is where the agent keeps files that outlive a chat: the exports it writes, the spreadsheets it builds, and the files you attach to a message. You get your own space in every project you belong to, and nobody else can read it.');
+	const limitsError = t(
+		limits.error instanceof Error ? limits.error.message : 'Failed to load storage configuration.',
+	);
+	const description = t(
+		'Permanent storage is where the agent keeps files that outlive a chat: the exports it writes, the spreadsheets it builds, and the files you attach to a message. You get your own space in every project you belong to, and nobody else can read it.',
+	);
 
 	return (
 		<StoragePageLayout description={description}>
@@ -184,7 +212,9 @@ function MyStoragePage() {
 				<div className='text-sm text-muted-foreground'>{t('Loading storage configuration…')}</div>
 			) : !isEnabled ? (
 				<DisabledNotice>
-					{t('You have no space on this nao instance, and the agent cannot save files for you. Ask an admin to turn permanent storage on.')}
+					{t(
+						'You have no space on this nao instance, and the agent cannot save files for you. Ask an admin to turn permanent storage on.',
+					)}
 				</DisabledNotice>
 			) : (
 				<SettingsCard title={t('Your space')} description={t('Files stored for you in this project.')}>
@@ -225,7 +255,7 @@ function ProjectUsageCard({ usage }: { usage: StorageUsageQuery }) {
 				<ChartDisplay
 					data={[
 						{
-												scope: t('Project'),
+							scope: t('Project'),
 							fileCount: totals.fileCount,
 							totalBytes: totals.totalBytes,
 							userCount: byUser.length,
@@ -264,7 +294,7 @@ function ProjectUsageCard({ usage }: { usage: StorageUsageQuery }) {
 					xAxisKey='user'
 					xAxisType='category'
 					yAxisLabel={t('Size occupied')}
-						yAxisRightLabel={t('File count')}
+					yAxisRightLabel={t('File count')}
 					series={[
 						{
 							data_key: 'totalBytes',
@@ -299,7 +329,7 @@ function OwnUsageKpis({ usage }: { usage: StorageUsageQuery }) {
 			<ChartDisplay
 				data={[
 					{
-										scope: t('Your space'),
+						scope: t('Your space'),
 						fileCount: own?.fileCount ?? 0,
 						totalBytes: own?.totalBytes ?? 0,
 					},
@@ -389,8 +419,13 @@ function SharedVolumeNotice() {
 			<div className='flex flex-col gap-1 min-w-0'>
 				<span className='font-semibold text-foreground'>{t('Running more than one replica?')}</span>
 				<p className='text-sm text-muted-foreground'>
-					{t('A local directory is only shared between replicas if you make it so. Mount the same read-write-many volume at this path on every replica — NFS, Amazon EFS, Google Filestore or a RWX PersistentVolumeClaim — otherwise each replica sees a different set of files. Switching to the')}{' '}
-					<Mono>s3</Mono> {t('backend avoids the problem entirely.')}
+					{t(
+						'A local directory is only shared between replicas if you make it so. Mount the same read-write-many volume at this path on every replica — NFS, Amazon EFS, Google Filestore or a RWX PersistentVolumeClaim — otherwise each replica sees a different set of files. Switching to the',
+					)}{' '}
+					<Mono>
+						<LocalizedText text={'s3'} />
+					</Mono>{' '}
+					{t('backend avoids the problem entirely.')}
 				</p>
 			</div>
 		</div>
@@ -408,7 +443,11 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function EnvBadge() {
-	return <span className='px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted text-muted-foreground'><LocalizedText text={"ENV"} /></span>;
+	return (
+		<span className='px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted text-muted-foreground'>
+			<LocalizedText text={'ENV'} />
+		</span>
+	);
 }
 
 function Mono({ children }: { children: React.ReactNode }) {

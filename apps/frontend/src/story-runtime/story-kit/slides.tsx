@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { joinClassNames } from '@nao/shared/class-names';
 import { STORY_PRINT_SLIDES_ATTRIBUTE, STORY_SLIDE_SIZE } from '@nao/shared/story-app';
 import { StoryBrandMark } from '@nao/shared/story-brand-mark';
@@ -138,6 +139,7 @@ function SlideDeck({ slides, title, eyebrow, className }: SlideDeckProps) {
 }
 
 function SlideToolbar({ current, count, goTo, fullscreen }: SlideToolbarProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<nav className='nao-slides__toolbar'>
 			{count > 1 && (
@@ -147,7 +149,7 @@ function SlideToolbar({ current, count, goTo, fullscreen }: SlideToolbarProps) {
 						className='nao-slides__control'
 						onClick={() => goTo(current - 1)}
 						disabled={current === 0}
-						aria-label='Previous slide'
+						aria-label={translateVisible('Previous slide')}
 					>
 						<ChevronLeftIcon />
 					</button>
@@ -159,7 +161,7 @@ function SlideToolbar({ current, count, goTo, fullscreen }: SlideToolbarProps) {
 						className='nao-slides__control'
 						onClick={() => goTo(current + 1)}
 						disabled={current === count - 1}
-						aria-label='Next slide'
+						aria-label={translateVisible('Next slide')}
 					>
 						<ChevronRightIcon />
 					</button>

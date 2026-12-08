@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { applyAutomationDraftUpdate } from '@nao/shared/automation-draft';
 import { formatSlackChannels, getSlackChannelsSaveError, parseSlackChannels } from '@nao/shared/slack-channels';
 import { isSameModel } from '@nao/shared/types';
@@ -221,6 +222,7 @@ export function AutomationForm({
 	onDirtyChange,
 	onSubmit,
 }: AutomationFormProps) {
+	const { t: translateVisible } = useLocale();
 	const { storyCreationEnabled } = useEffectiveUserGroupFeatures();
 	const form = useAutomationFormController({
 		handleRef,
@@ -319,7 +321,7 @@ export function AutomationForm({
 				{hasSidebar && (
 					<div className='grid content-start gap-4'>
 						{details && (
-							<AutomationSidebarSection title='Details'>
+							<AutomationSidebarSection title={translateVisible('Details')}>
 								<AutomationDetailSummary details={details} />
 							</AutomationSidebarSection>
 						)}
@@ -696,13 +698,14 @@ function AutomationTitleField({
 	onChange: (value: string) => void;
 	placeholder: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<input
 			type='text'
 			value={value}
 			onChange={(event) => onChange(event.target.value)}
 			placeholder={placeholder}
-			aria-label='Automation title'
+			aria-label={translateVisible('Automation title')}
 			className='w-full border-none bg-transparent px-0 text-lg font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60 focus:outline-none'
 		/>
 	);
@@ -745,12 +748,15 @@ function TriggersSection({
 	hasError: boolean;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const canAddTrigger =
 		!hasSchedule || !webhookEnabled || canAddNaoEventTrigger(eventTriggers, { canUseChatFeedback });
 
 	return (
 		<section className='grid gap-1.5'>
-			<label className='text-sm font-medium'>Triggers</label>
+			<label className='text-sm font-medium'>
+				<LocalizedText text={translateVisible('Triggers')} />
+			</label>
 			<div
 				className={cn(
 					'grid gap-1 rounded-xl border bg-background/60 p-1',
@@ -789,7 +795,11 @@ function TriggersSection({
 					/>
 				)}
 			</div>
-			{hasError && <p className='text-sm text-destructive'>Add at least one trigger.</p>}
+			{hasError && (
+				<p className='text-sm text-destructive'>
+					<LocalizedText text={translateVisible('Add at least one trigger.')} />
+				</p>
+			)}
 		</section>
 	);
 }
@@ -809,12 +819,15 @@ function ScheduleTriggerRow({
 	onRemove: () => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='grid gap-1.5 rounded-lg px-2 py-1.5'>
 			<div className='flex items-center justify-between gap-3'>
 				<div className='flex min-w-0 items-center gap-2'>
 					<Calendar className='size-4 shrink-0 text-muted-foreground' />
-					<span className='text-sm font-medium'>On schedule</span>
+					<span className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('On schedule')} />
+					</span>
 				</div>
 				<div className='flex items-center gap-1'>
 					<Select
@@ -835,14 +848,16 @@ function ScheduleTriggerRow({
 									{preset.label}
 								</SelectItem>
 							))}
-							<SelectItem value='custom'>Custom</SelectItem>
+							<SelectItem value='custom'>
+								<LocalizedText text={translateVisible('Custom')} />
+							</SelectItem>
 						</SelectContent>
 					</Select>
 					<button
 						type='button'
 						onClick={onRemove}
 						disabled={disabled}
-						aria-label='Remove schedule trigger'
+						aria-label={translateVisible('Remove schedule trigger')}
 						className='inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50'
 					>
 						<Trash2 className='size-3.5' />
@@ -871,18 +886,21 @@ function WebhookTriggerRow({
 	onRemove: () => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='grid gap-1.5 rounded-lg px-2 py-1.5'>
 			<div className='flex items-center justify-between gap-3'>
 				<div className='flex min-w-0 items-center gap-2'>
 					<Webhook className='size-4 shrink-0 text-muted-foreground' />
-					<span className='text-sm font-medium'>Via webhook</span>
+					<span className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Via webhook')} />
+					</span>
 				</div>
 				<button
 					type='button'
 					onClick={onRemove}
 					disabled={disabled}
-					aria-label='Remove webhook trigger'
+					aria-label={translateVisible('Remove webhook trigger')}
 					className='inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50'
 				>
 					<Trash2 className='size-3.5' />
@@ -892,7 +910,9 @@ function WebhookTriggerRow({
 				<WebhookDetails url={url} />
 			) : (
 				<p className='text-xs text-muted-foreground'>
-					Save the automation to get its webhook URL and an example request.
+					<LocalizedText
+						text={translateVisible('Save the automation to get its webhook URL and an example request.')}
+					/>
 				</p>
 			)}
 		</div>
@@ -900,16 +920,28 @@ function WebhookTriggerRow({
 }
 
 function WebhookDetails({ url }: { url: string }) {
+	const { t: translateVisible } = useLocale();
 	const curlCommand = `curl -X POST ${url} \\\n  -H "Authorization: Bearer <your-api-key>"`;
 
 	return (
 		<div className='grid gap-2'>
-			<CopyableField label='POST endpoint' value={url} ariaLabel='Webhook URL' />
-			<CopyableField label='Example request' value={curlCommand} ariaLabel='Webhook example request' multiline />
+			<CopyableField
+				label={translateVisible('POST endpoint')}
+				value={url}
+				ariaLabel={translateVisible('Webhook URL')}
+			/>
+			<CopyableField
+				label={translateVisible('Example request')}
+				value={curlCommand}
+				ariaLabel={translateVisible('Webhook example request')}
+				multiline
+			/>
 			<p className='text-xs text-muted-foreground'>
-				Send a POST request with an organization API key. Create one under{' '}
+				<LocalizedText
+					text={translateVisible('Send a POST request with an organization API key. Create one under')}
+				/>{' '}
 				<a href='/settings/organization' className='font-medium text-primary underline underline-offset-2'>
-					Settings → Organization
+					<LocalizedText text={translateVisible('Settings → Organization')} />
 				</a>
 				.
 			</p>
@@ -928,6 +960,7 @@ function CopyableField({
 	ariaLabel: string;
 	multiline?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyToClipboard();
 
 	return (
@@ -941,7 +974,7 @@ function CopyableField({
 					className='inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.7rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
 				>
 					{isCopied ? <Check className='size-3 text-green-500' /> : <Copy className='size-3' />}
-					{isCopied ? 'Copied' : 'Copy'}
+					<LocalizedText text={translateVisible(isCopied ? 'Copied' : 'Copy')} />
 				</button>
 			</div>
 			<pre
@@ -975,6 +1008,7 @@ function AddTriggerMenu({
 	onAddEventTrigger: (eventType: NaoEventType) => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -984,19 +1018,33 @@ function AddTriggerMenu({
 					className='inline-flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50'
 				>
 					<Plus className='size-4' />
-					<span>Add Trigger</span>
+					<span>
+						<LocalizedText text={translateVisible('Add Trigger')} />
+					</span>
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='w-auto min-w-44'>
 				<DropdownMenuItem onSelect={onAddSchedule} disabled={scheduleAdded}>
 					<Calendar className='size-4' />
-					<span>On schedule</span>
-					{scheduleAdded && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+					<span>
+						<LocalizedText text={translateVisible('On schedule')} />
+					</span>
+					{scheduleAdded && (
+						<span className='ml-auto text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Added')} />
+						</span>
+					)}
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={onAddWebhook} disabled={webhookAdded}>
 					<Webhook className='size-4' />
-					<span>Via webhook</span>
-					{webhookAdded && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+					<span>
+						<LocalizedText text={translateVisible('Via webhook')} />
+					</span>
+					{webhookAdded && (
+						<span className='ml-auto text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Added')} />
+						</span>
+					)}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<NaoEventsSubmenu
@@ -1042,17 +1090,22 @@ function AgentInstructionsSection({
 	onInsertPromptTrigger: (trigger: string) => void;
 	readOnly: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (readOnly) {
 		return (
 			<section className='grid gap-2'>
-				<h2 className='text-sm font-medium'>Agent instructions</h2>
+				<h2 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Agent instructions')} />
+				</h2>
 				<p className='rounded-xl border bg-background/60 p-3 text-sm whitespace-pre-wrap'>{promptValue}</p>
 			</section>
 		);
 	}
 	return (
 		<section className='grid gap-2'>
-			<label className='text-sm font-medium'>Agent instructions</label>
+			<label className='text-sm font-medium'>
+				<LocalizedText text={translateVisible('Agent instructions')} />
+			</label>
 			<AutomationPromptInput
 				promptRef={promptRef}
 				value={promptValue}
@@ -1095,6 +1148,7 @@ function AutomationPromptInput({
 	onChange: (value: string) => void;
 	footer?: ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const lastPromptValueRef = useRef(value);
 	const promptCardRef = useRef<HTMLDivElement>(null);
 	const promptHeight = useAutomationPromptHeight();
@@ -1132,7 +1186,7 @@ function AutomationPromptInput({
 				<ChatPrompt
 					promptRef={promptRef}
 					initialValue={value}
-					placeholder='Type @ for tools, / for commands...'
+					placeholder={translateVisible('Type @ for tools, / for commands...')}
 					minHeight={minHeight}
 					maxHeight={maxHeight}
 					growWithContent
@@ -1146,7 +1200,11 @@ function AutomationPromptInput({
 					measureEditorHeight={() => measurePromptEditorHeight(promptCardRef.current)}
 				/>
 			</div>
-			{hasError && <p className='text-sm text-destructive'>Prompt is required.</p>}
+			{hasError && (
+				<p className='text-sm text-destructive'>
+					<LocalizedText text={translateVisible('Prompt is required.')} />
+				</p>
+			)}
 		</>
 	);
 }
@@ -1172,6 +1230,7 @@ function AutomationModelSelect({
 	onChange: (modelValue: string) => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Select value={value} onValueChange={onChange} disabled={disabled}>
 			<SelectTrigger
@@ -1194,7 +1253,9 @@ function AutomationModelSelect({
 				</SelectValue>
 			</SelectTrigger>
 			<SelectContent align='start'>
-				<SelectItem value={defaultModelValue}>Default model</SelectItem>
+				<SelectItem value={defaultModelValue}>
+					<LocalizedText text={translateVisible('Default model')} />
+				</SelectItem>
 				{availableModels?.map((model) => (
 					<SelectItem key={llmModelValue(model)} value={llmModelValue(model)}>
 						<LlmProviderIcon provider={model.provider} baseUrl={model.baseUrl} className='size-4' />
@@ -1216,30 +1277,53 @@ function PromptMentionHints({
 	email?: string;
 	storyCreationEnabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
 			<p className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground'>
-				<span>Use</span>
+				<span>
+					<LocalizedText text={translateVisible('Use')} />
+				</span>
 				<PromptTriggerButton
 					trigger={DATABASE_MENTION_TRIGGER}
-					label='table context'
+					label={translateVisible('table context')}
 					onClick={onInsertTrigger}
 				/>
-				<span>for table context,</span>
-				<PromptTriggerButton trigger={SKILL_MENTION_TRIGGER} label='skills' onClick={onInsertTrigger} />
-				<span>{storyCreationEnabled ? 'for skills, or' : 'for skills.'}</span>
+				<span>
+					<LocalizedText text={translateVisible('for table context,')} />
+				</span>
+				<PromptTriggerButton
+					trigger={SKILL_MENTION_TRIGGER}
+					label={translateVisible('skills')}
+					onClick={onInsertTrigger}
+				/>
+				<span>
+					<LocalizedText text={translateVisible(storyCreationEnabled ? 'for skills, or' : 'for skills.')} />
+				</span>
 				{storyCreationEnabled && (
 					<>
-						<PromptTriggerButton trigger={MODE_MENTION_TRIGGER} label='modes' onClick={onInsertTrigger} />
-						<span>for modes.</span>
+						<PromptTriggerButton
+							trigger={MODE_MENTION_TRIGGER}
+							label={translateVisible('modes')}
+							onClick={onInsertTrigger}
+						/>
+						<span>
+							<LocalizedText text={translateVisible('for modes.')} />
+						</span>
 					</>
 				)}
 			</p>
 			<p className='text-xs text-muted-foreground'>
-				The LLM knows your email address{email ? ` (${email})` : ''}, so you can say "send an email to me".
+				<LocalizedText text={translateVisible('The LLM knows your email address')} />
+				{email ? ` (${email})` : ''}
+				<LocalizedText text={translateVisible(', so you can say "send an email to me".')} />
 			</p>
 			<p className='text-xs text-muted-foreground'>
-				Automations have access to their previous run history to avoid repeating work when asked.
+				<LocalizedText
+					text={translateVisible(
+						'Automations have access to their previous run history to avoid repeating work when asked.',
+					)}
+				/>
 			</p>
 		</>
 	);
@@ -1287,6 +1371,7 @@ function ToolsSection({
 	onAutoSaveChange: (value: AutomationFormValue) => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const email = value.integrations.email ?? { enabled: false, recipients: [] };
 	const slack = value.integrations.slack ?? { enabled: false, channelId: '' };
 	const github = value.integrations.github ?? { enabled: false, repositories: [] };
@@ -1345,7 +1430,9 @@ function ToolsSection({
 
 	return (
 		<section className='grid gap-1.5'>
-			<label className='text-sm font-medium'>Tools</label>
+			<label className='text-sm font-medium'>
+				<LocalizedText text={translateVisible('Tools')} />
+			</label>
 			<div className='grid gap-1 rounded-xl border bg-background/60 p-1'>
 				{addedTools.map((tool) => (
 					<ToolRow
@@ -1422,6 +1509,7 @@ function ToolRow({
 	githubActiveItems: GithubMenuItemKey[];
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (tool.kind === 'mcp') {
 		return (
 			<ToolRowShell
@@ -1438,7 +1526,7 @@ function ToolRow({
 		return (
 			<ToolRowShell
 				icon={<Mail className='size-4 text-muted-foreground' />}
-				title='Email'
+				title={translateVisible('Email')}
 				onRemove={onRemoveEmail}
 				disabled={disabled}
 			>
@@ -1465,7 +1553,7 @@ function ToolRow({
 					)}
 					<Input
 						className='h-8 dark:bg-transparent'
-						placeholder='Override subject'
+						placeholder={translateVisible('Override subject')}
 						value={email.subject ?? ''}
 						onChange={(event) =>
 							onChange({
@@ -1487,7 +1575,7 @@ function ToolRow({
 		return (
 			<ToolRowShell
 				icon={<SlackIcon className='size-4' />}
-				title='Slack'
+				title={translateVisible('Slack')}
 				onRemove={onRemoveSlack}
 				disabled={disabled}
 			>
@@ -1515,7 +1603,7 @@ function ToolRow({
 	return (
 		<ToolRowShell
 			icon={<GithubIcon className='size-4 text-muted-foreground' />}
-			title='GitHub'
+			title={translateVisible('GitHub')}
 			description={githubDescription}
 			onRemove={onRemoveGithub}
 			disabled={disabled}
@@ -1523,7 +1611,9 @@ function ToolRow({
 			<div className='grid gap-2'>
 				<Input
 					className='h-8'
-					placeholder='Allowed repos, comma separated. Leave empty to allow all connected repos.'
+					placeholder={translateVisible(
+						'Allowed repos, comma separated. Leave empty to allow all connected repos.',
+					)}
 					value={github.repositories.join(', ')}
 					onChange={(event) =>
 						onChange({
@@ -1645,6 +1735,7 @@ function AddToolMenu({
 	onAddMcpServer: (serverName: string) => void;
 	disabled: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -1654,28 +1745,48 @@ function AddToolMenu({
 					className='inline-flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50'
 				>
 					<Plus className='size-4' />
-					<span>Add Tool or MCP</span>
+					<span>
+						<LocalizedText text={translateVisible('Add Tool or MCP')} />
+					</span>
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='w-auto min-w-44'>
-				<DropdownMenuLabel>Messaging</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Messaging')} />
+				</DropdownMenuLabel>
 				<DropdownMenuItem onSelect={onAddEmail} disabled={emailEnabled}>
 					<Mail className='size-4' />
-					<span>Email</span>
-					{emailEnabled && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+					<span>
+						<LocalizedText text={translateVisible('Email')} />
+					</span>
+					{emailEnabled && (
+						<span className='ml-auto text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Added')} />
+						</span>
+					)}
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={onAddSlack} disabled={slackEnabled}>
 					<SlackIcon className='size-4' />
-					<span>Slack</span>
-					{slackEnabled && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+					<span>
+						<LocalizedText text={translateVisible('Slack')} />
+					</span>
+					{slackEnabled && (
+						<span className='ml-auto text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Added')} />
+						</span>
+					)}
 				</DropdownMenuItem>
 
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>Code</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Code')} />
+				</DropdownMenuLabel>
 				<GithubSubMenu state={githubState} activeItems={githubActiveItems} onAddItem={onAddGithubItem} />
 
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>MCP</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('MCP')} />
+				</DropdownMenuLabel>
 				<McpSubMenu
 					mcpServers={mcpServers}
 					selectedMcpServers={selectedMcpServers}
@@ -1695,11 +1806,14 @@ function GithubSubMenu({
 	activeItems: GithubMenuItemKey[];
 	onAddItem: (key: GithubMenuItemKey) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (state !== 'ready') {
 		return (
 			<DropdownMenuItem onSelect={() => onAddItem('read')} disabled={state !== 'needs-connect'}>
 				<GithubIcon className='size-4' />
-				<span>GitHub</span>
+				<span>
+					<LocalizedText text={translateVisible('GitHub')} />
+				</span>
 				<GithubMenuItemBadge state={state} />
 			</DropdownMenuItem>
 		);
@@ -1710,7 +1824,9 @@ function GithubSubMenu({
 		<DropdownMenuSub>
 			<DropdownMenuSubTrigger>
 				<GithubIcon className='size-4' />
-				<span>GitHub</span>
+				<span>
+					<LocalizedText text={translateVisible('GitHub')} />
+				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent sideOffset={6} alignOffset={-5} className='w-72'>
 				{GITHUB_MENU_ITEMS.map((item) => {
@@ -1721,7 +1837,11 @@ function GithubSubMenu({
 								<span>{item.label}</span>
 								<span className='text-xs text-muted-foreground'>{item.description}</span>
 							</div>
-							{isAdded && <span className='ml-auto text-xs text-muted-foreground'>Added</span>}
+							{isAdded && (
+								<span className='ml-auto text-xs text-muted-foreground'>
+									<LocalizedText text={translateVisible('Added')} />
+								</span>
+							)}
 						</DropdownMenuItem>
 					);
 				})}
@@ -1731,14 +1851,27 @@ function GithubSubMenu({
 }
 
 function GithubMenuItemBadge({ state }: { state: GithubMenuState }) {
+	const { t: translateVisible } = useLocale();
 	if (state === 'unconfigured') {
-		return <span className='ml-auto text-xs text-muted-foreground'>Not configured</span>;
+		return (
+			<span className='ml-auto text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Not configured')} />
+			</span>
+		);
 	}
 	if (state === 'loading') {
-		return <span className='ml-auto text-xs text-muted-foreground'>Checking...</span>;
+		return (
+			<span className='ml-auto text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Checking...')} />
+			</span>
+		);
 	}
 	if (state === 'needs-connect') {
-		return <span className='ml-auto text-xs text-primary'>Connect</span>;
+		return (
+			<span className='ml-auto text-xs text-primary'>
+				<LocalizedText text={translateVisible('Connect')} />
+			</span>
+		);
 	}
 	return null;
 }
@@ -1752,16 +1885,21 @@ function McpSubMenu({
 	selectedMcpServers: string[];
 	onAddMcpServer: (serverName: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenuSub>
 			<DropdownMenuSubTrigger>
 				<McpIcon className='size-4' />
-				<span>MCP server</span>
+				<span>
+					<LocalizedText text={translateVisible('MCP server')} />
+				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent sideOffset={6} alignOffset={-5} className='w-auto min-w-36'>
 				{mcpServers.length === 0 && (
 					<DropdownMenuItem disabled>
-						<span className='text-xs text-muted-foreground'>No MCP servers configured</span>
+						<span className='text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('No MCP servers configured')} />
+						</span>
 					</DropdownMenuItem>
 				)}
 				{mcpServers.map((server) => {
@@ -1790,23 +1928,29 @@ function McpSubMenu({
 }
 
 function AutomationDetailSummary({ details }: { details: AutomationDetails }) {
+	const { t: translateVisible } = useLocale();
 	const hasSchedule = Boolean(details.cron);
 	const isPaused = hasSchedule && !details.enabled;
 
 	return (
 		<div className='grid gap-2 rounded-lg'>
-			{hasSchedule && <DetailRow label='Status' value={details.enabled ? 'Enabled' : 'Paused'} />}
+			{hasSchedule && (
+				<DetailRow label={translateVisible('Status')} value={details.enabled ? 'Enabled' : 'Paused'} />
+			)}
 			<DetailRow
-				label='Schedule (server time)'
+				label={translateVisible('Schedule (server time)')}
 				value={hasSchedule ? details.scheduleDescription || details.cron || 'Custom schedule' : 'No schedule'}
 			/>
 			{hasSchedule && (
 				<DetailRow
-					label='Next run (your time)'
+					label={translateVisible('Next run (your time)')}
 					value={details.enabled ? formatDateTime(details.nextRunAt) : '-'}
 				/>
 			)}
-			<DetailRow label='Webhook trigger' value={webhookTriggerLabel(details.webhookEnabled, isPaused)} />
+			<DetailRow
+				label={translateVisible('Webhook trigger')}
+				value={webhookTriggerLabel(details.webhookEnabled, isPaused)}
+			/>
 			{getEnabledNaoEvents(details.eventTriggers ?? {}).map((eventType) => (
 				<DetailRow
 					key={eventType}
@@ -1814,7 +1958,7 @@ function AutomationDetailSummary({ details }: { details: AutomationDetails }) {
 					value={isPaused ? 'Paused' : describeNaoEventTrigger(eventType, details.eventTriggers ?? {})}
 				/>
 			))}
-			<DetailRow label='Last run (your time)' value={formatDateTime(details.lastRunAt)} />
+			<DetailRow label={translateVisible('Last run (your time)')} value={formatDateTime(details.lastRunAt)} />
 		</div>
 	);
 }
@@ -1967,9 +2111,9 @@ function getGithubIntegrationDescription({
 	if (state === 'ready' && connectedLogin) {
 		return (
 			<>
-				The agent can read issues, PRs, and files as{' '}
-				<span className='font-medium text-foreground'>@{connectedLogin}</span>. Pick the write actions below to
-				let it act on the repos too.
+				<LocalizedText text={'The agent can read issues, PRs, and files as'} />{' '}
+				<span className='font-medium text-foreground'>@{connectedLogin}</span>
+				<LocalizedText text={'. Pick the write actions below to let it act on the repos too.'} />
 			</>
 		);
 	}
@@ -1984,11 +2128,13 @@ function getGithubIntegrationDescription({
 
 	return (
 		<>
-			Let the agent read issues, PRs, and files, and act on them with the write actions you pick.{' '}
+			<LocalizedText
+				text={'Let the agent read issues, PRs, and files, and act on them with the write actions you pick.'}
+			/>{' '}
 			<a href={connectHref} className='font-medium text-primary underline underline-offset-2'>
-				Connect
+				<LocalizedText text={'Connect'} />
 			</a>{' '}
-			GitHub to enable it.
+			<LocalizedText text={'GitHub to enable it.'} />
 		</>
 	);
 }

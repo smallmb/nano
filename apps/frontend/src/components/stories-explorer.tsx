@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Fragment } from 'react';
 import { FolderPlus } from 'lucide-react';
 import type { StoryPanelDisplayMode } from '@nao/shared/types';
@@ -58,6 +59,7 @@ export function StoriesExplorer({
 	onToggleFolder: (folderId: string) => void;
 	selectionMode?: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isViewer } = usePermissions();
 	const isInSharedWithMe = currentFolderId === '__shared_with_me__';
 	const hasSearch = searchQuery.trim() !== '';
@@ -146,7 +148,7 @@ export function StoriesExplorer({
 		<div className='flex flex-col gap-8'>
 			{(folders.length > 0 || canCreateFolder) && (
 				<section>
-					<SectionLabel label='Folders' count={folders.length} />
+					<SectionLabel label={translateVisible('Folders')} count={folders.length} />
 					<div className={GRID_CLASS}>
 						{folders.map((entry) => (
 							<FolderCard
@@ -202,6 +204,7 @@ function SectionLabel({ label, count }: { label: string; count: number }) {
 }
 
 function NewFolderCard({ onClick }: { onClick: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<button
 			type='button'
@@ -213,12 +216,15 @@ function NewFolderCard({ onClick }: { onClick: () => void }) {
 			)}
 		>
 			<FolderPlus className='size-4 shrink-0' />
-			<span className='text-sm truncate'>New folder</span>
+			<span className='text-sm truncate'>
+				<LocalizedText text={translateVisible('New folder')} />
+			</span>
 		</button>
 	);
 }
 
 function NewFolderRow({ onClick }: { onClick: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<button
 			type='button'
@@ -227,7 +233,9 @@ function NewFolderRow({ onClick }: { onClick: () => void }) {
 		>
 			<div className='flex items-center gap-2 flex-1 min-w-0 pl-1.5'>
 				<FolderPlus className='size-4 shrink-0' />
-				<span className='truncate'>New folder</span>
+				<span className='truncate'>
+					<LocalizedText text={translateVisible('New folder')} />
+				</span>
 			</div>
 		</button>
 	);

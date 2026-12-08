@@ -39,8 +39,11 @@ export function UserGroupColumnRows({
 					<Checkbox
 						checked={granted.has(column)}
 						disabled={!isLicensed}
-						title={!isLicensed ? t("Sensitive-field access requires an Enterprise license.") : undefined}
-						aria-label={formatLocaleText(translateSettingsTemplate, "Make {0} visible on {1}", [column, table.table])}
+						title={!isLicensed ? t('Sensitive-field access requires an Enterprise license.') : undefined}
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Make {0} visible on {1}', [
+							column,
+							table.table,
+						])}
 						onCheckedChange={(checked) => onChange(updatePolicy(policies, table, column, checked === true))}
 					/>
 					<LockKeyhole aria-hidden='true' className='size-4 shrink-0 text-amber-600 dark:text-amber-400' />
@@ -48,7 +51,11 @@ export function UserGroupColumnRows({
 						{column}
 					</span>
 					<span className='shrink-0 text-[10px] text-muted-foreground'>
-						{granted.has(column) ? <LocalizedText text={"Visible"} /> : <LocalizedText text={"Hidden"} />}
+						{granted.has(column) ? (
+							<LocalizedText text={t('Visible')} />
+						) : (
+							<LocalizedText text={t('Hidden')} />
+						)}
 					</span>
 				</li>
 			))}

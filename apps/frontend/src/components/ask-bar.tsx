@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { ArrowUp, ChevronDown, ChevronUp, Loader2, Maximize2, MessageCircle, Square, X } from 'lucide-react';
@@ -264,6 +265,7 @@ export function PendingMessageSender({ message, onSent }: { message?: SubmittedM
 
 /** The folded panel: the agent at work, then the answers ready to read, as a pill above the input. */
 function AskStatus({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const { isRunning } = useAgentContext();
 	const questionCount = useAgentMessagesSelector(countQuestions);
 	if (questionCount === 0) {
@@ -288,7 +290,7 @@ function AskStatus({ onOpen, onClose }: { onOpen: () => void; onClose: () => voi
 				size='icon-xs'
 				className='rounded-full'
 				onClick={onClose}
-				aria-label='End this question'
+				aria-label={translateVisible('End this question')}
 			>
 				<X />
 			</Button>
@@ -417,13 +419,16 @@ function AskPanelFrame({
 
 /** Lets the user read the quick question as a full chat, fold it back into the pill, or end it. */
 function AskPanelHeader({ onCollapse, onClose }: { onCollapse?: () => void; onClose: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const chatId = useChatId();
 	const navigate = useNavigate();
 
 	return (
 		<div className='flex items-center gap-2 border-b px-4 py-2.5'>
 			<MessageCircle className='size-4 text-muted-foreground' strokeWidth={2.25} />
-			<span className='text-sm font-medium'>Quick question</span>
+			<span className='text-sm font-medium'>
+				<LocalizedText text={translateVisible('Quick question')} />
+			</span>
 			<div className='ml-auto flex items-center gap-0.5'>
 				{chatId && (
 					<Button
@@ -431,7 +436,7 @@ function AskPanelHeader({ onCollapse, onClose }: { onCollapse?: () => void; onCl
 						size='icon-xs'
 						className='rounded-full'
 						onClick={() => navigate({ to: '/$chatId', params: { chatId } })}
-						aria-label='Open as a chat'
+						aria-label={translateVisible('Open as a chat')}
 					>
 						<Maximize2 />
 					</Button>
@@ -442,7 +447,7 @@ function AskPanelHeader({ onCollapse, onClose }: { onCollapse?: () => void; onCl
 						size='icon-xs'
 						className='rounded-full'
 						onClick={onCollapse}
-						aria-label='Fold the answers'
+						aria-label={translateVisible('Fold the answers')}
 					>
 						<ChevronDown />
 					</Button>
@@ -452,7 +457,7 @@ function AskPanelHeader({ onCollapse, onClose }: { onCollapse?: () => void; onCl
 					size='icon-xs'
 					className='rounded-full'
 					onClick={onClose}
-					aria-label='End this question'
+					aria-label={translateVisible('End this question')}
 				>
 					<X />
 				</Button>
@@ -488,6 +493,7 @@ export function AskInput({
 	/** Turns the send button into a stop button while the answer is being written. */
 	onStop?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const formRef = useRef<HTMLFormElement>(null);
 	const [value, setValue] = useState('');
 	const [highlightIdAtMount] = useState(highlightId);
@@ -558,7 +564,7 @@ export function AskInput({
 						size='icon-sm'
 						className='mb-0.75 shrink-0 rounded-full'
 						onClick={onStop}
-						aria-label='Stop'
+						aria-label={translateVisible('Stop')}
 					>
 						<Square className='fill-current' />
 					</Button>
@@ -568,7 +574,7 @@ export function AskInput({
 						size='icon-sm'
 						className={cn('mb-0.75 shrink-0 rounded-full', !hasText && 'opacity-50')}
 						disabled={!hasText || isSending}
-						aria-label='Send'
+						aria-label={translateVisible('Send')}
 					>
 						{isSending ? <Loader2 className='animate-spin' /> : <ArrowUp />}
 					</Button>

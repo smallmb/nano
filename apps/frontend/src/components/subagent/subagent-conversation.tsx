@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { useMemo } from 'react';
@@ -46,9 +47,13 @@ function selectChatTitle(chat: Chat): string {
 }
 
 function Header({ chatId, chatTitle, title }: { chatId: string; chatTitle: string | undefined; title: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center justify-between gap-4 px-4 py-3 border-b'>
-			<nav aria-label='Conversation navigation' className='flex items-center gap-1 min-w-0 text-sm'>
+			<nav
+				aria-label={translateVisible('Conversation navigation')}
+				className='flex items-center gap-1 min-w-0 text-sm'
+			>
 				<Link
 					to='/$chatId'
 					params={{ chatId }}
@@ -62,7 +67,7 @@ function Header({ chatId, chatTitle, title }: { chatId: string; chatTitle: strin
 			<Button variant='ghost' size='sm' asChild>
 				<Link to='/$chatId' params={{ chatId }}>
 					<ArrowLeft />
-					Back to conversation
+					<LocalizedText text={translateVisible('Back to conversation')} />
 				</Link>
 			</Button>
 		</div>
@@ -98,13 +103,16 @@ export function SubagentConversationBody({ part, isSettled }: { part: SubagentPa
 }
 
 function NotFound({ chatId }: { chatId: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground'>
-			<span>This subagent run is not part of the conversation.</span>
+			<span>
+				<LocalizedText text={translateVisible('This subagent run is not part of the conversation.')} />
+			</span>
 			<Button variant='outline' size='sm' asChild>
 				<Link to='/$chatId' params={{ chatId }}>
 					<ArrowLeft />
-					Back to conversation
+					<LocalizedText text={translateVisible('Back to conversation')} />
 				</Link>
 			</Button>
 		</div>

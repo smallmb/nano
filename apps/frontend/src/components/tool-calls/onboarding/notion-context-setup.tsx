@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -55,6 +56,7 @@ export function NotionContextSetup({
 	onSkip,
 	onSubmit,
 }: NotionContextSetupProps) {
+	const { t: translateVisible } = useLocale();
 	const [expanded, setExpanded] = useState(Boolean(values.apiKey || values.pagesText));
 	const fingerprint = getNotionContextFingerprint(values);
 	const connected = validatedFingerprint !== null && validatedFingerprint === fingerprint;
@@ -78,13 +80,17 @@ export function NotionContextSetup({
 						</div>
 						<div className='min-w-0 flex-1'>
 							<div className='flex items-center gap-2'>
-								<h3 className='text-sm font-medium'>Notion</h3>
+								<h3 className='text-sm font-medium'>
+									<LocalizedText text={translateVisible('Notion')} />
+								</h3>
 								<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-									Optional
+									<LocalizedText text={translateVisible('Optional')} />
 								</Badge>
 							</div>
 							<p className='text-xs text-muted-foreground'>
-								Sync pages and databases as business context.
+								<LocalizedText
+									text={translateVisible('Sync pages and databases as business context.')}
+								/>
 							</p>
 						</div>
 						<Button
@@ -93,7 +99,9 @@ export function NotionContextSetup({
 							size='sm'
 							onClick={() => setExpanded((current) => !current)}
 						>
-							{expanded ? 'Hide' : connected ? 'Edit' : 'Connect'}
+							<LocalizedText
+								text={translateVisible(expanded ? 'Hide' : connected ? 'Edit' : 'Connect')}
+							/>
 						</Button>
 					</div>
 
@@ -101,7 +109,7 @@ export function NotionContextSetup({
 						<div className='space-y-4 border-t pt-4'>
 							<div className='grid gap-2'>
 								<label htmlFor='notion-integration-token' className='text-sm font-medium'>
-									Integration token
+									<LocalizedText text={translateVisible('Integration token')} />
 								</label>
 								<Input
 									id='notion-integration-token'
@@ -112,12 +120,16 @@ export function NotionContextSetup({
 									autoComplete='off'
 								/>
 								<p className='text-[11px] text-muted-foreground'>
-									Share each page with your Notion integration before connecting.
+									<LocalizedText
+										text={translateVisible(
+											'Share each page with your Notion integration before connecting.',
+										)}
+									/>
 								</p>
 							</div>
 							<div className='grid gap-2'>
 								<label htmlFor='notion-pages' className='text-sm font-medium'>
-									Page or database URLs
+									<LocalizedText text={translateVisible('Page or database URLs')} />
 								</label>
 								<Textarea
 									id='notion-pages'
@@ -127,7 +139,7 @@ export function NotionContextSetup({
 									rows={4}
 								/>
 								<p className='text-[11px] text-muted-foreground'>
-									Enter one URL or Notion ID per line.
+									<LocalizedText text={translateVisible('Enter one URL or Notion ID per line.')} />
 								</p>
 							</div>
 
@@ -138,13 +150,18 @@ export function NotionContextSetup({
 									<div className='flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400'>
 										<CircleCheck className='size-4' />
 										<span>
-											Notion connected · {validatedPages.length}{' '}
-											{validatedPages.length === 1 ? 'page' : 'pages'}
+											<LocalizedText text={translateVisible('Notion connected · ')} />
+											{validatedPages.length}{' '}
+											<LocalizedText
+												text={translateVisible(validatedPages.length === 1 ? 'page' : 'pages')}
+											/>
 										</span>
 									</div>
 								) : (
 									<span className='text-xs text-muted-foreground'>
-										{pages.length} {pages.length === 1 ? 'item' : 'items'} to validate
+										{pages.length}{' '}
+										<LocalizedText text={translateVisible(pages.length === 1 ? 'item' : 'items')} />{' '}
+										<LocalizedText text={translateVisible(' to validate')} />
 									</span>
 								)}
 								<Button
@@ -155,7 +172,11 @@ export function NotionContextSetup({
 									disabled={!canValidate || isValidating || isStarting}
 									isLoading={isValidating}
 								>
-									{isValidating ? 'Connecting…' : connected ? 'Reconnect' : 'Connect Notion'}
+									<LocalizedText
+										text={translateVisible(
+											isValidating ? 'Connecting…' : connected ? 'Reconnect' : 'Connect Notion',
+										)}
+									/>
 								</Button>
 							</div>
 						</div>
@@ -167,7 +188,9 @@ export function NotionContextSetup({
 			<div className='space-y-2 border-t pt-4'>
 				{submissionError && <FormError error={submissionError.message} />}
 				{!canStart && (
-					<p className='text-xs text-muted-foreground'>Select at least one table before syncing.</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Select at least one table before syncing.')} />
+					</p>
 				)}
 				<div className='flex items-center justify-between gap-2 rounded-full'>
 					<Button type='button' variant='ghost' size='sm' onClick={onBack} disabled={isStarting}>
@@ -181,7 +204,11 @@ export function NotionContextSetup({
 						disabled={!canStart || contextValidating || isStarting}
 						isLoading={isStarting}
 					>
-						{isStarting ? 'Starting sync…' : contextConnected ? 'Sync with context' : 'Skip & sync'}
+						<LocalizedText
+							text={translateVisible(
+								isStarting ? 'Starting sync…' : contextConnected ? 'Sync with context' : 'Skip & sync',
+							)}
+						/>
 					</Button>
 				</div>
 			</div>

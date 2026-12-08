@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { CitationData } from '@nao/shared/types';
@@ -6,6 +7,7 @@ import { trpc } from '@/main';
 
 /** Asks about a shared chat: each question is a fork of it, so the agent answers knowing the whole conversation. */
 export function SharedChatAskBar({ shareId }: { shareId: string }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const askMutation = useMutation(
 		trpc.chatFork.askSharedChat.mutationOptions({
@@ -23,7 +25,7 @@ export function SharedChatAskBar({ shareId }: { shareId: string }) {
 
 	return (
 		<AskBar
-			placeholder='Ask a question about this chat'
+			placeholder={translateVisible('Ask a question about this chat')}
 			isAsking={askMutation.isPending}
 			hasAskFailed={askMutation.isError}
 			onAsk={askSharedChat}

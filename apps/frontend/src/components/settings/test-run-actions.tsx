@@ -84,11 +84,7 @@ export function SuiteRunActions({
 	});
 	const scopeLabel =
 		locale === 'zh-CN'
-			? formatLocaleText(
-					translateSettingsTemplate,
-					`{0} ${scope.labelKind}`,
-					[scope.testCount],
-				)
+			? formatLocaleText(translateSettingsTemplate, `{0} ${scope.labelKind}`, [scope.testCount])
 			: scope.label;
 	const runLabel = formatLocaleText(
 		translateSettingsTemplate,
@@ -119,21 +115,48 @@ export function SuiteRunActions({
 					changes={changes}
 					actions={{
 						compare: {
-							label: <LocalizedText text={'Compare {0} with {1}'} values={[scopeLabel, mainBranch]} />,
+							label: (
+								<LocalizedText
+									text={translateSettingsTemplate('Compare {0} with {1}')}
+									values={[scopeLabel, mainBranch]}
+								/>
+							),
 							tooltip: (
 								<LocalizedText
-									text={'Runs the tests on {0} and with {1}, side by side, to see which ones the changes break or fix.'}
+									text={translateSettingsTemplate(
+										'Runs the tests on {0} and with {1}, side by side, to see which ones the changes break or fix.',
+									)}
 									values={[mainBranch, changes]}
 								/>
 							),
 						},
 						changes: {
-							label: <LocalizedText text={'Run {0} with {1}'} values={[scopeLabel, changes]} />,
-							tooltip: <LocalizedText text={'Runs the tests with {0} only.'} values={[changes]} />,
+							label: (
+								<LocalizedText
+									text={translateSettingsTemplate('Run {0} with {1}')}
+									values={[scopeLabel, changes]}
+								/>
+							),
+							tooltip: (
+								<LocalizedText
+									text={translateSettingsTemplate('Runs the tests with {0} only.')}
+									values={[changes]}
+								/>
+							),
 						},
 						production: {
-							label: <LocalizedText text={'Run {0} on {1}'} values={[scopeLabel, mainBranch]} />,
-							tooltip: <LocalizedText text={'Runs the tests on {0} only.'} values={[mainBranch]} />,
+							label: (
+								<LocalizedText
+									text={translateSettingsTemplate('Run {0} on {1}')}
+									values={[scopeLabel, mainBranch]}
+								/>
+							),
+							tooltip: (
+								<LocalizedText
+									text={translateSettingsTemplate('Runs the tests on {0} only.')}
+									values={[mainBranch]}
+								/>
+							),
 						},
 					}}
 					runsAhead={testRun.runsAhead}
@@ -145,7 +168,12 @@ export function SuiteRunActions({
 				<StartButton
 					icon={<Play className='size-3.5' />}
 					label={runLabel}
-					tooltip={<LocalizedText text={'Runs the tests on {0}.'} values={[mainBranch]} />}
+					tooltip={
+						<LocalizedText
+							text={translateSettingsTemplate('Runs the tests on {0}.')}
+							values={[mainBranch]}
+						/>
+					}
 					runsAhead={testRun.runsAhead}
 					disabledReason={testRun.disabledReason}
 					isStarting={testRun.isStarting}
@@ -180,7 +208,7 @@ export function TestFileRunActions({
 		<ChangesName upstream={testRun.upstream} />
 	) : (
 		<LocalizedText
-			text={contextChangeCount === 1 ? 'your 1 changed file' : 'your {0} changed files'}
+			text={translateSettingsText(contextChangeCount === 1 ? 'your 1 changed file' : 'your {0} changed files')}
 			values={[contextChangeCount]}
 		/>
 	);
@@ -206,21 +234,42 @@ export function TestFileRunActions({
 					changes={<ChangesName upstream={testRun.upstream} />}
 					actions={{
 						compare: {
-							label: <LocalizedText text={'Compare with {0}'} values={[mainBranch]} />,
+							label: (
+								<LocalizedText text={translateSettingsText('Compare with {0}')} values={[mainBranch]} />
+							),
 							tooltip: (
 								<LocalizedText
-									text={'Runs this test, as it is in the editor, side by side on {0} and with {1}.'}
+									text={translateSettingsText(
+										'Runs this test, as it is in the editor, side by side on {0} and with {1}.',
+									)}
 									values={[mainBranch, changes]}
 								/>
 							),
 						},
 						changes: {
-						label: <LocalizedText text={'Run with {0}'} values={[<ChangesName upstream={testRun.upstream} />]} />,
-						tooltip: <LocalizedText text={'Runs this test, as it is in the editor, with {0} only.'} values={[changes]} />,
+							label: (
+								<LocalizedText
+									text={translateSettingsText('Run with {0}')}
+									values={[<ChangesName upstream={testRun.upstream} />]}
+								/>
+							),
+							tooltip: (
+								<LocalizedText
+									text={translateSettingsText(
+										'Runs this test, as it is in the editor, with {0} only.',
+									)}
+									values={[changes]}
+								/>
+							),
 						},
 						production: {
-						label: <LocalizedText text={'Run on {0}'} values={[mainBranch]} />,
-						tooltip: <LocalizedText text={'Runs this test, as it is in the editor, on {0} only.'} values={[mainBranch]} />,
+							label: <LocalizedText text={translateSettingsText('Run on {0}')} values={[mainBranch]} />,
+							tooltip: (
+								<LocalizedText
+									text={translateSettingsText('Runs this test, as it is in the editor, on {0} only.')}
+									values={[mainBranch]}
+								/>
+							),
 						},
 					}}
 					runsAhead={testRun.runsAhead}
@@ -231,8 +280,13 @@ export function TestFileRunActions({
 			) : (
 				<StartButton
 					icon={<Play className='size-3.5' />}
-					label={translateSettingsText("Run test")}
-					tooltip={<LocalizedText text={'Runs this test, as it is in the editor, on {0}.'} values={[mainBranch]} />}
+					label={translateSettingsText('Run test')}
+					tooltip={
+						<LocalizedText
+							text={translateSettingsText('Runs this test, as it is in the editor, on {0}.')}
+							values={[mainBranch]}
+						/>
+					}
 					runsAhead={testRun.runsAhead}
 					disabledReason={testRun.disabledReason}
 					isStarting={testRun.isStarting}
@@ -371,7 +425,7 @@ function ContextRunButton({
 						size='pill'
 						className='rounded-l-none border-l border-l-primary-foreground/25 pr-2.5 pl-2'
 						disabled={disabledReason !== null}
-						aria-label={translateSettingsText("More ways to run")}
+						aria-label={translateSettingsText('More ways to run')}
 					>
 						<ChevronDown className='size-3.5' />
 					</Button>
@@ -400,17 +454,40 @@ function ContextRunMenuLabel({
 	mainBranch: ReactNode;
 	changes: ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	switch (mode) {
 		case 'compare':
-			return <><LocalizedText text={"Compare with "} />{mainBranch}</>;
+			return (
+				<>
+					<LocalizedText text={translateVisible('Compare with ')} />
+					{mainBranch}
+				</>
+			);
 		case 'changes':
-			return <><LocalizedText text={"Run with "} />{changes} <LocalizedText text={"only"} /></>;
+			return (
+				<>
+					<LocalizedText text={translateVisible('Run with ')} />
+					{changes} <LocalizedText text={translateVisible('only')} />
+				</>
+			);
 		case 'production':
-			return <><LocalizedText text={"Run on "} />{mainBranch} <LocalizedText text={"only"} /></>;
+			return (
+				<>
+					<LocalizedText text={translateVisible('Run on ')} />
+					{mainBranch} <LocalizedText text={translateVisible('only')} />
+				</>
+			);
 	}
 }
 
 /** The upstream branch tested, or the user's File Explorer changes. */
 function ChangesName({ upstream }: { upstream: UpstreamTestSource | null }) {
-	return upstream ? <BranchName name={describeChanges(upstream)} className='text-current' /> : <><LocalizedText text={"your changes"} /></>;
+	const { t: translateVisible } = useLocale();
+	return upstream ? (
+		<BranchName name={describeChanges(upstream)} className='text-current' />
+	) : (
+		<>
+			<LocalizedText text={translateVisible('your changes')} />
+		</>
+	);
 }

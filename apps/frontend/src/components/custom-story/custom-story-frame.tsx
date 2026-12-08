@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { hasModifier, replayKeydown, snapshotKeydown } from '@nao/shared/keyboard-shortcut';
 import {
 	EMPTY_STORY_STATE_SNAPSHOT,
@@ -110,6 +111,7 @@ export function CustomStoryFrame({
 	persistState = true,
 	className,
 }: CustomStoryFrameProps) {
+	const { t: translateVisible } = useLocale();
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const loadCountRef = useRef(0);
 	const isFrameReadyRef = useRef(false);
@@ -511,7 +513,7 @@ export function CustomStoryFrame({
 			)}
 			<iframe
 				ref={iframeRef}
-				aria-label='Custom story'
+				aria-label={translateVisible('Custom story')}
 				sandbox='allow-scripts'
 				allowFullScreen
 				referrerPolicy='no-referrer'

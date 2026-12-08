@@ -1,4 +1,4 @@
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 
 interface LocaleSwitcherProps {
 	className?: string;
@@ -21,7 +21,9 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
 				.join(' ')}
 		>
 			<option value='zh-CN'>简体中文</option>
-			<option value='en-US'>English</option>
+			<option value='en-US'>
+				<LocalizedText text={t('English')} />
+			</option>
 		</select>
 	);
 }

@@ -123,7 +123,9 @@ export function ChatInputModelSelect({
 				className='flex min-w-0 items-center gap-1.5 text-sm text-amber-500 hover:text-amber-600 dark:text-amber-400 dark:hover:text-amber-300 transition-colors'
 			>
 				<TriangleAlert className='size-3.5 shrink-0' />
-				<span className='truncate'><LocalizedText text='Configure a model' /></span>
+				<span className='truncate'>
+					<LocalizedText text={t('Configure a model')} />
+				</span>
 			</Link>
 		);
 	}
@@ -242,7 +244,7 @@ export function ChatInputModelSelect({
 						<SelectSeparator />
 						<SelectItem value={MANAGE_MODELS_VALUE} className='text-muted-foreground'>
 							<Settings className='size-4' />
-							<LocalizedText text='Manage models' />
+							<LocalizedText text={t('Manage models')} />
 						</SelectItem>
 					</>
 				)}
@@ -271,7 +273,7 @@ function ExampleModel() {
 				<SelectSeparator />
 				<SelectItem value={PROJECT_SETUP_VALUE} disabled className='text-muted-foreground'>
 					<Settings className='size-4' />
-					<LocalizedText text='Set up a project to switch models' />
+					<LocalizedText text={t('Set up a project to switch models')} />
 				</SelectItem>
 			</SelectContent>
 		</Select>

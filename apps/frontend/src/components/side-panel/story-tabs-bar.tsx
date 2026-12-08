@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { getStoryBlockDragOrigin, hasStoryBlockDrag, STORY_TAB_DRAG_TYPE } from './story-editor-drag-context';
@@ -41,6 +42,7 @@ export function StoryTabsBar({
 	containerClassName,
 	contentClassName,
 }: StoryTabsBarProps) {
+	const { t: translateVisible } = useLocale();
 	const [editingIndex, setEditingIndex] = useState<number | null>(null);
 	const [editingTitle, setEditingTitle] = useState('');
 	const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
@@ -243,15 +245,21 @@ export function StoryTabsBar({
 										</DialogTrigger>
 										<DialogContent>
 											<DialogHeader>
-												<DialogTitle>Delete this tab?</DialogTitle>
+												<DialogTitle>
+													<LocalizedText text={translateVisible('Delete this tab?')} />
+												</DialogTitle>
 											</DialogHeader>
 											<p className='text-sm text-muted-foreground'>
-												The tab and all of its content will be removed.
+												<LocalizedText
+													text={translateVisible(
+														'The tab and all of its content will be removed.',
+													)}
+												/>
 											</p>
 											<div className='flex justify-end gap-2'>
 												<DialogClose asChild>
 													<Button variant='outline' className='rounded-full border'>
-														Cancel
+														<LocalizedText text={translateVisible('Cancel')} />
 													</Button>
 												</DialogClose>
 												<DialogClose asChild>
@@ -260,7 +268,7 @@ export function StoryTabsBar({
 														className='rounded-full'
 														onClick={() => editable.onDelete(index)}
 													>
-														Delete
+														<LocalizedText text={translateVisible('Delete')} />
 													</Button>
 												</DialogClose>
 											</div>
@@ -279,7 +287,7 @@ export function StoryTabsBar({
 				{(editable || showAddTab) && (
 					<button
 						type='button'
-						aria-label='Add tab'
+						aria-label={translateVisible('Add tab')}
 						aria-hidden={editable ? undefined : true}
 						tabIndex={editable ? undefined : -1}
 						onClick={editable?.onAdd}

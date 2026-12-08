@@ -25,8 +25,8 @@ export function ChatsReplaySearchBar({ value, onChange }: ChatsReplaySearchBarPr
 		<SearchBar
 			value={draft}
 			onChange={setDraft}
-			placeholder={t("Search conversations...")}
-			ariaLabel='Search conversations'
+			placeholder={t('Search conversations...')}
+			ariaLabel={t('Search conversations')}
 			className='sm:w-72'
 		/>
 	);

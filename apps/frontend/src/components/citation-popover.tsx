@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { memo, useCallback, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight } from 'lucide-react';
@@ -73,6 +74,7 @@ export const CitationPopover = memo(
 
 const PopoverContent = memo(
 	({ data, topOffset, onExpand }: { data: CitationPayload; topOffset: number; onExpand: () => void }) => {
+		const { t: translateVisible } = useLocale();
 		return (
 			<div className='absolute left-full z-50 pl-2' style={{ top: topOffset }} data-overflows-chat-group>
 				<div
@@ -84,7 +86,9 @@ const PopoverContent = memo(
 				>
 					<div className='space-y-3'>
 						<div className='flex items-center justify-between'>
-							<span className='font-medium text-muted-foreground'>SQL Query</span>
+							<span className='font-medium text-muted-foreground'>
+								<LocalizedText text={translateVisible('SQL Query')} />
+							</span>
 							<button
 								type='button'
 								onClick={onExpand}
@@ -95,17 +99,17 @@ const PopoverContent = memo(
 						</div>
 						<details className='rounded bg-muted text-[11px]'>
 							<summary className='cursor-pointer select-none px-2 py-1.5 font-medium text-muted-foreground hover:text-foreground'>
-								Show query
+								<LocalizedText text={translateVisible('Show query')} />
 							</summary>
 							<pre className='overflow-auto px-2 pb-2 font-mono whitespace-pre-wrap'>
 								{data.sql_query}
 							</pre>
 						</details>
-						<CitationSection title='Database Origin'>
+						<CitationSection title={translateVisible('Database Origin')}>
 							<p className='font-mono'>{data.database_id}</p>
 						</CitationSection>
 						{data.tables.length > 0 && (
-							<CitationSection title='Main Tables'>
+							<CitationSection title={translateVisible('Main Tables')}>
 								<ul className='list-disc list-inside space-y-0.5 font-mono'>
 									{data.tables.map((table) => (
 										<li key={table.name}>{table.name}</li>
@@ -114,7 +118,7 @@ const PopoverContent = memo(
 							</CitationSection>
 						)}
 
-						<CitationSection title='Column Lineage'>
+						<CitationSection title={translateVisible('Column Lineage')}>
 							<LineageTree node={data.column_lineage} depth={0} />
 						</CitationSection>
 					</div>
@@ -125,23 +129,26 @@ const PopoverContent = memo(
 );
 
 function CitationSidePanel({ data }: { data: CitationPayload }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex h-full min-h-0 flex-col bg-background'>
-			<SidePanelHeader title='Citation' label='Column lineage' />
+			<SidePanelHeader title={translateVisible('Citation')} label={translateVisible('Column lineage')} />
 			<div className='flex-1 space-y-4 overflow-y-auto p-4'>
-				<CitationSection title='SQL Query'>
+				<CitationSection title={translateVisible('SQL Query')}>
 					<pre className='overflow-x-auto rounded bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap'>
 						{formatSQL(data.sql_query)}
 					</pre>
 				</CitationSection>
 
 				<div>
-					<p className='font-medium text-muted-foreground'>Database origin</p>
+					<p className='font-medium text-muted-foreground'>
+						<LocalizedText text={translateVisible('Database origin')} />
+					</p>
 					<p className='font-mono'>{data.database_id}</p>
 				</div>
 
 				{data.tables.length > 0 && (
-					<CitationSection title='Tables'>
+					<CitationSection title={translateVisible('Tables')}>
 						<div className='flex flex-wrap gap-1.5'>
 							{data.tables.map((table) => (
 								<span key={table.name} className='rounded bg-muted px-1.5 py-0.5 font-mono text-xs'>
@@ -152,7 +159,7 @@ function CitationSidePanel({ data }: { data: CitationPayload }) {
 					</CitationSection>
 				)}
 
-				<CitationSection title='Column Lineage'>
+				<CitationSection title={translateVisible('Column Lineage')}>
 					<LineageTree node={data.column_lineage} depth={0} />
 				</CitationSection>
 			</div>

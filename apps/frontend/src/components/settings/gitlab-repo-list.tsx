@@ -22,8 +22,8 @@ export function GitlabRepoList(props: GitlabRepoListProps) {
 	return (
 		<RepoList<GitlabProject>
 			{...props}
-			searchPlaceholder={t("Search projects...")}
-			resourceNounPlural='projects'
+			searchPlaceholder={t('Search projects...')}
+			resourceNounPlural={t('projects')}
 			useItems={({ page, search }) => {
 				const projects = useQuery({
 					...trpc.gitlab.listProjects.queryOptions({ page, search }),

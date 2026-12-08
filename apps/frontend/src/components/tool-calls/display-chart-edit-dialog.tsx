@@ -752,7 +752,7 @@ function ChartConfigEditForm({
 								<AxisFields
 									name='Left label'
 									showRange={supportsYAxisRange}
-									labelPlaceholder='Label (optional)'
+									labelPlaceholder={t('Label (optional)')}
 									labelValue={draft.y_axis_label ?? ''}
 									onLabelChange={(value) =>
 										setDraft((prev) => ({ ...prev, y_axis_label: value || undefined }))
@@ -769,7 +769,7 @@ function ChartConfigEditForm({
 								<AxisFields
 									name='Right label'
 									showRange={supportsYAxisRange}
-									labelPlaceholder='Label (optional)'
+									labelPlaceholder={t('Label (optional)')}
 									labelValue={draft.y_axis_right_label ?? ''}
 									onLabelChange={(value) =>
 										setDraft((prev) => ({
@@ -794,7 +794,7 @@ function ChartConfigEditForm({
 								<AxisFields
 									name='Label'
 									showRange={supportsYAxisRange}
-									labelPlaceholder='Label (optional)'
+									labelPlaceholder={t('Label (optional)')}
 									labelValue={draft.y_axis_label ?? ''}
 									onLabelChange={(value) =>
 										setDraft((prev) => ({ ...prev, y_axis_label: value || undefined }))
@@ -928,6 +928,7 @@ export function DisplayChartEditDialog({
 	data,
 	sourceQuery,
 }: DisplayChartEditDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const { setMessages } = useAgentContext();
 	const getMessages = useAgentMessagesGetter();
@@ -960,7 +961,7 @@ export function DisplayChartEditDialog({
 			data={data}
 			onSave={handleSave}
 			isSaving={updateMutation.isPending}
-			description='Tweak the chart parameters. Changes are saved to the chat.'
+			description={translateVisible('Tweak the chart parameters. Changes are saved to the chat.')}
 			sourceQuery={sourceQuery}
 		/>
 	);

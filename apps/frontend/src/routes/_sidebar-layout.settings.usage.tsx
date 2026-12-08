@@ -262,7 +262,7 @@ function UsageOverview({
 							<div className='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[1fr_3fr_3fr] gap-2'>
 								<div className='lg:col-span-2 xl:col-span-1'>
 									<UsageChartCard
-										title={t("Messages")}
+										title={t('Messages')}
 										isLoading={periodState.isLoading || totalUsage.isLoading}
 										isFetching={totalUsage.isFetching}
 										isError={totalUsage.isError}
@@ -271,7 +271,7 @@ function UsageOverview({
 										series={[
 											{
 												data_key: 'totalMessages',
-													label: t('Total messages'),
+												label: t('Total messages'),
 												color: 'var(--chart-1)',
 											},
 											...(canViewAllUsage
@@ -288,7 +288,7 @@ function UsageOverview({
 								</div>
 
 								<UsageChartCard
-									title={t("Messages")}
+									title={t('Messages')}
 									isLoading={periodState.isLoading || chartQuery.isLoading}
 									isFetching={chartQuery.isFetching}
 									isError={chartQuery.isError}
@@ -302,7 +302,10 @@ function UsageOverview({
 												: t('Number of messages by source')}
 										</span>
 									}
-									series={messagesChart.series.map((series) => ({ ...series, label: t(series.label) }))}
+									series={messagesChart.series.map((series) => ({
+										...series,
+										label: t(series.label),
+									}))}
 									showLegend={messagesChart.showLegend}
 								/>
 
@@ -350,7 +353,9 @@ function UsageOverview({
 								isReplayExpanded && 'pt-4 md:pt-8',
 							)}
 						>
-							<h2 className='text-sm font-semibold'><LocalizedText text={"Chats replay"} /></h2>
+							<h2 className='text-sm font-semibold'>
+								<LocalizedText text={t('Chats replay')} />
+							</h2>
 							<div className='flex flex-wrap items-center gap-2'>
 								<ChatsReplaySearchBar
 									value={search}

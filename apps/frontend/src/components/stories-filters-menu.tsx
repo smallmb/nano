@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Activity, Archive, ChevronDown, Globe, ListFilter, ShieldCheck, Star } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { StoriesFilters, StoriesFormatFilter, StoriesOwnerFilter } from '@/lib/stories-page';
@@ -57,6 +58,7 @@ export function StoriesFiltersMenu({
 	onShowArchivedChange,
 	hasBoardFiles = false,
 }: FiltersProps) {
+	const { t: translateVisible } = useLocale();
 	const activeCount = countActiveFilters(filters) + Number(showArchived);
 	const formatOptions = FORMAT_OPTIONS.filter((option) => option.value !== BOARD_FILE_TYPE || hasBoardFiles);
 
@@ -70,7 +72,7 @@ export function StoriesFiltersMenu({
 			<DropdownMenuTrigger asChild>
 				<Button variant='ghost' className={cn(TOOLBAR_BUTTON_CLASS, activeCount > 0 && 'bg-accent')}>
 					<ListFilter />
-					Filters
+					<LocalizedText text={translateVisible('Filters')} />
 					{activeCount > 0 && (
 						<span className='rounded-full bg-foreground px-1.5 text-[10px] font-medium leading-4 text-background tabular-nums'>
 							{activeCount}
@@ -80,7 +82,9 @@ export function StoriesFiltersMenu({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' className='w-56'>
-				<DropdownMenuLabel>Show only</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Show only')} />
+				</DropdownMenuLabel>
 				{TOGGLE_FILTERS.map(({ key, label, icon: Icon }) => (
 					<DropdownMenuCheckboxItem
 						key={key}
@@ -98,10 +102,12 @@ export function StoriesFiltersMenu({
 					onSelect={(event) => event.preventDefault()}
 				>
 					<Archive />
-					Archived
+					<LocalizedText text={translateVisible('Archived')} />
 				</DropdownMenuCheckboxItem>
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>Type</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Type')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={filters.format}
 					onValueChange={(format) => onFiltersChange({ ...filters, format: format as StoriesFormatFilter })}
@@ -118,7 +124,9 @@ export function StoriesFiltersMenu({
 					))}
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>Created by</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Created by')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={filters.owner}
 					onValueChange={(owner) => onFiltersChange({ ...filters, owner: owner as StoriesOwnerFilter })}
@@ -138,7 +146,7 @@ export function StoriesFiltersMenu({
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onSelect={clearAll} className='py-1 text-sm font-normal'>
-							Clear all filters
+							<LocalizedText text={translateVisible('Clear all filters')} />
 						</DropdownMenuItem>
 					</>
 				)}
@@ -148,6 +156,7 @@ export function StoriesFiltersMenu({
 }
 
 export function StoriesActiveFilters({ filters, onFiltersChange, showArchived, onShowArchivedChange }: FiltersProps) {
+	const { t: translateVisible } = useLocale();
 	const activeCount = countActiveFilters(filters) + Number(showArchived);
 
 	if (activeCount === 0) {
@@ -165,7 +174,9 @@ export function StoriesActiveFilters({ filters, onFiltersChange, showArchived, o
 
 	return (
 		<div className='flex flex-wrap items-center gap-2'>
-			{showArchived && <FilterChip label='Archived' onRemove={() => onShowArchivedChange(false)} />}
+			{showArchived && (
+				<FilterChip label={translateVisible('Archived')} onRemove={() => onShowArchivedChange(false)} />
+			)}
 			{TOGGLE_FILTERS.filter(({ key }) => filters[key]).map(({ key, label }) => (
 				<FilterChip key={key} label={label} onRemove={() => onFiltersChange({ ...filters, [key]: false })} />
 			))}
@@ -181,7 +192,7 @@ export function StoriesActiveFilters({ filters, onFiltersChange, showArchived, o
 					onClick={clearAll}
 					className='text-xs text-muted-foreground hover:text-foreground cursor-pointer'
 				>
-					Clear all
+					<LocalizedText text={translateVisible('Clear all')} />
 				</button>
 			)}
 		</div>

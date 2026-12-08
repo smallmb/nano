@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { storyThemeMode } from '@nao/shared/story-theme';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
@@ -158,9 +159,11 @@ function appendDrawTarget(container: HTMLElement): HTMLDivElement {
 }
 
 function PluginChartError({ error }: { error: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='nao-block__state nao-block__state--error' role='alert'>
-			Could not render custom chart: {error}
+			<LocalizedText text={translateVisible('Could not render custom chart: ')} />
+			{error}
 		</div>
 	);
 }

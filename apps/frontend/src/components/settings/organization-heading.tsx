@@ -58,7 +58,11 @@ export function OrganizationHeading({ organization, organizations, canEdit }: Or
 						<PopoverTrigger asChild>
 							<button
 								type='button'
-								aria-label={formatLocaleText(translateSettingsTemplate, "Switch organization. Current organization: {0}", [organization.name])}
+								aria-label={formatLocaleText(
+									translateSettingsTemplate,
+									'Switch organization. Current organization: {0}',
+									[organization.name],
+								)}
 								aria-expanded={open}
 								className='flex h-8 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-lg font-semibold text-foreground transition-colors hover:bg-accent'
 							>
@@ -69,9 +73,11 @@ export function OrganizationHeading({ organization, organizations, canEdit }: Or
 					</h1>
 					<PopoverContent align='start' className='w-64 p-0'>
 						<Command loop>
-							{organizations.length > 5 && <CommandInput placeholder={t("Search organizations...")} />}
+							{organizations.length > 5 && <CommandInput placeholder={t('Search organizations...')} />}
 							<CommandList className='max-h-72'>
-								<CommandEmpty><LocalizedText text={"No organizations found."} /></CommandEmpty>
+								<CommandEmpty>
+									<LocalizedText text={t('No organizations found.')} />
+								</CommandEmpty>
 								<CommandGroup>
 									{organizations.map((option) => (
 										<CommandItem

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { sanitizeConditionalFormats } from '@nao/shared/conditional-formatting';
 import { Pencil } from 'lucide-react';
 import { memo, useState } from 'react';
@@ -20,6 +21,7 @@ export const StoryTableEmbed = memo(function StoryTableEmbed({
 	dragHandle?: React.ReactNode;
 	dragHandlePlacement?: 'leading' | 'trailing';
 }) {
+	const { t: translateVisible } = useLocale();
 	const embedData = useStoryEmbedData();
 	const embedSourceData = embedData?.[table.queryId];
 	const { sourceData: agentSourceData } = useSourceQuery(embedSourceData ? undefined : table.queryId);
@@ -28,7 +30,8 @@ export const StoryTableEmbed = memo(function StoryTableEmbed({
 	if (!sourceData?.data || !Array.isArray(sourceData.data)) {
 		return (
 			<StoryEmbedFallback dragHandle={dragHandle} dragHandlePlacement={dragHandlePlacement}>
-				Table data unavailable (query: {table.queryId})
+				<LocalizedText text={translateVisible('Table data unavailable (query: ')} />
+				{table.queryId})
 			</StoryEmbedFallback>
 		);
 	}
@@ -67,6 +70,7 @@ export function StoryTableEditControls({
 	data: Record<string, unknown>[];
 	columns: string[];
 }) {
+	const { t: translateVisible } = useLocale();
 	const edit = useStoryTableEdit();
 	const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -84,7 +88,7 @@ export function StoryTableEditControls({
 				size='icon-xs'
 				className='hover:rounded-full hover:bg-accent/70'
 				onClick={() => setIsEditOpen(true)}
-				title='Edit formatting'
+				title={translateVisible('Edit formatting')}
 			>
 				<Pencil className='size-3 text-muted-foreground/70' />
 			</Button>
@@ -102,7 +106,9 @@ export function StoryTableEditControls({
 					})
 				}
 				isSaving={edit.isSaving}
-				description='Apply conditional formatting to columns. Changes are saved to the story as a new version.'
+				description={translateVisible(
+					'Apply conditional formatting to columns. Changes are saved to the story as a new version.',
+				)}
 			/>
 		</>
 	);

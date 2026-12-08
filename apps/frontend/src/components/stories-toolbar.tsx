@@ -1,3 +1,4 @@
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { LayoutGrid, List, ListChecks, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { StoryPanelDisplayMode } from '@nao/shared/types';
@@ -43,6 +44,7 @@ export function StoriesToolbar({
 	onToggleSelection: () => void;
 	className?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isViewer } = usePermissions();
 	const filterProps = { filters, onFiltersChange, showArchived, onShowArchivedChange };
 
@@ -53,7 +55,7 @@ export function StoriesToolbar({
 					value={searchQuery}
 					onChange={onSearchChange}
 					placeholder={searchPlaceholder}
-					ariaLabel='Search stories'
+					ariaLabel={translateVisible('Search stories')}
 					size='lg'
 					focusShortcutKey='/'
 					className='basis-full sm:basis-0 sm:flex-1'
@@ -69,10 +71,11 @@ export function StoriesToolbar({
 }
 
 function SelectionToggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Button variant='ghost' onClick={onToggle} className={cn(TOOLBAR_BUTTON_CLASS, active && 'bg-accent')}>
 			{active ? <X /> : <ListChecks />}
-			{active ? 'Cancel' : 'Select'}
+			<LocalizedText text={translateVisible(active ? 'Cancel' : 'Select')} />
 		</Button>
 	);
 }
@@ -84,16 +87,17 @@ function DisplayModeToggle({
 	value: StoryPanelDisplayMode;
 	onChange: (value: StoryPanelDisplayMode) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex h-9 items-center gap-0.5 rounded-full border p-0.5'>
 			<DisplayModeButton
-				label='Grid view'
+				label={translateVisible('Grid view')}
 				active={value === 'grid'}
 				onClick={() => onChange('grid')}
 				icon={<LayoutGrid />}
 			/>
 			<DisplayModeButton
-				label='List view'
+				label={translateVisible('List view')}
 				active={value === 'lines'}
 				onClick={() => onChange('lines')}
 				icon={<List />}

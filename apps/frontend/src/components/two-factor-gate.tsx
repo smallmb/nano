@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ import { trpc } from '@/main';
 
 /** Replaces the app until a member whose organization requires two-factor authentication has set it up. */
 export function TwoFactorGate({ children }: { children: React.ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const session = useSession();
 	const { data: status } = useQuery(
@@ -33,13 +35,19 @@ export function TwoFactorGate({ children }: { children: React.ReactNode }) {
 	return (
 		<div className='flex flex-1 flex-col items-center justify-center gap-4 bg-background p-6 text-center'>
 			<ShieldCheck className='size-10 text-primary' />
-			<h1 className='text-lg font-semibold text-foreground'>Set up two-factor authentication</h1>
+			<h1 className='text-lg font-semibold text-foreground'>
+				<LocalizedText text={translateVisible('Set up two-factor authentication')} />
+			</h1>
 			<p className='max-w-sm text-sm text-muted-foreground'>
-				Your organization requires a second step after your password. Set it up to keep using the app.
+				<LocalizedText
+					text={translateVisible(
+						'Your organization requires a second step after your password. Set it up to keep using the app.',
+					)}
+				/>
 			</p>
 			<div className='flex gap-2'>
 				<Button variant='outline' className='rounded-full' onClick={handleSignOut}>
-					Sign out
+					<LocalizedText text={translateVisible('Sign out')} />
 				</Button>
 				<Button
 					className='rounded-full'
@@ -47,7 +55,7 @@ export function TwoFactorGate({ children }: { children: React.ReactNode }) {
 						setIsSettingUp(true);
 					}}
 				>
-					Set up
+					<LocalizedText text={translateVisible('Set up')} />
 				</Button>
 			</div>
 			{isSettingUp && (

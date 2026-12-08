@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -24,6 +25,7 @@ interface TwoFactorChallengeProps {
 }
 
 export function TwoFactorChallenge({ method, onVerified, onCancel }: TwoFactorChallengeProps) {
+	const { t: translateVisible } = useLocale();
 	const [mode, setMode] = useState<ChallengeMode>(method);
 	const [code, setCode] = useState('');
 	const [trustDevice, setTrustDevice] = useState(false);
@@ -72,7 +74,7 @@ export function TwoFactorChallenge({ method, onVerified, onCancel }: TwoFactorCh
 						setTrustDevice(checked === true);
 					}}
 				/>
-				Trust this device for 30 days
+				<LocalizedText text={translateVisible('Trust this device for 30 days')} />
 			</label>
 			{error && <p className='text-center text-sm text-red-500'>{error.message}</p>}
 			<Button
@@ -82,7 +84,7 @@ export function TwoFactorChallenge({ method, onVerified, onCancel }: TwoFactorCh
 				disabled={!code.trim()}
 				isLoading={verify.isPending}
 			>
-				Verify
+				<LocalizedText text={translateVisible('Verify')} />
 			</Button>
 			<div className='flex flex-col items-center gap-2 text-xs font-medium'>
 				{mode === 'email' && (
@@ -94,14 +96,16 @@ export function TwoFactorChallenge({ method, onVerified, onCancel }: TwoFactorCh
 							sendEmailCode.mutate();
 						}}
 					>
-						Send a new code
+						<LocalizedText text={translateVisible('Send a new code')} />
 					</button>
 				)}
 				<button type='button' className={LINK_CLASS} onClick={switchMode}>
-					{mode === 'backup' ? 'Use a verification code' : 'Use a backup code'}
+					<LocalizedText
+						text={translateVisible(mode === 'backup' ? 'Use a verification code' : 'Use a backup code')}
+					/>
 				</button>
 				<button type='button' className={`${LINK_CLASS} text-muted-foreground`} onClick={onCancel}>
-					Back to log in
+					<LocalizedText text={translateVisible('Back to log in')} />
 				</button>
 			</div>
 		</form>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { AlertTriangle, Loader2, Play, Plus, Save, Trash2 } from 'lucide-react';
@@ -74,6 +75,7 @@ export function SemanticQuerySidePanelContent({ sourceQuery, editable = false }:
  * semantic layer, so a run also picks up any change made to the metrics since the query was saved.
  */
 export function SemanticQueryEditor({ sourceQuery, editable = false, onOutputChange }: SemanticQueryEditorProps) {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	const publishSavedQuery = usePublishSavedQuery();
 	const queryId = sourceQuery.output.id;
@@ -191,7 +193,11 @@ export function SemanticQueryEditor({ sourceQuery, editable = false, onOutputCha
 			{canEdit && (
 				<div className='flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2 select-none'>
 					<div className='text-xs text-muted-foreground'>
-						{isDirty ? 'Unsaved changes' : 'Edit the semantic query, then run or save'}
+						<LocalizedText
+							text={translateVisible(
+								isDirty ? 'Unsaved changes' : 'Edit the semantic query, then run or save',
+							)}
+						/>
 					</div>
 					<div className='flex items-center gap-2'>
 						<Button
@@ -207,7 +213,9 @@ export function SemanticQueryEditor({ sourceQuery, editable = false, onOutputCha
 							) : (
 								<Play className='size-3.5' />
 							)}
-							<span>Run</span>
+							<span>
+								<LocalizedText text={translateVisible('Run')} />
+							</span>
 							<kbd className='text-[10px] opacity-60 font-sans'>⌘↵</kbd>
 						</Button>
 						<Button
@@ -222,7 +230,9 @@ export function SemanticQueryEditor({ sourceQuery, editable = false, onOutputCha
 							) : (
 								<Save className='size-3.5' />
 							)}
-							<span>Save & run</span>
+							<span>
+								<LocalizedText text={translateVisible('Save & run')} />
+							</span>
 							<kbd className='text-[10px] opacity-60 font-sans'>⌘S</kbd>
 						</Button>
 					</div>
@@ -282,12 +292,18 @@ export function SemanticQueryEditor({ sourceQuery, editable = false, onOutputCha
 }
 
 function SemanticQueryFreshnessNotice({ freshness }: { freshness: SemanticQueryFreshness }) {
+	const { t: translateVisible } = useLocale();
 	const description = describeSemanticQueryFreshness(freshness);
 	if (freshness.status === 'outdated') {
 		return (
 			<div className='flex shrink-0 items-start gap-1.5 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200'>
 				<AlertTriangle className='mt-px size-3.5 shrink-0' />
-				<span>{description} Save & run to refresh its results with the current definitions.</span>
+				<span>
+					{description}{' '}
+					<LocalizedText
+						text={translateVisible(' Save & run to refresh its results with the current definitions.')}
+					/>
+				</span>
 			</div>
 		);
 	}
@@ -296,7 +312,7 @@ function SemanticQueryFreshnessNotice({ freshness }: { freshness: SemanticQueryF
 			<div className='flex shrink-0 items-start gap-1.5 border-b bg-destructive/10 px-4 py-2 text-xs text-destructive'>
 				<AlertTriangle className='mt-px size-3.5 shrink-0' />
 				<span>
-					{description} Update its metrics or dimensions.
+					{description} <LocalizedText text={translateVisible(' Update its metrics or dimensions.')} />
 					<span className='mt-0.5 block font-mono opacity-80'>{freshness.message}</span>
 				</span>
 			</div>
@@ -315,6 +331,7 @@ interface SemanticQueryFormProps {
 type RowCompletions = (rowIndex: number, value: string, cursor: number) => CompletionOptions;
 
 function SemanticQueryForm({ draft, onChange, readOnly, catalog }: SemanticQueryFormProps) {
+	const { t: translateVisible } = useLocale();
 	const update = (patch: Partial<SemanticQueryDraft>) => onChange({ ...draft, ...patch });
 	const isLimitInvalid = hasInvalidLimit(draft);
 	const completionsFor = (field: SemanticQueryListField): RowCompletions | undefined => {
@@ -329,61 +346,61 @@ function SemanticQueryForm({ draft, onChange, readOnly, catalog }: SemanticQuery
 		<div className='@container flex flex-col gap-5 p-4'>
 			<div className='grid gap-5 @2xl:grid-cols-2'>
 				<ValueListField
-					label='Metrics'
+					label={translateVisible('Metrics')}
 					values={draft.metrics}
 					onChange={(metrics) => update({ metrics })}
 					getCompletions={completionsFor('metrics')}
 					placeholder='revenue'
-					addLabel='Add metric'
+					addLabel={translateVisible('Add metric')}
 					readOnly={readOnly}
 					required
 				/>
 				<ValueListField
-					label='Group by'
+					label={translateVisible('Group by')}
 					values={draft.group_by}
 					onChange={(group_by) => update({ group_by })}
 					getCompletions={completionsFor('group_by')}
 					placeholder='metric_time__month'
-					addLabel='Add dimension'
+					addLabel={translateVisible('Add dimension')}
 					readOnly={readOnly}
 				/>
 				<ValueListField
-					label='Where'
+					label={translateVisible('Where')}
 					values={draft.where}
 					onChange={(where) => update({ where })}
 					getCompletions={completionsFor('where')}
 					placeholder="{{ Dimension('customer__region') }} = 'EMEA'"
-					addLabel='Add filter'
+					addLabel={translateVisible('Add filter')}
 					readOnly={readOnly}
 				/>
 				<ValueListField
-					label='Order by'
+					label={translateVisible('Order by')}
 					values={draft.order_by}
 					onChange={(order_by) => update({ order_by })}
 					getCompletions={completionsFor('order_by')}
 					placeholder='-revenue'
-					addLabel='Add sort'
+					addLabel={translateVisible('Add sort')}
 					readOnly={readOnly}
 				/>
 			</div>
 			<div className='grid grid-cols-3 gap-3'>
 				<TextField
-					label='Limit'
+					label={translateVisible('Limit')}
 					value={draft.limit}
 					onChange={(limit) => update({ limit })}
-					placeholder='No limit'
+					placeholder={translateVisible('No limit')}
 					readOnly={readOnly}
 					error={isLimitInvalid ? 'Use a positive whole number.' : undefined}
 				/>
 				<TextField
-					label='From'
+					label={translateVisible('From')}
 					value={draft.start_time}
 					onChange={(start_time) => update({ start_time })}
 					placeholder='YYYY-MM-DD'
 					readOnly={readOnly}
 				/>
 				<TextField
-					label='To'
+					label={translateVisible('To')}
 					value={draft.end_time}
 					onChange={(end_time) => update({ end_time })}
 					placeholder='YYYY-MM-DD'
@@ -415,6 +432,7 @@ function ValueListField({
 	readOnly,
 	required,
 }: ValueListFieldProps) {
+	const { t: translateVisible } = useLocale();
 	const [addedRow, setAddedRow] = useState<number | null>(null);
 	const isMissing = required && nonEmptyValues(values).length === 0;
 
@@ -465,8 +483,16 @@ function ValueListField({
 					)}
 				</div>
 			))}
-			{values.length === 0 && <span className='text-xs text-muted-foreground'>None</span>}
-			{isMissing && !readOnly && <span className='text-xs text-destructive'>Add at least one metric.</span>}
+			{values.length === 0 && (
+				<span className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('None')} />
+				</span>
+			)}
+			{isMissing && !readOnly && (
+				<span className='text-xs text-destructive'>
+					<LocalizedText text={translateVisible('Add at least one metric.')} />
+				</span>
+			)}
 		</div>
 	);
 }

@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/form-fields';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 
 interface WarehouseCredentialsFormProps {
 	provider: SqlProvider;
@@ -89,24 +89,24 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='gcpProjectId'
-								label='GCP Project ID'
-								placeholder='Enter your GCP project ID'
+								label={t('GCP Project ID')}
+								placeholder={t('Enter your GCP project ID')}
 								required={true}
 							/>
 							<TextField
 								form={form}
 								name='datasetId'
-								label='Dataset ID'
-								hint='(optional)'
-								placeholder='Enter your dataset ID'
+								label={t('Dataset ID')}
+								hint={t('(optional)')}
+								placeholder={t('Enter your dataset ID')}
 								required={false}
 							/>
 							<div className='sm:col-span-2 [&_textarea]:max-h-40 [&_textarea]:field-sizing-fixed [&_textarea]:overflow-y-auto [&_textarea]:font-sans [&_textarea]:text-sm'>
 								<TextareaField
 									form={form}
 									name='serviceAccountJson'
-									label='Service Account JSON'
-									placeholder='Enter your service account JSON'
+									label={t('Service Account JSON')}
+									placeholder={t('Enter your service account JSON')}
 									required={!allowStoredSecrets}
 									preserveExistingSecret={allowStoredSecrets}
 									rows={6}
@@ -115,9 +115,9 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='location'
-								label='Location'
-								hint='(optional)'
-								placeholder='Enter your location'
+								label={t('Location')}
+								hint={t('(optional)')}
+								placeholder={t('Enter your location')}
 								required={false}
 							/>
 						</>
@@ -126,8 +126,8 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='serverHostname'
-							label='Server Hostname'
-							placeholder='Enter your server hostname'
+							label={t('Server Hostname')}
+							placeholder={t('Enter your server hostname')}
 							required={true}
 						/>
 					)}
@@ -135,8 +135,8 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='httpPath'
-							label='HTTP Path'
-							placeholder='Enter your HTTP path'
+							label={t('HTTP Path')}
+							placeholder={t('Enter your HTTP path')}
 							required={true}
 						/>
 					)}
@@ -144,8 +144,8 @@ export function WarehouseCredentialsForm({
 						<PasswordField
 							form={form}
 							name='accessToken'
-							label='Access Token'
-							placeholder='Enter your access token'
+							label={t('Access Token')}
+							placeholder={t('Enter your access token')}
 							required={!allowStoredSecrets}
 							preserveExistingSecret={allowStoredSecrets}
 						/>
@@ -154,19 +154,19 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='catalog'
-							label='Catalog'
-							placeholder='Enter your catalog'
+							label={t('Catalog')}
+							placeholder={t('Enter your catalog')}
 							required={provider === 'trino'}
 						/>
 					)}
 					{hasField('host') && (
-						<TextField form={form} name='host' label='Host' placeholder='localhost' required={true} />
+						<TextField form={form} name='host' label={t('Host')} placeholder='localhost' required={true} />
 					)}
 					{hasField('port') && (
 						<TextField
 							form={form}
 							name='port'
-							label='Port'
+							label={t('Port')}
 							type='number'
 							placeholder={String(settings.defaultPort)}
 							required={true}
@@ -194,8 +194,12 @@ export function WarehouseCredentialsForm({
 											<SelectValue />
 										</SelectTrigger>
 										<SelectContent>
-											<SelectItem value='http'>HTTP</SelectItem>
-											<SelectItem value='https'>HTTPS</SelectItem>
+											<SelectItem value='http'>
+												<LocalizedText text={t('HTTP')} />
+											</SelectItem>
+											<SelectItem value='https'>
+												<LocalizedText text={t('HTTPS')} />
+											</SelectItem>
 										</SelectContent>
 									</Select>
 								</div>
@@ -235,8 +239,8 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='database'
-								label={provider === 'athena' ? 'Athena Database / Glue Schema' : 'Database Name'}
-								placeholder='Enter your database name'
+								label={t(provider === 'athena' ? 'Athena Database / Glue Schema' : 'Database Name')}
+								placeholder={t('Enter your database name')}
 								required={
 									provider !== 'athena' && provider !== 'motherduck' && provider !== 'starrocks'
 								}
@@ -246,8 +250,8 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='user'
-							label='Username'
-							placeholder='Enter your username'
+							label={t('Username')}
+							placeholder={t('Enter your username')}
 							required={true}
 						/>
 					)}
@@ -255,8 +259,8 @@ export function WarehouseCredentialsForm({
 						<PasswordField
 							form={form}
 							name='password'
-							label='Password'
-							placeholder='Enter your password'
+							label={t('Password')}
+							placeholder={t('Enter your password')}
 							required={
 								!allowStoredSecrets &&
 								provider !== 'clickhouse' &&
@@ -296,8 +300,8 @@ export function WarehouseCredentialsForm({
 											<PasswordField
 												form={form}
 												name='password'
-												label='Password'
-												placeholder='Enter your password'
+												label={t('Password')}
+												placeholder={t('Enter your password')}
 												required={!allowStoredSecrets}
 												preserveExistingSecret={allowStoredSecrets}
 											/>
@@ -307,16 +311,16 @@ export function WarehouseCredentialsForm({
 												<PasswordField
 													form={form}
 													name='privateKeyPassphrase'
-													label='Private Key Passphrase'
-													hint='(optional)'
-													placeholder='Enter your key passphrase'
+													label={t('Private Key Passphrase')}
+													hint={t('(optional)')}
+													placeholder={t('Enter your key passphrase')}
 													preserveExistingSecret={allowStoredSecrets}
 												/>
 												<div className='sm:col-span-2 [&_textarea]:max-h-40 [&_textarea]:field-sizing-fixed [&_textarea]:overflow-y-auto'>
 													<TextareaField
 														form={form}
 														name='privateKey'
-														label='Private Key'
+														label={t('Private Key')}
 														placeholder={
 															'-----BEGIN PRIVATE KEY-----\n…\n-----END PRIVATE KEY-----'
 														}
@@ -331,8 +335,8 @@ export function WarehouseCredentialsForm({
 											<PasswordField
 												form={form}
 												name='accessToken'
-												label='Programmatic Access Token'
-												placeholder='Enter your access token'
+												label={t('Programmatic Access Token')}
+												placeholder={t('Enter your access token')}
 												required={!allowStoredSecrets}
 												preserveExistingSecret={allowStoredSecrets}
 											/>
@@ -346,9 +350,9 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='role'
-							label='Role'
-							hint='(optional, uses default role)'
-							placeholder='Enter your Snowflake role'
+							label={t('Role')}
+							hint={t('(optional, uses default role)')}
+							placeholder={t('Enter your Snowflake role')}
 							required={false}
 						/>
 					)}
@@ -388,9 +392,9 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='schemaName'
-								label='Default Schema'
+								label={t('Default Schema')}
 								hint={settings.schemaHint}
-								placeholder='public'
+								placeholder={t('public')}
 							/>
 						))}
 					{(provider === 'redshift' ||
@@ -419,14 +423,14 @@ export function WarehouseCredentialsForm({
 											<TextField
 												form={form}
 												name='sshHost'
-												label='Bastion Host'
+												label={t('Bastion Host')}
 												placeholder='bastion.example.com'
 												required={true}
 											/>
 											<TextField
 												form={form}
 												name='sshPort'
-												label='Bastion Port'
+												label={t('Bastion Port')}
 												type='number'
 												placeholder='22'
 												required={true}
@@ -434,23 +438,23 @@ export function WarehouseCredentialsForm({
 											<TextField
 												form={form}
 												name='sshUsername'
-												label='SSH Username'
+												label={t('SSH Username')}
 												placeholder='nao'
 												required={true}
 											/>
 											<PasswordField
 												form={form}
 												name='sshPrivateKeyPassphrase'
-												label='Private Key Passphrase'
-												hint='(optional)'
-												placeholder='Enter your key passphrase'
+												label={t('Private Key Passphrase')}
+												hint={t('(optional)')}
+												placeholder={t('Enter your key passphrase')}
 												preserveExistingSecret={allowStoredSecrets}
 											/>
 											<div className='sm:col-span-2 [&_textarea]:max-h-40 [&_textarea]:field-sizing-fixed [&_textarea]:overflow-y-auto'>
 												<TextareaField
 													form={form}
 													name='sshPrivateKey'
-													label='SSH Private Key'
+													label={t('SSH Private Key')}
 													placeholder={
 														'-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----'
 													}
@@ -463,8 +467,8 @@ export function WarehouseCredentialsForm({
 												<TextField
 													form={form}
 													name='sshHostKey'
-													label='Bastion Host Key'
-													hint="The bastion's public SSH host key"
+													label={t('Bastion Host Key')}
+													hint={t("The bastion's public SSH host key")}
 													placeholder='bastion.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA…'
 													required={true}
 												/>
@@ -499,7 +503,9 @@ export function WarehouseCredentialsForm({
 												<SelectValue />
 											</SelectTrigger>
 											<SelectContent>
-												<SelectItem value='http'>HTTP</SelectItem>
+												<SelectItem value='http'>
+													<LocalizedText text={t('HTTP')} />
+												</SelectItem>
 												<SelectItem value='native'>{t('Native TCP')}</SelectItem>
 											</SelectContent>
 										</Select>
@@ -532,15 +538,15 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='warehouse'
-								label='Warehouse'
-								placeholder='Enter your warehouse name'
+								label={t('Warehouse')}
+								placeholder={t('Enter your warehouse name')}
 								required={false}
 							/>
 							<TextField
 								form={form}
 								name='accountId'
-								label='Account Identifier'
-								placeholder='Enter your account ID'
+								label={t('Account Identifier')}
+								placeholder={t('Enter your account ID')}
 								required={true}
 							/>
 						</>
@@ -550,23 +556,23 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='clientId'
-								label='Client ID'
-								placeholder='Enter your client ID'
+								label={t('Client ID')}
+								placeholder={t('Enter your client ID')}
 								required={true}
 							/>
 							<PasswordField
 								form={form}
 								name='clientSecret'
-								label='Client Secret'
-								placeholder='Enter your client secret'
+								label={t('Client Secret')}
+								placeholder={t('Enter your client secret')}
 								required={!allowStoredSecrets}
 								preserveExistingSecret={allowStoredSecrets}
 							/>
 							<TextField
 								form={form}
 								name='tenantId'
-								label='Tenant ID'
-								placeholder='Enter your tenant ID'
+								label={t('Tenant ID')}
+								placeholder={t('Enter your tenant ID')}
 								required={false}
 							/>
 						</>
@@ -575,8 +581,8 @@ export function WarehouseCredentialsForm({
 						<TextField
 							form={form}
 							name='driver'
-							label='Driver'
-							placeholder='Enter your driver'
+							label={t('Driver')}
+							placeholder={t('Enter your driver')}
 							required={false}
 						/>
 					)}
@@ -585,45 +591,45 @@ export function WarehouseCredentialsForm({
 							<TextField
 								form={form}
 								name='awsRegion'
-								label='AWS Region'
-								placeholder='Enter your AWS region'
+								label={t('AWS Region')}
+								placeholder={t('Enter your AWS region')}
 								required={true}
 							/>
 							<TextField
 								form={form}
 								name='s3StagingDirectory'
-								label='S3 Staging Directory'
-								placeholder='Enter your S3 staging directory'
+								label={t('S3 Staging Directory')}
+								placeholder={t('Enter your S3 staging directory')}
 								required={true}
 							/>
 							<TextField
 								form={form}
 								name='workgroupName'
-								label='Workgroup Name'
-								placeholder='Enter your workgroup name'
+								label={t('Workgroup Name')}
+								placeholder={t('Enter your workgroup name')}
 								required={false}
 							/>
 							<PasswordField
 								form={form}
 								name='awsAccessKeyId'
-								label='AWS Access Key ID'
-								placeholder='Enter your AWS access key ID'
+								label={t('AWS Access Key ID')}
+								placeholder={t('Enter your AWS access key ID')}
 								required={!allowStoredSecrets}
 								preserveExistingSecret={allowStoredSecrets}
 							/>
 							<PasswordField
 								form={form}
 								name='awsSecretAccessKey'
-								label='AWS Secret Access Key'
-								placeholder='Enter your AWS secret access key'
+								label={t('AWS Secret Access Key')}
+								placeholder={t('Enter your AWS secret access key')}
 								required={!allowStoredSecrets}
 								preserveExistingSecret={allowStoredSecrets}
 							/>
 							<PasswordField
 								form={form}
 								name='awsSessionToken'
-								label='AWS Session Token'
-								placeholder='Enter your AWS session token'
+								label={t('AWS Session Token')}
+								placeholder={t('Enter your AWS session token')}
 								required={false}
 								preserveExistingSecret={allowStoredSecrets}
 							/>
@@ -650,7 +656,7 @@ export function WarehouseCredentialsForm({
 						)}
 						{onCancel && (
 							<Button variant='ghost' size='sm' type='button' className='rounded-full' onClick={onCancel}>
-								Cancel
+								<LocalizedText text={t('Cancel')} />
 							</Button>
 						)}
 						<Button

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Streamdown } from 'streamdown';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import { McpTitle } from './mcp-title';
@@ -11,6 +12,7 @@ import { markdownLinkSafety } from '@/components/external-link-dialog';
 import { useAppName } from '@/hooks/use-branding';
 
 export const ReadToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'read'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	const filePath = input?.file_path;
@@ -20,7 +22,8 @@ export const ReadToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 	const titleContext = contextLabel ? (
 		<>
 			{' '}
-			from <code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{contextLabel}</code>
+			<LocalizedText text={translateVisible('from ')} />
+			<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{contextLabel}</code>
 		</>
 	) : null;
 
@@ -32,7 +35,7 @@ export const ReadToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 						<McpReadTitle target={mcpTarget} isSettled={false} />
 					) : (
 						<>
-							Reading...{' '}
+							<LocalizedText text={translateVisible('Reading...')} />{' '}
 							<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{fileName}</code>
 							{titleContext}
 						</>
@@ -49,7 +52,8 @@ export const ReadToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 					<McpReadTitle target={mcpTarget} isSettled={true} />
 				) : (
 					<>
-						Read <code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{fileName}</code>
+						<LocalizedText text={translateVisible('Read ')} />
+						<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{fileName}</code>
 						{titleContext}
 					</>
 				)
@@ -84,7 +88,8 @@ export const ReadToolCall = ({ toolPart: { output, input } }: ToolCallComponentP
 const AnnotationsSection = ({ annotations }: { annotations: { path: string; content: string } }) => (
 	<div className='border-t'>
 		<div className='px-3 py-2 border-b text-[11px] text-muted-foreground'>
-			Annotations attached from <span className='font-mono'>{getFileName(annotations.path)}</span>
+			<LocalizedText text={translateVisible('Annotations attached from ')} />
+			<span className='font-mono'>{getFileName(annotations.path)}</span>
 		</div>
 		<div className='overflow-auto max-h-100 hide-code-header markdown-small'>
 			<Streamdown
@@ -101,13 +106,15 @@ const AnnotationsSection = ({ annotations }: { annotations: { path: string; cont
 );
 
 const McpReadTitle = ({ target, isSettled }: { target: McpTarget; isSettled: boolean }) => {
+	const { t: translateVisible } = useLocale();
 	const serverLabel = getMcpServerLabel(target.server, useAppName());
 	return (
 		<McpTitle server={target.server}>
-			{isSettled ? 'Loaded' : 'Loading...'}{' '}
+			<LocalizedText text={translateVisible(isSettled ? 'Loaded' : 'Loading...')} />{' '}
 			{target.tool ? (
 				<>
-					<em>{target.tool}</em> from {serverLabel}
+					<em>{target.tool}</em> <LocalizedText text={translateVisible(' from ')} />
+					{serverLabel}
 				</>
 			) : (
 				serverLabel

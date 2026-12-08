@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Folder, FolderLock, FolderUsers, Globe, Lock, Users } from 'lucide-react';
@@ -33,6 +34,7 @@ export function FolderCreateDialog({
 	initialGroupIds?: string[];
 	onCreated?: (folderId: string, groupIds: string[]) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [name, setName] = useState(initialName ?? '');
 	const [selectedParentId, setSelectedParentId] = useState<string | null>(parentId ?? null);
 	const [groupIds, setGroupIds] = useState<string[]>(initialGroupIds);
@@ -129,7 +131,9 @@ export function FolderCreateDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-sm'>
 				<DialogHeader>
-					<DialogTitle>{mode === 'create' ? 'New folder' : 'Rename folder'}</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible(mode === 'create' ? 'New folder' : 'Rename folder')} />
+					</DialogTitle>
 				</DialogHeader>
 
 				{mode === 'create' && (
@@ -149,14 +153,16 @@ export function FolderCreateDialog({
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 						onKeyDown={handleKeyDown}
-						placeholder='Folder name'
+						placeholder={translateVisible('Folder name')}
 						maxLength={100}
 						className='flex-1 bg-transparent text-sm outline-none'
 					/>
 				</div>
 				{canPickGroups && (
 					<div className='flex flex-col gap-1'>
-						<span className='text-xs font-medium text-muted-foreground'>Limit to groups (optional)</span>
+						<span className='text-xs font-medium text-muted-foreground'>
+							<LocalizedText text={translateVisible('Limit to groups (optional)')} />
+						</span>
 						<div className='max-h-40 overflow-y-auto'>
 							{groups.map((group) => (
 								<GroupRow
@@ -176,21 +182,31 @@ export function FolderCreateDialog({
 							<>
 								<Lock className='size-3 shrink-0' />
 								<span>
-									This folder will be <strong>private</strong>
+									<LocalizedText text={translateVisible('This folder will be ')} />
+									<strong>
+										<LocalizedText text={translateVisible('private')} />
+									</strong>
 								</span>
 							</>
 						) : willBeTeam ? (
 							<>
 								<Users className='size-3 shrink-0' />
 								<span>
-									Only admins and <strong>members of its groups</strong> will see this folder
+									<LocalizedText text={translateVisible('Only admins and ')} />
+									<strong>
+										<LocalizedText text={translateVisible('members of its groups')} />
+									</strong>{' '}
+									<LocalizedText text={translateVisible(' will see this folder')} />
 								</span>
 							</>
 						) : (
 							<>
 								<Globe className='size-3 shrink-0' />
 								<span>
-									This folder will be <strong>public</strong>
+									<LocalizedText text={translateVisible('This folder will be ')} />
+									<strong>
+										<LocalizedText text={translateVisible('public')} />
+									</strong>
 								</span>
 							</>
 						)}
@@ -198,7 +214,9 @@ export function FolderCreateDialog({
 				)}
 				{groupsFailedToLoad && (
 					<p className='text-xs text-destructive'>
-						Could not load the groups for this folder. Try again later.
+						<LocalizedText
+							text={translateVisible('Could not load the groups for this folder. Try again later.')}
+						/>
 					</p>
 				)}
 				{mutationError && <p className='text-xs text-destructive'>{mutationError.message}</p>}
@@ -209,7 +227,7 @@ export function FolderCreateDialog({
 						onClick={() => onOpenChange(false)}
 						disabled={isPending}
 					>
-						Cancel
+						<LocalizedText text={translateVisible('Cancel')} />
 					</Button>
 					<Button
 						variant='primary-gradient'
@@ -217,7 +235,7 @@ export function FolderCreateDialog({
 						onClick={handleSubmit}
 						disabled={!trimmed || isPending || isAudienceLoading || groupsFailedToLoad}
 					>
-						{mode === 'create' ? 'Create' : 'Save'}
+						<LocalizedText text={translateVisible(mode === 'create' ? 'Create' : 'Save')} />
 					</Button>
 				</DialogFooter>
 			</DialogContent>

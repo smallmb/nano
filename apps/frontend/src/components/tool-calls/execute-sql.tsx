@@ -12,7 +12,7 @@ import type { ToolCallComponentProps } from '.';
 import type { ColumnConditionalFormats } from '@nao/shared/conditional-formatting';
 import type { DataExportFormat } from '@/components/export-data-menu';
 import { useOptionalAgentContext } from '@/contexts/agent.provider';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { useSidePanelActions } from '@/contexts/side-panel';
 import { useLoadAllQueryRows, useQueryRowsSource } from '@/hooks/use-query-rows';
 import { useToolCallContext } from '@/contexts/tool-call';
@@ -117,7 +117,9 @@ export const ExecuteSqlToolCall = ({
 			overrideError={viewMode === 'query'}
 			title={
 				<span className='flex items-baseline gap-2.5'>
-					<span className='text-foreground'>SQL</span>
+					<span className='text-foreground'>
+						<LocalizedText text={t('SQL')} />
+					</span>
 					<span className='text-xs text-muted-foreground truncate'>{input?.name ?? input?.sql_query}</span>
 				</span>
 			}
@@ -136,11 +138,11 @@ export const ExecuteSqlToolCall = ({
 						data={output.data as Record<string, unknown>[]}
 						formats={conditionalFormats}
 						onSave={async (next) => setConditionalFormats(next)}
-						description='Apply conditional formatting to columns of this result.'
+						description={t('Apply conditional formatting to columns of this result.')}
 					/>
 				</>
 			) : (
-				<ToolOutputFallback runningLabel='Executing query...' />
+				<ToolOutputFallback runningLabel={t('Executing query...')} />
 			)}
 		</ToolCallWrapper>
 	);

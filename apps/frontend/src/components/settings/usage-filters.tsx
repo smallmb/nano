@@ -82,7 +82,9 @@ export function UsageFilters({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value='all'><LocalizedText text={"All providers"} /></SelectItem>
+							<SelectItem value='all'>
+								<LocalizedText text={t('All providers')} />
+							</SelectItem>
 							{availableProviders?.map((p) => (
 								<SelectItem key={p} value={p}>
 									{providerLabel(p)}
@@ -103,7 +105,7 @@ export function UsageFilters({
 					/>
 					{onSelectedCredentialIdsChange && (
 						<MultiSelectFilter
-							label={t("Credentials")}
+							label={t('Credentials')}
 							icon={KeyRound}
 							options={(availableCredentials ?? []).map((credential) => ({
 								value: credential.id,
@@ -126,7 +128,7 @@ export function UsageFilters({
 			/>
 			{showUsageControls && showUserControls && onSplitByUserChange && (
 				<ToggleFilter
-					label={t("Split per user")}
+					label={t('Split per user')}
 					icon={Split}
 					pressed={splitByUser}
 					onPressedChange={onSplitByUserChange}
@@ -165,7 +167,7 @@ export function SourceAndUserFilters({
 	return (
 		<>
 			<MultiSelectFilter
-				label={t("Source")}
+				label={t('Source')}
 				icon={Radio}
 				options={sourceOptions}
 				selectedValues={selectedSources}
@@ -173,7 +175,7 @@ export function SourceAndUserFilters({
 			/>
 			{showUserControls && (
 				<MultiSelectFilter
-					label={t("Users")}
+					label={t('Users')}
 					icon={Users}
 					options={userOptions}
 					selectedValues={selectedUserNames}
@@ -243,14 +245,14 @@ export function ReplayFilters({
 	return (
 		<div className='flex flex-wrap items-center gap-2'>
 			<MultiSelectFilter
-				label={t("Votes")}
+				label={t('Votes')}
 				icon={ThumbsUp}
 				options={feedbackOptions}
 				selectedValues={selectedFeedbackStates}
 				onChange={onSelectedFeedbackStatesChange}
 			/>
 			<MultiSelectFilter
-				label={t("Tool state")}
+				label={t('Tool state')}
 				icon={Wrench}
 				options={toolStateOptions}
 				selectedValues={selectedToolStates}
@@ -357,13 +359,15 @@ function MultiSelectFilter<T extends string>({
 			</PopoverTrigger>
 			<PopoverContent align='start' className='w-64 p-0'>
 				<Command>
-					<CommandInput placeholder={t('Search {type}...').replace("{type}", t(label))} />
+					<CommandInput placeholder={t('Search {type}...').replace('{type}', t(label))} />
 					<MultiSelectActions
 						onSelectAll={() => selectValues(allValues)}
 						onDeselectAll={() => selectValues([])}
 					/>
 					<CommandList className='max-h-64 overflow-y-auto p-1'>
-						<CommandEmpty className='py-4 text-center text-xs text-muted-foreground'><LocalizedText text={"No matches"} /></CommandEmpty>
+						<CommandEmpty className='py-4 text-center text-xs text-muted-foreground'>
+							<LocalizedText text={t('No matches')} />
+						</CommandEmpty>
 						{options.map((option) => (
 							<MultiSelectOption
 								key={option.value}

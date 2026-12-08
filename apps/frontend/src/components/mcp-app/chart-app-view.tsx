@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { isBuiltinChartType } from '@nao/shared/chart-types';
 import { memo, useMemo } from 'react';
 
@@ -19,6 +20,7 @@ interface ChartAppViewProps {
 }
 
 export const ChartAppView = memo(function ChartAppView({ config, data, theme, naoUrl }: ChartAppViewProps) {
+	const { t: translateVisible } = useLocale();
 	const storyTheme = useStoryThemeForCurrentMode(theme);
 	const chartData = useMemo(
 		() => (config.xAxisType === 'date' ? sortByDateKey(data, config.xAxisKey) : data),
@@ -44,19 +46,19 @@ export const ChartAppView = memo(function ChartAppView({ config, data, theme, na
 	if (!chartData.length) {
 		body = (
 			<div className='flex min-h-[10rem] items-center justify-center px-4 py-10 text-center text-sm text-muted-foreground'>
-				Chart data unavailable.
+				<LocalizedText text={translateVisible('Chart data unavailable.')} />
 			</div>
 		);
 	} else if (series.length === 0) {
 		body = (
 			<div className='flex min-h-[10rem] items-center justify-center px-4 py-10 text-center text-sm text-muted-foreground'>
-				No series configured for this chart.
+				<LocalizedText text={translateVisible('No series configured for this chart.')} />
 			</div>
 		);
 	} else if (!isBuiltinChartType(config.chartType)) {
 		body = (
 			<div className='flex min-h-[10rem] items-center justify-center px-4 py-10 text-center text-sm text-muted-foreground'>
-				Custom charts are available in web chats only.
+				<LocalizedText text={translateVisible('Custom charts are available in web chats only.')} />
 			</div>
 		);
 	} else {

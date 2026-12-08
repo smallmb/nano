@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { Streamdown } from 'streamdown';
 import { Code, Copy, SquareFunction, Terminal } from 'lucide-react';
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils';
 type ViewMode = 'output' | 'code';
 
 export const CodemodeToolCall = ({ toolPart: { output, input } }: ToolCallComponentProps<'codemode'>) => {
+	const { t: translateVisible } = useLocale();
 	const [viewMode, setViewMode] = useState<ViewMode>('output');
 	const { isSettled } = useToolCallContext();
 
@@ -46,7 +48,7 @@ export const CodemodeToolCall = ({ toolPart: { output, input } }: ToolCallCompon
 			title={
 				<span className='flex items-center gap-1.5'>
 					<SquareFunction size={12} className='shrink-0 opacity-60' />
-					{isSettled ? 'Ran script' : 'Running script'}{' '}
+					<LocalizedText text={translateVisible(isSettled ? 'Ran script' : 'Running script')} />{' '}
 					<span className='text-xs font-normal truncate'>{input?.description}</span>
 				</span>
 			}
@@ -62,19 +64,21 @@ export const CodemodeToolCall = ({ toolPart: { output, input } }: ToolCallCompon
 			) : output ? (
 				<CodemodeOutput output={output} />
 			) : (
-				<ToolOutputFallback runningLabel='Running script...' />
+				<ToolOutputFallback runningLabel={translateVisible('Running script...')} />
 			)}
 		</ToolCallWrapper>
 	);
 };
 
 const CodemodeBadge = ({ output }: { output: codemode.Output }) => {
+	const { t: translateVisible } = useLocale();
 	const callCount = output.calls.length;
 	return (
 		<span className='flex items-center gap-2'>
 			{callCount > 0 && (
 				<span>
-					{callCount} call{callCount > 1 ? 's' : ''}
+					{callCount} <LocalizedText text={translateVisible(' call')} />
+					{callCount > 1 ? 's' : ''}
 				</span>
 			)}
 			{!output.ok && <span className='text-red-400'>{output.error?.kind ?? 'failed'}</span>}
@@ -83,6 +87,7 @@ const CodemodeBadge = ({ output }: { output: codemode.Output }) => {
 };
 
 const CodemodeOutput = ({ output }: { output: codemode.Output }) => {
+	const { t: translateVisible } = useLocale();
 	const hasResult = output.result !== undefined;
 	const hasLogs = output.logs.length > 0;
 
@@ -109,7 +114,9 @@ const CodemodeOutput = ({ output }: { output: codemode.Output }) => {
 				</pre>
 			)}
 			{output.ok && !hasResult && !hasLogs && (
-				<div className='p-4 text-center text-foreground/50 text-sm'>No output</div>
+				<div className='p-4 text-center text-foreground/50 text-sm'>
+					<LocalizedText text={translateVisible('No output')} />
+				</div>
 			)}
 		</div>
 	);

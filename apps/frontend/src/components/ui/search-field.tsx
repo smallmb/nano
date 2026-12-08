@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +11,7 @@ interface SearchFieldProps {
 
 /** A compact pill search with a clear button; Escape clears it too. */
 export function SearchField({ value, onChange, placeholder, className }: SearchFieldProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div
 			className={cn(
@@ -36,7 +38,7 @@ export function SearchField({ value, onChange, placeholder, className }: SearchF
 			{value && (
 				<button
 					type='button'
-					aria-label='Clear search'
+					aria-label={translateVisible('Clear search')}
 					onClick={() => onChange('')}
 					className='flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-muted hover:text-foreground'
 				>

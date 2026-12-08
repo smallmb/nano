@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
@@ -17,6 +18,7 @@ export function RemoveMemberDialog({
 	description = 'Are you sure you want to remove this user?',
 	onConfirm,
 }: RemoveMemberDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const [error, setError] = useState('');
 
 	const handleConfirm = async () => {
@@ -35,7 +37,7 @@ export function RemoveMemberDialog({
 			onOpenChange={onOpenChange}
 			title={`Remove ${memberName}?`}
 			description={description}
-			confirmLabel='Remove'
+			confirmLabel={translateVisible('Remove')}
 			onConfirm={handleConfirm}
 			error={error}
 		/>

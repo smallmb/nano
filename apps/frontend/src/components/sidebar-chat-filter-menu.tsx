@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { CheckIcon, ChevronRight, CircleIcon, ListFilter } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -38,6 +39,7 @@ const FILTER_OPTIONS: { value: ChatFilterType; label: string }[] = [
 ];
 
 export function ChatFilterMenu({ groupBy, filters, onGroupByChange, onFilterToggle }: ChatFilterMenuProps) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const [subOpen, setSubOpen] = useState(false);
 	const closeTimeout = useRef<ReturnType<typeof setTimeout>>(null);
@@ -67,7 +69,7 @@ export function ChatFilterMenu({ groupBy, filters, onGroupByChange, onFilterTogg
 				<Button
 					variant='ghost'
 					size='icon-md'
-					aria-label='Open chat filters'
+					aria-label={translateVisible('Open chat filters')}
 					className='shrink-0 text-muted-foreground hover:text-foreground'
 				>
 					<ListFilter className='size-4' />
@@ -81,7 +83,9 @@ export function ChatFilterMenu({ groupBy, filters, onGroupByChange, onFilterTogg
 				onMouseEnter={cancelClose}
 				onMouseLeave={scheduleClose}
 			>
-				<DropdownMenuLabel className='text-xs'>Group by</DropdownMenuLabel>
+				<DropdownMenuLabel className='text-xs'>
+					<LocalizedText text={translateVisible('Group by')} />
+				</DropdownMenuLabel>
 
 				{GROUP_BY_OPTIONS.map((opt) => (
 					<DropdownMenuItem
@@ -111,7 +115,7 @@ export function ChatFilterMenu({ groupBy, filters, onGroupByChange, onFilterTogg
 								: 'hover:bg-accent hover:text-accent-foreground',
 						)}
 					>
-						Filter
+						<LocalizedText text={translateVisible('Filter')} />
 						<ChevronRight className='ml-auto size-4 text-foreground' />
 					</div>
 

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { USER_ROLE_LABELS } from '@nao/shared/types';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { useState } from 'react';
@@ -129,6 +130,7 @@ function ProjectDropdown({
 	variant: 'sidebar' | 'inline';
 	mode: 'switch' | 'upgrade';
 }) {
+	const { t: translateVisible } = useLocale();
 	const [open, setOpen] = useState(false);
 	const wrapperClassName = variant === 'sidebar' ? 'w-full' : 'inline-flex max-w-full';
 
@@ -155,7 +157,9 @@ function ProjectDropdown({
 					className={cn('p-0', variant === 'sidebar' && 'w-[var(--radix-popover-trigger-width)]')}
 				>
 					<Command loop={mode !== 'upgrade'}>
-						{mode !== 'upgrade' && projects.length > 5 && <CommandInput placeholder='Search projects...' />}
+						{mode !== 'upgrade' && projects.length > 5 && (
+							<CommandInput placeholder={translateVisible('Search projects...')} />
+						)}
 						<CommandList className='max-h-72'>
 							{mode === 'upgrade' ? (
 								<CommandGroup>
@@ -163,7 +167,9 @@ function ProjectDropdown({
 								</CommandGroup>
 							) : (
 								<>
-									<CommandEmpty>No projects found.</CommandEmpty>
+									<CommandEmpty>
+										<LocalizedText text={translateVisible('No projects found.')} />
+									</CommandEmpty>
 									<CommandGroup>
 										{projects.map((project) => (
 											<CommandItem
@@ -198,14 +204,19 @@ function ProjectDropdown({
 }
 
 function ProjectUpgradeNudge() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='relative rounded-md px-2 py-1.5'>
 			<div className='flex items-center gap-2'>
-				<span className='text-sm text-foreground'>Add more projects</span>
+				<span className='text-sm text-foreground'>
+					<LocalizedText text={translateVisible('Add more projects')} />
+				</span>
 				<UpgradeToEnterprise className='ml-auto' />
 			</div>
 			<p className='mt-0.5 break-words text-xs text-muted-foreground'>
-				Keep separate data contexts for different teams and use cases.
+				<LocalizedText
+					text={translateVisible('Keep separate data contexts for different teams and use cases.')}
+				/>
 			</p>
 		</div>
 	);

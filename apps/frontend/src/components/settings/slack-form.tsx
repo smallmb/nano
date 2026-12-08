@@ -135,20 +135,26 @@ export function SlackForm({ webhookUrl, hasProjectConfig, onSubmit, onCancel, is
 				}}
 				className='flex flex-col gap-4'
 			>
-				<span className='text-sm font-medium text-foreground'><LocalizedText text={"Slack"} /></span>
+				<span className='text-sm font-medium text-foreground'>
+					<LocalizedText text={t('Slack')} />
+				</span>
 				<p className='text-[11px] text-muted-foreground leading-relaxed'>
 					<a
 						href='https://docs.getnao.io/nao-agent/chat/slack'
 						target='_blank'
 						rel='noopener noreferrer'
 						className='inline-flex items-center gap-1 underline hover:text-foreground'
-					><LocalizedText text={"See how to set up the Slack integration"} /><ExternalLink className='size-3' />
+					>
+						<LocalizedText text={t('See how to set up the Slack integration')} />
+						<ExternalLink className='size-3' />
 					</a>
 				</p>
 
 				{/* Transport mode */}
 				<div className='grid gap-2'>
-					<label className='text-xs font-medium text-foreground'><LocalizedText text={"Transport mode"} /></label>
+					<label className='text-xs font-medium text-foreground'>
+						<LocalizedText text={t('Transport mode')} />
+					</label>
 					<div className='inline-flex rounded-md border border-input bg-background p-0.5 w-fit'>
 						<button
 							type='button'
@@ -159,7 +165,9 @@ export function SlackForm({ webhookUrl, hasProjectConfig, onSubmit, onCancel, is
 									? 'bg-brand-gradient text-[oklch(1_0_0)]'
 									: 'text-muted-foreground hover:text-foreground',
 							)}
-						><LocalizedText text={"Webhook"} /></button>
+						>
+							<LocalizedText text={t('Webhook')} />
+						</button>
 						<button
 							type='button'
 							onClick={() => setTransportMode('socket')}
@@ -169,79 +177,138 @@ export function SlackForm({ webhookUrl, hasProjectConfig, onSubmit, onCancel, is
 									? 'bg-brand-gradient text-[oklch(1_0_0)]'
 									: 'text-muted-foreground hover:text-foreground',
 							)}
-						><LocalizedText text={"Socket Mode"} /></button>
+						>
+							<LocalizedText text={t('Socket Mode')} />
+						</button>
 					</div>
 					<p className='text-[11px] text-muted-foreground leading-relaxed'>
-						{isSocket
-							? <LocalizedText text={"Socket Mode opens an outbound WebSocket to Slack — use this when nao runs in a private VPC or air-gapped environment."} />
-							: <LocalizedText text={"Webhook mode (default) requires nao to be reachable from the internet."} />}
+						{isSocket ? (
+							<LocalizedText
+								text={t(
+									'Socket Mode opens an outbound WebSocket to Slack — use this when nao runs in a private VPC or air-gapped environment.',
+								)}
+							/>
+						) : (
+							<LocalizedText
+								text={t('Webhook mode (default) requires nao to be reachable from the internet.')}
+							/>
+						)}
 					</p>
 				</div>
 
 				{/* Mention name */}
 				<div className='grid gap-2'>
-					<label htmlFor='mention-name' className='text-xs font-medium text-foreground'><LocalizedText text={"Bot mention name"} /></label>
+					<label htmlFor='mention-name' className='text-xs font-medium text-foreground'>
+						<LocalizedText text={t('Bot mention name')} />
+					</label>
 					<Input
 						id='mention-name'
 						type='text'
 						value={mentionName}
 						onChange={(e) => setMentionName(e.target.value)}
-						placeholder={t("nao")}
+						placeholder={t('nao')}
 						className='text-xs h-8'
 					/>
-					<p className='text-[11px] text-muted-foreground'><LocalizedText text={"The name users will use to mention the bot (e.g. @nao)."} /></p>
+					<p className='text-[11px] text-muted-foreground'>
+						<LocalizedText text={t('The name users will use to mention the bot (e.g. @nao).')} />
+					</p>
 				</div>
 
 				{/* Step 2 */}
 				<div className='grid gap-2'>
 					<Button type='button' size='sm' variant='outline' disabled={!manifestUrl} asChild>
 						<a href={manifestUrl || undefined} target='_blank' rel='noopener noreferrer'>
-							<ExternalLink className='size-3.5 mr-1.5' /><LocalizedText text={"Create Slack App"} /></a>
+							<ExternalLink className='size-3.5 mr-1.5' />
+							<LocalizedText text={t('Create Slack App')} />
+						</a>
 					</Button>
-					<p className='text-[11px] text-muted-foreground leading-relaxed'><LocalizedText text={"The manifest includes a "} /><code><LocalizedText text={"/new"} /></code><LocalizedText text={" slash command so users can start a fresh chat in private conversation at any time."} /></p>
+					<p className='text-[11px] text-muted-foreground leading-relaxed'>
+						<LocalizedText text={t('The manifest includes a ')} />
+						<code>
+							<LocalizedText text={'/new'} />
+						</code>
+						<LocalizedText
+							text={t(
+								' slash command so users can start a fresh chat in private conversation at any time.',
+							)}
+						/>
+					</p>
 				</div>
 
 				{/* Step 3 */}
 				<div className='grid gap-3'>
-					<p className='text-xs font-medium text-foreground'><LocalizedText text={"3. Enter your app credentials"} /></p>
+					<p className='text-xs font-medium text-foreground'>
+						<LocalizedText text={t('3. Enter your app credentials')} />
+					</p>
 					{isSocket ? (
 						<>
-							<p className='text-[11px] text-muted-foreground leading-relaxed'><LocalizedText text={"After creating the app, install it. Then find the "} /><strong><LocalizedText text={"Bot User OAuth Token"} /></strong>{' '}<LocalizedText text={"under "} /><strong><LocalizedText text={"OAuth & Permissions"} /></strong><LocalizedText text={", and generate an"} />{' '}
-								<strong><LocalizedText text={"App-Level Token"} /></strong><LocalizedText text={" with the "} /><code><LocalizedText text={"connections:write"} /></code><LocalizedText text={" scope under"} />{' '}
-								<strong><LocalizedText text={"Basic Information"} /></strong>.
+							<p className='text-[11px] text-muted-foreground leading-relaxed'>
+								<LocalizedText text={t('After creating the app, install it. Then find the ')} />
+								<strong>
+									<LocalizedText text={t('Bot User OAuth Token')} />
+								</strong>{' '}
+								<LocalizedText text={t('under ')} />
+								<strong>
+									<LocalizedText text={t('OAuth & Permissions')} />
+								</strong>
+								<LocalizedText text={t(', and generate an')} />{' '}
+								<strong>
+									<LocalizedText text={t('App-Level Token')} />
+								</strong>
+								<LocalizedText text={t(' with the ')} />
+								<code>
+									<LocalizedText text={'connections:write'} />
+								</code>
+								<LocalizedText text={t(' scope under')} />{' '}
+								<strong>
+									<LocalizedText text={t('Basic Information')} />
+								</strong>
+								.
 							</p>
 							<PasswordField
 								form={form}
 								name='appToken'
-								label={t("App-Level Token")}
-								placeholder={t("xapp-...")}
+								label={t('App-Level Token')}
+								placeholder={t('xapp-...')}
 								required
 							/>
 							<PasswordField
 								form={form}
 								name='botToken'
-								label={t("Bot Token")}
-								placeholder={t("xoxb-...")}
+								label={t('Bot Token')}
+								placeholder={t('xoxb-...')}
 								required
 							/>
 						</>
 					) : (
 						<>
-							<p className='text-[11px] text-muted-foreground leading-relaxed'><LocalizedText text={"After creating the app, install it. Then find these in your Slack App settings under"} />{' '}
-								<strong><LocalizedText text={"OAuth & Permissions"} /></strong><LocalizedText text={" (Bot Token) and"} />{' '}
-								<strong><LocalizedText text={"Basic Information"} /></strong><LocalizedText text={" (Signing Secret)."} /></p>
+							<p className='text-[11px] text-muted-foreground leading-relaxed'>
+								<LocalizedText
+									text={t(
+										'After creating the app, install it. Then find these in your Slack App settings under',
+									)}
+								/>{' '}
+								<strong>
+									<LocalizedText text={t('OAuth & Permissions')} />
+								</strong>
+								<LocalizedText text={t(' (Bot Token) and')} />{' '}
+								<strong>
+									<LocalizedText text={t('Basic Information')} />
+								</strong>
+								<LocalizedText text={t(' (Signing Secret).')} />
+							</p>
 							<PasswordField
 								form={form}
 								name='signingSecret'
-								label={t("Signing Secret")}
-								placeholder={t("Enter your Slack signing secret")}
+								label={t('Signing Secret')}
+								placeholder={t('Enter your Slack signing secret')}
 								required
 							/>
 							<PasswordField
 								form={form}
 								name='botToken'
-								label={t("Bot Token")}
-								placeholder={t("xoxb-...")}
+								label={t('Bot Token')}
+								placeholder={t('xoxb-...')}
 								required
 							/>
 						</>
@@ -251,7 +318,9 @@ export function SlackForm({ webhookUrl, hasProjectConfig, onSubmit, onCancel, is
 				{submitError && <ErrorMessage message={submitError} />}
 
 				<div className='flex justify-end gap-2 pt-2'>
-					<Button variant='ghost' size='sm' type='button' onClick={handleCancel}><LocalizedText text={"Cancel"} /></Button>
+					<Button variant='ghost' size='sm' type='button' onClick={handleCancel}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
 					<form.Subscribe selector={(state) => [state.canSubmit, state.values] as const}>
 						{([canSubmit, values]) => (
 							<Button
@@ -260,7 +329,11 @@ export function SlackForm({ webhookUrl, hasProjectConfig, onSubmit, onCancel, is
 								variant='primary-gradient'
 								disabled={!canSubmit || !hasRequiredSlackValues(values, transportMode) || isPending}
 							>
-								{hasProjectConfig ? <LocalizedText text={"Update"} /> : <LocalizedText text={"Save"} />}
+								{hasProjectConfig ? (
+									<LocalizedText text={t('Update')} />
+								) : (
+									<LocalizedText text={t('Save')} />
+								)}
 							</Button>
 						)}
 					</form.Subscribe>

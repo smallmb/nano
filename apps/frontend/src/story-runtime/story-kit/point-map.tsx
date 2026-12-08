@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	BUBBLE_MAX_RADIUS,
 	buildMapPoints,
@@ -41,6 +42,7 @@ const LONGITUDE_COLUMN = /^(lng|lon|long|longitude|x)$|_(lng|lon|long|longitude)
 const BOUNDS_PADDING_PX = 24;
 
 export function PointMap(props: PointMapProps) {
+	const { t: translateVisible } = useLocale();
 	const {
 		queryId,
 		data,
@@ -64,14 +66,15 @@ export function PointMap(props: PointMapProps) {
 
 	return (
 		<Block kind='point-map' queryId={queryId} style={style} {...block}>
-			<BlockState data={source} emptyMessage='No rows to place on the map.'>
+			<BlockState data={source} emptyMessage={translateVisible('No rows to place on the map.')}>
 				{(rows, columns) => {
 					const keys = resolveKeys(rows, columns, { latitudeKey, longitudeKey, sizeKey, labelKey });
 					if (!keys) {
 						return (
 							<div className='nao-block__state nao-block__state--error' role='alert'>
-								No latitude/longitude columns among {columns.join(', ')}: pass latitudeKey and
-								longitudeKey.
+								<LocalizedText text={translateVisible('No latitude/longitude columns among ')} />
+								{columns.join(', ')}
+								<LocalizedText text={translateVisible(': pass latitudeKey and longitudeKey.')} />
 							</div>
 						);
 					}
@@ -81,7 +84,11 @@ export function PointMap(props: PointMapProps) {
 					}).slice(0, MAX_MAP_POINTS);
 					const bounds = computeMapBounds(points);
 					if (!bounds) {
-						return <div className='nao-block__state'>No rows with valid coordinates.</div>;
+						return (
+							<div className='nao-block__state'>
+								<LocalizedText text={translateVisible('No rows with valid coordinates.')} />
+							</div>
+						);
 					}
 					const sizes = keys.sizeKey
 						? points.map((point) => parseNumericValue(point.row[keys.sizeKey!]))

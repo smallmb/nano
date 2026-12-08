@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 
@@ -38,6 +39,7 @@ export function ConfluenceContextSetup({
 	onValidatedFingerprintChange,
 	onValidate,
 }: ConfluenceContextSetupProps) {
+	const { t: translateVisible } = useLocale();
 	const [expanded, setExpanded] = useState(
 		Boolean(values.baseUrl || values.email || values.apiToken || values.pagesText),
 	);
@@ -63,12 +65,16 @@ export function ConfluenceContextSetup({
 				</div>
 				<div className='min-w-0 flex-1'>
 					<div className='flex items-center gap-2'>
-						<h3 className='text-sm font-medium'>Confluence</h3>
+						<h3 className='text-sm font-medium'>
+							<LocalizedText text={translateVisible('Confluence')} />
+						</h3>
 						<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-							Optional
+							<LocalizedText text={translateVisible('Optional')} />
 						</Badge>
 					</div>
-					<p className='text-xs text-muted-foreground'>Sync Confluence Cloud pages as business context.</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Sync Confluence Cloud pages as business context.')} />
+					</p>
 				</div>
 				<Button
 					type='button'
@@ -77,7 +83,7 @@ export function ConfluenceContextSetup({
 					aria-expanded={expanded}
 					onClick={() => setExpanded((current) => !current)}
 				>
-					{expanded ? 'Hide' : connected ? 'Edit' : 'Connect'}
+					<LocalizedText text={translateVisible(expanded ? 'Hide' : connected ? 'Edit' : 'Connect')} />
 				</Button>
 			</div>
 
@@ -86,7 +92,7 @@ export function ConfluenceContextSetup({
 					<div className='grid gap-4 sm:grid-cols-2'>
 						<div className='grid gap-2 sm:col-span-2'>
 							<label htmlFor='confluence-base-url' className='text-sm font-medium'>
-								Confluence site URL
+								<LocalizedText text={translateVisible('Confluence site URL')} />
 							</label>
 							<Input
 								id='confluence-base-url'
@@ -97,13 +103,17 @@ export function ConfluenceContextSetup({
 							/>
 							{values.baseUrl.trim() && !isConfluenceCloudUrl(values.baseUrl) && (
 								<p className='text-xs text-destructive'>
-									Enter a Confluence Cloud URL such as https://acme.atlassian.net/wiki.
+									<LocalizedText
+										text={translateVisible(
+											'Enter a Confluence Cloud URL such as https://acme.atlassian.net/wiki.',
+										)}
+									/>
 								</p>
 							)}
 						</div>
 						<div className='grid gap-2'>
 							<label htmlFor='confluence-email' className='text-sm font-medium'>
-								Account email
+								<LocalizedText text={translateVisible('Account email')} />
 							</label>
 							<Input
 								id='confluence-email'
@@ -116,20 +126,20 @@ export function ConfluenceContextSetup({
 						</div>
 						<div className='grid gap-2'>
 							<label htmlFor='confluence-api-token' className='text-sm font-medium'>
-								API token
+								<LocalizedText text={translateVisible('API token')} />
 							</label>
 							<Input
 								id='confluence-api-token'
 								type='password'
 								value={values.apiToken}
 								onChange={(event) => onValuesChange({ ...values, apiToken: event.target.value })}
-								placeholder='Enter your Atlassian API token'
+								placeholder={translateVisible('Enter your Atlassian API token')}
 								autoComplete='off'
 							/>
 						</div>
 						<div className='grid gap-2 sm:col-span-2'>
 							<label htmlFor='confluence-pages' className='text-sm font-medium'>
-								Page URLs or IDs
+								<LocalizedText text={translateVisible('Page URLs or IDs')} />
 							</label>
 							<Textarea
 								id='confluence-pages'
@@ -139,7 +149,9 @@ export function ConfluenceContextSetup({
 								rows={4}
 							/>
 							<p className='text-[11px] text-muted-foreground'>
-								Enter one page URL or numeric page ID per line.
+								<LocalizedText
+									text={translateVisible('Enter one page URL or numeric page ID per line.')}
+								/>
 							</p>
 						</div>
 					</div>
@@ -151,13 +163,18 @@ export function ConfluenceContextSetup({
 							<div className='flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400'>
 								<CircleCheck className='size-4' />
 								<span>
-									Confluence connected · {validatedPages.length}{' '}
-									{validatedPages.length === 1 ? 'page' : 'pages'}
+									<LocalizedText text={translateVisible('Confluence connected · ')} />
+									{validatedPages.length}{' '}
+									<LocalizedText
+										text={translateVisible(validatedPages.length === 1 ? 'page' : 'pages')}
+									/>
 								</span>
 							</div>
 						) : (
 							<span className='text-xs text-muted-foreground'>
-								{pages.length} {pages.length === 1 ? 'page' : 'pages'} to validate
+								{pages.length}{' '}
+								<LocalizedText text={translateVisible(pages.length === 1 ? 'page' : 'pages')} />{' '}
+								<LocalizedText text={translateVisible(' to validate')} />
 							</span>
 						)}
 						<Button
@@ -168,7 +185,11 @@ export function ConfluenceContextSetup({
 							disabled={!canValidate || isValidating || isStarting}
 							isLoading={isValidating}
 						>
-							{isValidating ? 'Connecting…' : connected ? 'Reconnect' : 'Connect Confluence'}
+							<LocalizedText
+								text={translateVisible(
+									isValidating ? 'Connecting…' : connected ? 'Reconnect' : 'Connect Confluence',
+								)}
+							/>
 						</Button>
 					</div>
 				</div>

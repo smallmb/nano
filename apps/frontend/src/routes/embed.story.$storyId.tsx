@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { useMemo } from 'react';
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/embed/story/$storyId')({
 });
 
 function StoryEmbedPage() {
+	const { t: translateVisible } = useLocale();
 	const { storyId } = Route.useParams();
 	const searchStr = useRouterState({ select: (s) => s.location.searchStr });
 	const token = useMemo(() => readEmbedTokenFromLocation(searchStr), [searchStr]);
@@ -38,7 +40,7 @@ function StoryEmbedPage() {
 	} else if (storyQuery.isError || !story) {
 		inner = (
 			<div className='flex min-h-[10rem] items-center justify-center px-4 py-10 text-center text-sm text-muted-foreground'>
-				Story unavailable or link expired.
+				<LocalizedText text={translateVisible('Story unavailable or link expired.')} />
 			</div>
 		);
 	} else {

@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
@@ -11,6 +12,7 @@ import { setActiveProjectId } from '@/lib/active-project';
 import { trpc } from '@/main';
 
 export function GenerateOnboardingRulesToolCall({ toolPart }: ToolCallComponentProps<'generate_onboarding_rules'>) {
+	const { t: translateVisible } = useLocale();
 	const jobId = toolPart.output?.jobId ?? null;
 	const job = useWarehouseProvisioningJob(jobId);
 	const { chatId, isRunning } = useAgentContext();
@@ -57,10 +59,10 @@ export function GenerateOnboardingRulesToolCall({ toolPart }: ToolCallComponentP
 	}, [isRunning, projectId, queryClient]);
 
 	if (error) {
-		return <OnboardingStatusLine tone='error' label='Project setup stopped' detail={error} />;
+		return <OnboardingStatusLine tone='error' label={translateVisible('Project setup stopped')} detail={error} />;
 	}
 	if (isFinalizing) {
 		return null;
 	}
-	return <OnboardingStatusLine tone='success' label='Project ready' />;
+	return <OnboardingStatusLine tone='success' label={translateVisible('Project ready')} />;
 }

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -28,6 +29,7 @@ export const Route = createFileRoute('/consent')({
 });
 
 function Consent() {
+	const { t: translateVisible } = useLocale();
 	const { client_id, scope } = Route.useSearch();
 
 	const clientQuery = useQuery({
@@ -58,7 +60,7 @@ function Consent() {
 	if (!client_id) {
 		return (
 			<CenteredCard>
-				<ErrorMessage message='Missing client_id parameter.' />
+				<ErrorMessage message={translateVisible('Missing client_id parameter.')} />
 			</CenteredCard>
 		);
 	}
@@ -96,7 +98,9 @@ function Consent() {
 						<XCircle className='size-10 text-muted-foreground' />
 					)}
 					<div className='space-y-2'>
-						<h2 className='text-lg font-semibold'>{accepted ? 'Access granted' : 'Access denied'}</h2>
+						<h2 className='text-lg font-semibold'>
+							<LocalizedText text={translateVisible(accepted ? 'Access granted' : 'Access denied')} />
+						</h2>
 						<p className='text-sm text-muted-foreground'>
 							{accepted
 								? `You have authorized ${clientLabel} to access your nao account. You can close this window.`
@@ -112,13 +116,21 @@ function Consent() {
 		<CenteredCard>
 			<Card className='bg-background'>
 				<CardHeader>
-					<CardTitle>Authorize {clientLabel}</CardTitle>
-					<CardDescription>{clientLabel} is requesting access to your nao account.</CardDescription>
+					<CardTitle>
+						<LocalizedText text={translateVisible('Authorize ')} />
+						{clientLabel}
+					</CardTitle>
+					<CardDescription>
+						{clientLabel}{' '}
+						<LocalizedText text={translateVisible(' is requesting access to your nao account.')} />
+					</CardDescription>
 				</CardHeader>
 				<CardContent className='space-y-3'>
 					{requestedScopes.length > 0 && (
 						<div>
-							<p className='text-sm font-medium mb-2'>The application is requesting:</p>
+							<p className='text-sm font-medium mb-2'>
+								<LocalizedText text={translateVisible('The application is requesting:')} />
+							</p>
 							<ul className='list-disc list-inside text-sm text-muted-foreground'>
 								{requestedScopes.map((scopeName) => (
 									<li key={scopeName}>{scopeName}</li>
@@ -128,7 +140,7 @@ function Consent() {
 					)}
 					{client.client_uri && (
 						<p className='text-xs text-muted-foreground'>
-							Application website:{' '}
+							<LocalizedText text={translateVisible('Application website:')} />{' '}
 							<a href={client.client_uri} target='_blank' rel='noreferrer' className='underline'>
 								{client.client_uri}
 							</a>
@@ -137,14 +149,14 @@ function Consent() {
 				</CardContent>
 				<CardFooter className='flex justify-end gap-2'>
 					<Button variant='outline' onClick={() => decision.mutate(false)} disabled={decision.isPending}>
-						Deny
+						<LocalizedText text={translateVisible('Deny')} />
 					</Button>
 					<Button
 						variant='primary-gradient'
 						onClick={() => decision.mutate(true)}
 						isLoading={decision.isPending}
 					>
-						Allow
+						<LocalizedText text={translateVisible('Allow')} />
 					</Button>
 				</CardFooter>
 			</Card>
@@ -153,11 +165,14 @@ function Consent() {
 }
 
 function CenteredCard({ children }: { children: React.ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='mx-auto w-full max-w-md p-8 my-auto'>
 			<div className='flex flex-col items-center gap-8 mb-10 pb-2'>
 				<NaoLogo className='w-20 h-auto text-foreground' />
-				<h1 className='font-borna text-2xl font-medium text-center'>Authorize</h1>
+				<h1 className='font-borna text-2xl font-medium text-center'>
+					<LocalizedText text={translateVisible('Authorize')} />
+				</h1>
 			</div>
 			{children}
 		</div>

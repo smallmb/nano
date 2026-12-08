@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { memo, useMemo } from 'react';
@@ -123,6 +124,7 @@ export const StoryChartEmbed = memo(function StoryChartEmbed({
 	isDataPending?: boolean;
 	unavailableMessage?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const resolvedData = useResolvedEmbedData(chart.queryId, { queryData, liveQuery });
 	const resolved = resolvedData.data;
 	const displayData = useMemo(
@@ -156,14 +158,22 @@ export const StoryChartEmbed = memo(function StoryChartEmbed({
 		return (
 			<StoryChartFilterFailure queryId={chart.queryId}>
 				<EmbedPlaceholder>
-					{hasActiveFilters ? 'No results match the selected filters' : 'No data to display'}
+					<LocalizedText
+						text={translateVisible(
+							hasActiveFilters ? 'No results match the selected filters' : 'No data to display',
+						)}
+					/>
 				</EmbedPlaceholder>
 			</StoryChartFilterFailure>
 		);
 	}
 
 	if (chart.series.length === 0) {
-		return <EmbedPlaceholder>No series configured for chart</EmbedPlaceholder>;
+		return (
+			<EmbedPlaceholder>
+				<LocalizedText text={translateVisible('No series configured for chart')} />
+			</EmbedPlaceholder>
+		);
 	}
 
 	return (
@@ -218,6 +228,7 @@ export const StoryMapEmbed = memo(function StoryMapEmbed({
 	allowExpand?: boolean;
 	unavailableMessage?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const resolvedData = useResolvedEmbedData(map.queryId, { queryData, liveQuery });
 	const resolved = resolvedData.data;
 	const displayData = resolved?.data ?? [];
@@ -244,7 +255,11 @@ export const StoryMapEmbed = memo(function StoryMapEmbed({
 	if (displayData.length === 0) {
 		return (
 			<EmbedPlaceholder>
-				{hasActiveFilters ? 'No results match the selected filters' : 'No data to display'}
+				<LocalizedText
+					text={translateVisible(
+						hasActiveFilters ? 'No results match the selected filters' : 'No data to display',
+					)}
+				/>
 			</EmbedPlaceholder>
 		);
 	}
@@ -277,6 +292,7 @@ export const StoryTableEmbed = memo(function StoryTableEmbed({
 	isDataPending?: boolean;
 	unavailableMessage?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const resolvedData = useResolvedEmbedData(table.queryId, { queryData, liveQuery });
 	const resolvedResult = resolvedData.data;
 	const showRefreshing = isRefreshing || resolvedData.isFetching;
@@ -299,7 +315,11 @@ export const StoryTableEmbed = memo(function StoryTableEmbed({
 	if (!resolvedResult.data || resolvedResult.data.length === 0) {
 		return (
 			<EmbedPlaceholder>
-				{hasActiveFilters ? 'No results match the selected filters' : 'No data to display'}
+				<LocalizedText
+					text={translateVisible(
+						hasActiveFilters ? 'No results match the selected filters' : 'No data to display',
+					)}
+				/>
 			</EmbedPlaceholder>
 		);
 	}

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useId, useRef, useState } from 'react';
 import { CircleAlert, Hash, X } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ type SlackChannelsInputProps = {
 };
 
 export function SlackChannelsInput({ channels, saveError, disabled, onChange }: SlackChannelsInputProps) {
+	const { t: translateVisible } = useLocale();
 	const [draft, setDraft] = useState('');
 	const [isDraftAppended, setIsDraftAppended] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -109,7 +111,7 @@ export function SlackChannelsInput({ channels, saveError, disabled, onChange }: 
 					ref={inputRef}
 					value={draft}
 					disabled={disabled}
-					aria-label='Slack channels'
+					aria-label={translateVisible('Slack channels')}
 					aria-describedby={feedbackId}
 					placeholder={tokens.length === 0 ? `Add channels, comma separated: ${SLACK_CHANNEL_EXAMPLE}` : ''}
 					className='h-6 min-w-32 flex-1 px-1 text-sm placeholder:text-muted-foreground'
@@ -142,6 +144,7 @@ function SlackChannelToken({
 	onEdit: () => void;
 	onRemove: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const token = (
 		<span
 			className={cn(
@@ -190,7 +193,9 @@ function SlackChannelToken({
 	return (
 		<Tooltip delayDuration={150}>
 			<TooltipTrigger asChild>{token}</TooltipTrigger>
-			<TooltipContent>{error} Click to edit.</TooltipContent>
+			<TooltipContent>
+				{error} <LocalizedText text={translateVisible(' Click to edit.')} />
+			</TooltipContent>
 		</Tooltip>
 	);
 }

@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NOTIFICATION_CATEGORIES, NOTIFICATION_CATEGORY_LABELS } from '@nao/shared/types';
 import type {
@@ -50,6 +51,7 @@ export function FeedFilterBar({
 	showAutomations: boolean;
 	currentUserName?: string | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	const typeOptions = buildTypeOptions(showAutomations);
 	const typeCounts = useMemo(() => countByType(items), [items]);
 	const actorCounts = useMemo(() => countByActor(items, currentUserName), [items, currentUserName]);
@@ -66,14 +68,14 @@ export function FeedFilterBar({
 				onClear={() => onChange({ ...filters, types: [], actors: [] })}
 			>
 				<FilterMenuSection
-					label='Type'
+					label={translateVisible('Type')}
 					options={typeOptions.map((option) => ({ ...option, count: typeCounts.get(option.key) ?? 0 }))}
 					selected={filters.types}
 					onToggle={(type) => onChange({ ...filters, types: toggleFilterValue(filters.types, type) })}
 				/>
 				<FilterMenuSection
 					separated
-					label='People'
+					label={translateVisible('People')}
 					options={actorOptions.map((actor) => ({
 						key: actor,
 						label: actor,

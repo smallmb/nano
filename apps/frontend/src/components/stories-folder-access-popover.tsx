@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import type { inferRouterOutputs } from '@trpc/server';
 
@@ -13,9 +14,10 @@ type FolderAccess = inferRouterOutputs<TrpcRouter>['storyFolder']['access'];
 type FolderAccessPerson = Extract<FolderAccess, { kind: 'groups' }>['people'][number];
 
 export function FolderAccessPopover({ folderId, children }: { folderId: string; children: React.ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Popover>
-			<SimpleTooltip content='See who has access'>
+			<SimpleTooltip content={translateVisible('See who has access')}>
 				<PopoverTrigger asChild>
 					<button
 						type='button'
@@ -26,7 +28,9 @@ export function FolderAccessPopover({ folderId, children }: { folderId: string; 
 				</PopoverTrigger>
 			</SimpleTooltip>
 			<PopoverContent align='start' className='w-80 p-0'>
-				<div className='border-b px-3 py-2.5 text-sm font-medium'>Who has access</div>
+				<div className='border-b px-3 py-2.5 text-sm font-medium'>
+					<LocalizedText text={translateVisible('Who has access')} />
+				</div>
 				<FolderAccessList folderId={folderId} />
 			</PopoverContent>
 		</Popover>
@@ -40,11 +44,15 @@ export function FolderAccessDialog({
 	folder: { id: string; name: string };
 	onOpenChange: (open: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-sm gap-2'>
 				<DialogHeader>
-					<DialogTitle>Who has access to {folder.name}</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Who has access to ')} />
+						{folder.name}
+					</DialogTitle>
 				</DialogHeader>
 				<FolderAccessList folderId={folder.id} />
 			</DialogContent>
@@ -53,18 +61,25 @@ export function FolderAccessDialog({
 }
 
 function FolderAccessList({ folderId }: { folderId: string }) {
+	const { t: translateVisible } = useLocale();
 	const { data: access } = useQuery(trpc.storyFolder.access.queryOptions({ id: folderId }));
 
 	if (!access) {
 		return <Spinner className='mx-auto my-3' />;
 	}
 	if (access.kind === 'private') {
-		return <p className='px-3 py-2.5 text-sm text-muted-foreground'>Only you</p>;
+		return (
+			<p className='px-3 py-2.5 text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Only you')} />
+			</p>
+		);
 	}
 	if (access.kind === 'project') {
 		return (
 			<p className='px-3 py-2.5 text-sm text-muted-foreground'>
-				Everyone in the project · {access.memberCount} {access.memberCount === 1 ? 'person' : 'people'}
+				<LocalizedText text={translateVisible('Everyone in the project · ')} />
+				{access.memberCount}{' '}
+				<LocalizedText text={translateVisible(access.memberCount === 1 ? 'person' : 'people')} />
 			</p>
 		);
 	}

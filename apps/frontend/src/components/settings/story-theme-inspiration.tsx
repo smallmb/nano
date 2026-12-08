@@ -198,8 +198,10 @@ export function StoryThemeInspiration({
 
 	return (
 		<SettingsCard
-			title={t("Start from a brand")}
-			description={t("Describe the theme you want, then optionally add a website or brand files (images, PDF, ZIP, Markdown or text) so nao can ground it in brand assets.")}
+			title={t('Start from a brand')}
+			description={t(
+				'Describe the theme you want, then optionally add a website or brand files (images, PDF, ZIP, Markdown or text) so nao can ground it in brand assets.',
+			)}
 			className={cn('gap-0', (outcome || viewedVersion) && 'overflow-hidden pb-0')}
 		>
 			{viewedVersion ? (
@@ -225,7 +227,13 @@ export function StoryThemeInspiration({
 					)}
 					{error && <p className='text-xs text-destructive'>{error}</p>}
 					<div className='flex flex-wrap items-center justify-between gap-3'>
-						<p className='min-w-0 flex-1 text-xs text-muted-foreground'><LocalizedText text={"Assets are optional but help with exact colours, typography and shape language."} /></p>
+						<p className='min-w-0 flex-1 text-xs text-muted-foreground'>
+							<LocalizedText
+								text={t(
+									'Assets are optional but help with exact colours, typography and shape language.',
+								)}
+							/>
+						</p>
 						<GenerateButton
 							pending={running}
 							disabled={!hasSource || disabled}
@@ -320,15 +328,19 @@ function UrlSource({
 								onSubmit();
 							}
 						}}
-						placeholder={t("acme.com")}
+						placeholder={t('acme.com')}
 						disabled={disabled}
-						aria-label={t("Website URL")}
+						aria-label={t('Website URL')}
 						className='h-5 w-full text-sm placeholder:text-muted-foreground'
 					/>
-					<p className='truncate text-xs text-muted-foreground/70'>{preview ? preview.host : <LocalizedText text={"Website"} />}</p>
+					<p className='truncate text-xs text-muted-foreground/70'>
+						{preview ? preview.host : <LocalizedText text={t('Website')} />}
+					</p>
 				</div>
 			</div>
-			{url ? <ClearButton disabled={disabled} onClick={() => onUrlChange('')} label={t("Clear website")} /> : null}
+			{url ? (
+				<ClearButton disabled={disabled} onClick={() => onUrlChange('')} label={t('Clear website')} />
+			) : null}
 		</div>
 	);
 }
@@ -412,7 +424,7 @@ function BrandFilesSource({
 			>
 				<label
 					aria-disabled={disabled}
-					aria-label={t("Add brand files")}
+					aria-label={t('Add brand files')}
 					tabIndex={disabled ? -1 : 0}
 					onKeyDown={(event) => {
 						if (event.key === 'Enter' || event.key === ' ') {
@@ -426,8 +438,12 @@ function BrandFilesSource({
 						<Upload className='size-4 shrink-0 text-muted-foreground' />
 					</div>
 					<span className='min-w-0 flex-1'>
-						<span className='block text-muted-foreground'><LocalizedText text={"Drop, paste or click to add brand files"} /></span>
-						<span className='block truncate text-xs text-muted-foreground/70'><LocalizedText text={"Image, PDF, ZIP, Markdown or text · one of each"} /></span>
+						<span className='block text-muted-foreground'>
+							<LocalizedText text={t('Drop, paste or click to add brand files')} />
+						</span>
+						<span className='block truncate text-xs text-muted-foreground/70'>
+							<LocalizedText text={t('Image, PDF, ZIP, Markdown or text · one of each')} />
+						</span>
 					</span>
 					<input
 						ref={inputRef}
@@ -525,13 +541,15 @@ function InstructionSource({
 						ref={textareaRef}
 						value={value}
 						onChange={(event) => onChange(event.target.value)}
-						placeholder={t("Dark and premium, navy with an amber accent, square cards, no purple.")}
+						placeholder={t('Dark and premium, navy with an amber accent, square cards, no purple.')}
 						disabled={disabled}
 						maxLength={MAX_THEME_INSTRUCTIONS_LENGTH}
-						aria-label={t("Theme instructions")}
+						aria-label={t('Theme instructions')}
 						className='resize-none rounded-none border-0 bg-transparent p-0 text-sm shadow-none placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent md:text-sm'
 					/>
-					<p className='truncate text-xs text-muted-foreground/70'><LocalizedText text={"Instructions · take priority over the sources below"} /></p>
+					<p className='truncate text-xs text-muted-foreground/70'>
+						<LocalizedText text={t('Instructions · take priority over the sources below')} />
+					</p>
 				</div>
 			</div>
 			{value ? (
@@ -539,7 +557,7 @@ function InstructionSource({
 					className='mt-1'
 					disabled={disabled}
 					onClick={() => onChange('')}
-					label={t("Clear instructions")}
+					label={t('Clear instructions')}
 				/>
 			) : null}
 		</div>
@@ -642,6 +660,7 @@ function GenerateButton({
 	onClick: () => void;
 	label: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Button
 			type='button'
@@ -652,7 +671,7 @@ function GenerateButton({
 			aria-busy={pending}
 		>
 			{pending ? <Loader2 className='size-3.5 animate-spin' /> : <Sparkles className='size-3.5' />}
-			{pending ? label : <LocalizedText text={"Generate theme"} />}
+			{pending ? label : <LocalizedText text={translateVisible('Generate theme')} />}
 		</Button>
 	);
 }
@@ -735,7 +754,7 @@ function WhiteLabelSource({
 				checked={checked}
 				onCheckedChange={onCheckedChange}
 				disabled={disabled}
-				aria-label={t("Use the white-label branding")}
+				aria-label={t('Use the white-label branding')}
 			/>
 		</div>
 	);

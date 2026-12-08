@@ -50,12 +50,19 @@ export function SubagentModelSection({ isAdmin }: SubagentModelSectionProps) {
 
 	return (
 		<SettingsCard
-			title={t("Subagent model")}
-			description={t("Subagents run focused side tasks (such as searching the project context) in their own loop. A smaller model here saves cost; the agent can still pick another model when a user explicitly asks for one.")}
+			title={t('Subagent model')}
+			description={t(
+				'Subagents run focused side tasks (such as searching the project context) in their own loop. A smaller model here saves cost; the agent can still pick another model when a user explicitly asks for one.',
+			)}
 		>
 			{availableModels.length === 0 ? (
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"No models are available yet. Configure an LLM provider in the"} />{' '}
-					<span className='font-medium text-foreground'><LocalizedText text={"LLM Configuration"} /></span><LocalizedText text={" section above."} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={t('No models are available yet. Configure an LLM provider in the')} />{' '}
+					<span className='font-medium text-foreground'>
+						<LocalizedText text={t('LLM Configuration')} />
+					</span>
+					<LocalizedText text={t(' section above.')} />
+				</p>
 			) : (
 				<ModelField
 					value={value}
@@ -79,6 +86,7 @@ function ModelField({
 	disabled: boolean;
 	onChange: (selection: LlmSelectedModel | null) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const labelId = useId();
 	const selected = value ? availableModels.find((model) => isSameModel(model, value)) : null;
 	const isUnavailable = !!value && !selected;
@@ -97,9 +105,15 @@ function ModelField({
 	return (
 		<div className='grid gap-1.5'>
 			<div className='flex items-center gap-2'>
-				<label id={labelId} className='text-sm font-medium text-foreground'><LocalizedText text={"Default model for subagents"} /></label>
+				<label id={labelId} className='text-sm font-medium text-foreground'>
+					<LocalizedText text={translateVisible('Default model for subagents')} />
+				</label>
 				{isUnavailable && (
-					<SimpleTooltip content='The selected model is no longer available. Subagents use the chat model until you pick a new one.'>
+					<SimpleTooltip
+						content={translateVisible(
+							'The selected model is no longer available. Subagents use the chat model until you pick a new one.',
+						)}
+					>
 						<AlertTriangle className='size-3.5 text-amber-500' />
 					</SimpleTooltip>
 				)}
@@ -126,12 +140,16 @@ function ModelField({
 								)}
 							</div>
 						) : (
-							<span className='text-muted-foreground'><LocalizedText text={"Same model as the chat"} /></span>
+							<span className='text-muted-foreground'>
+								<LocalizedText text={translateVisible('Same model as the chat')} />
+							</span>
 						)}
 					</SelectValue>
 				</SelectTrigger>
 				<SelectContent>
-					<SelectItem value={INHERIT_VALUE}><LocalizedText text={"Same model as the chat"} /></SelectItem>
+					<SelectItem value={INHERIT_VALUE}>
+						<LocalizedText text={translateVisible('Same model as the chat')} />
+					</SelectItem>
 					{availableModels.map((model) => (
 						<SelectItem key={llmModelValue(model)} value={llmModelValue(model)}>
 							<LlmProviderIcon provider={model.provider} baseUrl={model.baseUrl} className='size-4' />

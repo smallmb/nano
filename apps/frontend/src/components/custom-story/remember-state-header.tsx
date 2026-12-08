@@ -1,15 +1,17 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { HistoryIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function RememberStateHeader({ onRemember }: { onRemember: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center justify-between gap-3 border-b px-4 py-1.5'>
 			<span className='truncate text-xs text-muted-foreground'>
-				Viewers start this story from scratch on every visit.
+				<LocalizedText text={translateVisible('Viewers start this story from scratch on every visit.')} />
 			</span>
 			<Button variant='outline' size='sm' className='shrink-0 gap-1.5 rounded-full' onClick={onRemember}>
 				<HistoryIcon className='size-3.5' />
-				Remember state
+				<LocalizedText text={translateVisible('Remember state')} />
 			</Button>
 		</div>
 	);

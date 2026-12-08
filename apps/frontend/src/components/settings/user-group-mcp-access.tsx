@@ -33,6 +33,7 @@ export function UserGroupMcpAccess({
 	isLicensed,
 	onMcpAccessChange,
 }: UserGroupMcpAccessProps) {
+	const { t: translateVisible } = useLocale();
 	const servers = useQuery(trpc.mcp.getServers.queryOptions());
 	const configuredServers = servers.data ?? [];
 	const unconfiguredServers = getUnconfiguredMcpGrantServers(mcpAccess, configuredServers);
@@ -42,29 +43,40 @@ export function UserGroupMcpAccess({
 	return (
 		<div className='flex flex-col gap-4'>
 			<div className='flex items-start justify-between gap-3'>
-				<p className='text-sm text-muted-foreground'><LocalizedText text={"Choose which MCP servers and tools this group can use in chats, Slack, and automations. Access from groups is combined."} /></p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible(
+							'Choose which MCP servers and tools this group can use in chats, Slack, and automations. Access from groups is combined.',
+						)}
+					/>
+				</p>
 				{!isLicensed && <UpgradeToEnterprise />}
 			</div>
 			<UserGroupContextModeSelector
 				mode={mcpAccess.mode}
-				everythingDescription='All current and future MCP servers and tools.'
+				everythingDescription={translateVisible('All current and future MCP servers and tools.')}
 				specificDescription={isLicensed ? 'Choose servers and tools.' : 'Requires an Enterprise license.'}
 				onEverything={() => onMcpAccessChange({ mode: 'all' })}
 				onSpecific={() => onMcpAccessChange(getSpecificMcpAccess(mcpAccess, savedMcpAccess, isLicensed))}
 			/>
 			<Badge variant='secondary' className='w-fit whitespace-nowrap'>
-				{mcpAccess.mode === 'all'
-					? <LocalizedText text={"All servers"} />
-					: `${grantedServerCount} of ${configuredServers.length} ${configuredServers.length === 1 ? 'server' : 'servers'}`}
+				{mcpAccess.mode === 'all' ? (
+					<LocalizedText text={translateVisible('All servers')} />
+				) : (
+					`${grantedServerCount} of ${configuredServers.length} ${configuredServers.length === 1 ? 'server' : 'servers'}`
+				)}
 			</Badge>
 			<div className='max-h-80 overflow-auto rounded-lg border'>
 				<ul>
 					{servers.isLoading ? (
-						<StatusRow status='Loading MCP servers...' />
+						<StatusRow status={translateVisible('Loading MCP servers...')} />
 					) : servers.isError ? (
-						<StatusRow status='Failed to load MCP servers' onRetry={() => void servers.refetch()} />
+						<StatusRow
+							status={translateVisible('Failed to load MCP servers')}
+							onRetry={() => void servers.refetch()}
+						/>
 					) : configuredServers.length === 0 && unconfiguredServers.length === 0 ? (
-						<StatusRow status='No MCP servers configured in agent/mcps/mcp.json' />
+						<StatusRow status={translateVisible('No MCP servers configured in agent/mcps/mcp.json')} />
 					) : (
 						<>
 							{configuredServers.map((server) => (
@@ -120,7 +132,10 @@ function McpServerRow({
 				<button
 					type='button'
 					className='flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:invisible'
-					aria-label={formatLocaleText(translateSettingsText, "{0} {1} tools", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), server.name])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} {1} tools', [
+						open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+						server.name,
+					])}
 					aria-expanded={open}
 					aria-controls={panelId}
 					disabled={server.tools.length === 0}
@@ -130,7 +145,7 @@ function McpServerRow({
 				</button>
 				<Checkbox
 					checked={partial ? 'indeterminate' : fullyGranted}
-					aria-label={formatLocaleText(translateSettingsText, "{0} server access", [server.name])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} server access', [server.name])}
 					disabled={readOnly}
 					className={cn('disabled:cursor-default', PARTIAL_CHECKBOX_CLASS)}
 					onCheckedChange={(checked) => onChange(toggleMcpServerGrant(access, server.name, checked === true))}
@@ -138,13 +153,27 @@ function McpServerRow({
 				<span className='min-w-0 flex-1 truncate font-medium' title={server.name}>
 					{server.name}
 				</span>
-				{!server.enabled && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Disabled"} /></span>}
-				{inherited && <span className='shrink-0 text-[10px] text-primary/80'><LocalizedText text={"Inherited"} /></span>}
-				{partial && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Partial"} /></span>}
+				{!server.enabled && (
+					<span className='shrink-0 text-[10px] text-muted-foreground'>
+						<LocalizedText text={translateSettingsText('Disabled')} />
+					</span>
+				)}
+				{inherited && (
+					<span className='shrink-0 text-[10px] text-primary/80'>
+						<LocalizedText text={translateSettingsText('Inherited')} />
+					</span>
+				)}
+				{partial && (
+					<span className='shrink-0 text-[10px] text-muted-foreground'>
+						<LocalizedText text={translateSettingsText('Partial')} />
+					</span>
+				)}
 				<Badge variant='secondary' className='h-5 shrink-0 px-1.5 text-[10px] font-normal'>
-					{server.tools.length === 0
-						? <LocalizedText text={"No tools discovered"} />
-						: `${grantedToolCount}/${server.tools.length} tools`}
+					{server.tools.length === 0 ? (
+						<LocalizedText text={translateSettingsText('No tools discovered')} />
+					) : (
+						`${grantedToolCount}/${server.tools.length} tools`
+					)}
 				</Badge>
 			</div>
 			{open && (
@@ -194,13 +223,17 @@ function McpToolRow({
 			<div className={cn(ROW_CLASS, 'pl-9', selected && SELECTED_ROW_CLASS)} title={description}>
 				<Checkbox
 					checked={selected}
-					aria-label={formatLocaleText(translateSettingsTemplate, "{0} tool access", [toolName])}
+					aria-label={formatLocaleText(translateSettingsTemplate, '{0} tool access', [toolName])}
 					disabled={readOnly}
 					className='disabled:cursor-default'
 					onCheckedChange={(checked) => onSelectedChange(checked === true)}
 				/>
 				<span className='min-w-0 flex-1 truncate font-mono text-xs'>{toolName}</span>
-				{disabledInProject && <span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Disabled"} /></span>}
+				{disabledInProject && (
+					<span className='shrink-0 text-[10px] text-muted-foreground'>
+						<LocalizedText text={translateSettingsTemplate('Disabled')} />
+					</span>
+				)}
 			</div>
 		</li>
 	);
@@ -220,7 +253,7 @@ function UnconfiguredServerRow({
 		<li className={cn(ROW_CLASS, 'pl-7')}>
 			<Checkbox
 				checked
-				aria-label={formatLocaleText(translateSettingsTemplate, "{0} server access", [serverName])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0} server access', [serverName])}
 				disabled={readOnly}
 				className='disabled:cursor-default'
 				onCheckedChange={onRemove}
@@ -228,17 +261,22 @@ function UnconfiguredServerRow({
 			<span className='min-w-0 flex-1 truncate font-medium text-muted-foreground' title={serverName}>
 				{serverName}
 			</span>
-			<span className='shrink-0 text-[10px] text-muted-foreground'><LocalizedText text={"Not configured"} /></span>
+			<span className='shrink-0 text-[10px] text-muted-foreground'>
+				<LocalizedText text={translateSettingsTemplate('Not configured')} />
+			</span>
 		</li>
 	);
 }
 
 function StatusRow({ status, onRetry }: { status: string; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<li className='flex h-8 items-center gap-2 px-3 text-sm text-muted-foreground'>
 			<span className={cn('min-w-0 flex-1 truncate text-xs', onRetry && 'text-destructive')}>{status}</span>
 			{onRetry && (
-				<Button type='button' size='sm' variant='ghost' className='h-6 px-2 text-xs' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' size='sm' variant='ghost' className='h-6 px-2 text-xs' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</li>
 	);

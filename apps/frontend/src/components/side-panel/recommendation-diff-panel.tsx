@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight, FilePen, FilePlus, Library } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -26,6 +27,7 @@ interface RecommendationDiffPanelProps {
 }
 
 export function RecommendationDiffPanel({ recommendationId, title, edits }: RecommendationDiffPanelProps) {
+	const { t: translateVisible } = useLocale();
 	const diffs = useMemo(
 		() => edits.map((edit) => ({ edit, diff: computeLineDiff(edit.oldContent, edit.newContent) })),
 		[edits],
@@ -45,7 +47,7 @@ export function RecommendationDiffPanel({ recommendationId, title, edits }: Reco
 
 	return (
 		<div className='flex h-full min-h-0 flex-col bg-background'>
-			<SidePanelHeader label='Proposed changes' title={title} />
+			<SidePanelHeader label={translateVisible('Proposed changes')} title={title} />
 
 			<div className='min-h-0 flex-1 overflow-auto p-4'>
 				<Accordion
@@ -111,6 +113,7 @@ function FileDiff({
 }
 
 function OpenInContextHubLink({ recommendationId, path }: { recommendationId: string; path: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex justify-end border-b bg-muted/30 px-3 py-1.5'>
 			<Link
@@ -119,7 +122,7 @@ function OpenInContextHubLink({ recommendationId, path }: { recommendationId: st
 				className='flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground'
 			>
 				<Library className='size-3.5' />
-				Open in Context Hub
+				<LocalizedText text={translateVisible('Open in Context Hub')} />
 			</Link>
 		</div>
 	);

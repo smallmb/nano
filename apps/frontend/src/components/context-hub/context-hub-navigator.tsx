@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { TESTS_FOLDER, toExplorerTestPath } from '@nao/shared/test-paths';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Folder, Hammer, Inbox, Plus, User, Waypoints } from 'lucide-react';
@@ -82,6 +83,7 @@ export function ContextHubNavigator({
 	isGraphOpen,
 	onOpenGraph,
 }: ContextHubNavigatorProps) {
+	const { t: translateVisible } = useLocale();
 	const isSearching = search.trim().length > 0;
 	const virtualSkills = useVirtualSkills(search, true);
 	const tableCount = tableFolders.reduce((count, folder) => count + folder.tables.length, 0);
@@ -92,19 +94,19 @@ export function ContextHubNavigator({
 				<SearchField
 					value={search}
 					onChange={onSearchChange}
-					placeholder='Search tables, docs and tests'
+					placeholder={translateVisible('Search tables, docs and tests')}
 					className='flex-1'
 				/>
 			</div>
-			<nav aria-label='Context' className='flex-1 overflow-auto p-2'>
+			<nav aria-label={translateVisible('Context')} className='flex-1 overflow-auto p-2'>
 				{onOpenGraph && (!isSearching || isGraphOpen) && <GraphRow isOpen={isGraphOpen} onOpen={onOpenGraph} />}
 				<NavigatorSection
-					label='Tables'
+					label={translateVisible('Tables')}
 					sectionStyle={CONTEXT_HUB_SECTION_STYLES.tables}
 					count={tableCount}
 					hasSelectedItem={tableFolders.some((folder) => hasSelectedTable(folder.tables, selectedPath))}
 					isSearching={isSearching}
-					emptyMessage='Tables appear once your databases are synced.'
+					emptyMessage={translateVisible('Tables appear once your databases are synced.')}
 				>
 					{tableFolders.map((folder) =>
 						folder.label === null ? (
@@ -144,7 +146,12 @@ export function ContextHubNavigator({
 							emptyMessage={section.key === 'skills' ? 'No skills yet.' : null}
 							action={
 								section.key === 'skills' && (
-									<Button variant='ghost' size='icon-xs' aria-label='New skill' onClick={onNewSkill}>
+									<Button
+										variant='ghost'
+										size='icon-xs'
+										aria-label={translateVisible('New skill')}
+										onClick={onNewSkill}
+									>
 										<Plus />
 									</Button>
 								)
@@ -153,7 +160,7 @@ export function ContextHubNavigator({
 							{isSkills && !isSearching && (
 								<VirtualSkillRow
 									page={{ type: 'all' }}
-									label='All skills'
+									label={translateVisible('All skills')}
 									icon={<Hammer className={cn('size-3.5 shrink-0', sectionStyle.iconClassName)} />}
 									selectedPage={skillPage}
 									onOpen={onOpenSkillPage}
@@ -186,7 +193,7 @@ export function ContextHubNavigator({
 				)}
 				{isSearching && tableCount === 0 && docs.length === 0 && !tests?.length && (
 					<p className='px-3 py-4 text-center text-xs text-muted-foreground'>
-						No matching tables, docs or tests.
+						<LocalizedText text={translateVisible('No matching tables, docs or tests.')} />
 					</p>
 				)}
 			</nav>
@@ -204,27 +211,33 @@ export function ContextHubSkillsNavigator({
 	onOpenSkillPage: (page: SkillPage) => void;
 	onNewSkill: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const virtualSkills = useVirtualSkills('', false);
 	const sectionStyle = CONTEXT_HUB_SECTION_STYLES.skills;
 
 	return (
-		<nav aria-label='Context' className='flex-1 overflow-auto p-2'>
+		<nav aria-label={translateVisible('Context')} className='flex-1 overflow-auto p-2'>
 			<NavigatorSection
-				label='Skills'
+				label={translateVisible('Skills')}
 				sectionStyle={sectionStyle}
 				count={virtualSkills.personal.length}
 				hasSelectedItem
 				isSearching={false}
-				emptyMessage='No personal skills yet.'
+				emptyMessage={translateVisible('No personal skills yet.')}
 				action={
-					<Button variant='ghost' size='icon-xs' aria-label='New skill' onClick={onNewSkill}>
+					<Button
+						variant='ghost'
+						size='icon-xs'
+						aria-label={translateVisible('New skill')}
+						onClick={onNewSkill}
+					>
 						<Plus />
 					</Button>
 				}
 			>
 				<VirtualSkillRow
 					page={{ type: 'all' }}
-					label='All skills'
+					label={translateVisible('All skills')}
 					icon={<Hammer className={cn('size-3.5 shrink-0', sectionStyle.iconClassName)} />}
 					selectedPage={skillPage}
 					onOpen={onOpenSkillPage}
@@ -237,11 +250,14 @@ export function ContextHubSkillsNavigator({
 
 /** A page of its own, above the sections, so it lines up with their headers without a chevron to open. */
 function GraphRow({ isOpen, onOpen }: { isOpen: boolean; onOpen: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<button
 			type='button'
 			aria-current={isOpen ? 'page' : undefined}
-			title='How the files and tables of the context name each other, and how often the agent uses them'
+			title={translateVisible(
+				'How the files and tables of the context name each other, and how often the agent uses them',
+			)}
 			className={cn(
 				'mb-1.5 flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-[13px] font-medium transition-colors',
 				isOpen ? 'bg-muted text-foreground' : 'text-foreground/85 hover:bg-muted/60 hover:text-foreground',
@@ -250,9 +266,11 @@ function GraphRow({ isOpen, onOpen }: { isOpen: boolean; onOpen: () => void }) {
 			onClick={onOpen}
 		>
 			<SectionIcon sectionStyle={GRAPH_SECTION_STYLE} />
-			<span className='truncate'>Graph</span>
+			<span className='truncate'>
+				<LocalizedText text={translateVisible('Graph')} />
+			</span>
 			<span className='ml-auto rounded-full bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground'>
-				Beta
+				<LocalizedText text={translateVisible('Beta')} />
 			</span>
 		</button>
 	);
@@ -272,6 +290,7 @@ function TestsSection({
 	onOpenTests: () => void;
 	onOpenTest: (explorerPath: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const items = tests.map((test) => toTestItem(test, selectedPath));
 	const allTestsItem = {
 		path: ALL_TESTS_PATH,
@@ -283,12 +302,12 @@ function TestsSection({
 
 	return (
 		<NavigatorSection
-			label='Tests'
+			label={translateVisible('Tests')}
 			sectionStyle={TESTS_SECTION_STYLE}
 			count={items.length}
 			hasSelectedItem={allTestsItem.isSelected || items.some((item) => item.isSelected)}
 			isSearching={isSearching}
-			emptyMessage='No tests yet.'
+			emptyMessage={translateVisible('No tests yet.')}
 			onExpand={onOpenTests}
 		>
 			{items.length > 0 && (
@@ -459,9 +478,12 @@ function VirtualSkillGroups({
 	selectedPage: SkillPage | null;
 	onOpen: (page: SkillPage) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<>
-			{skills.personal.length > 0 && <VirtualGroupLabel label='Mine' count={skills.personal.length} />}
+			{skills.personal.length > 0 && (
+				<VirtualGroupLabel label={translateVisible('Mine')} count={skills.personal.length} />
+			)}
 			{skills.personal.map((skill) => (
 				<VirtualSkillRow
 					key={skill.name}
@@ -472,7 +494,9 @@ function VirtualSkillGroups({
 					onOpen={onOpen}
 				/>
 			))}
-			{skills.requests.length > 0 && <VirtualGroupLabel label='Share requests' count={skills.requests.length} />}
+			{skills.requests.length > 0 && (
+				<VirtualGroupLabel label={translateVisible('Share requests')} count={skills.requests.length} />
+			)}
 			{skills.requests.map((request) => (
 				<VirtualSkillRow
 					key={request.id}
@@ -488,11 +512,12 @@ function VirtualSkillGroups({
 }
 
 function VirtualGroupLabel({ label, count }: { label: string; count: number }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<p
 			className='flex items-center gap-1.5 pt-2 pr-2 pb-1 text-xs font-medium text-muted-foreground'
 			style={{ paddingLeft: ITEM_PADDING_LEFT }}
-			title='Stored in nao, not in the context files'
+			title={translateVisible('Stored in nao, not in the context files')}
 		>
 			{label}
 			<span className='ml-auto tabular-nums'>{count}</span>

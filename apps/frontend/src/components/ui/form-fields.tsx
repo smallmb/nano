@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -243,6 +244,7 @@ export function FormActions({
 	isPending = false,
 	submitIcon,
 }: FormActionsProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<form.Subscribe selector={(state: { canSubmit: boolean }) => state.canSubmit}>
 			{(canSubmit: boolean) => (
@@ -253,7 +255,7 @@ export function FormActions({
 							onClick={onCancel}
 							className='px-3 py-1.5 text-sm font-medium rounded-md hover:bg-muted transition-colors'
 						>
-							Cancel
+							<LocalizedText text={translateVisible('Cancel')} />
 						</button>
 					)}
 					<button

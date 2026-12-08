@@ -12,7 +12,7 @@ import type { ToolCallComponentProps } from '.';
 import type { ColumnConditionalFormats } from '@nao/shared/conditional-formatting';
 import type { DataExportFormat } from '@/components/export-data-menu';
 import { useOptionalAgentContext } from '@/contexts/agent.provider';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { useSidePanelActions } from '@/contexts/side-panel';
 import { useLoadAllQueryRows, useQueryRowsSource } from '@/hooks/use-query-rows';
 import { useToolCallContext } from '@/contexts/tool-call';
@@ -134,7 +134,9 @@ export const ExecuteSemanticQueryToolCall = ({
 			overrideError={viewMode === 'definition'}
 			title={
 				<span className='flex items-baseline gap-2.5'>
-					<span className='text-foreground'>Semantic query</span>
+					<span className='text-foreground'>
+						<LocalizedText text={t('Semantic query')} />
+					</span>
 					<span className='text-xs text-muted-foreground truncate'>
 						{input?.name ?? (input ? summarizeSemanticQuery(input) : undefined)}
 					</span>
@@ -157,11 +159,11 @@ export const ExecuteSemanticQueryToolCall = ({
 						data={output.data as Record<string, unknown>[]}
 						formats={conditionalFormats}
 						onSave={async (next) => setConditionalFormats(next)}
-						description='Apply conditional formatting to columns of this result.'
+						description={t('Apply conditional formatting to columns of this result.')}
 					/>
 				</>
 			) : (
-				<ToolOutputFallback runningLabel='Compiling and executing query...' />
+				<ToolOutputFallback runningLabel={t('Compiling and executing query...')} />
 			)}
 		</ToolCallWrapper>
 	);
@@ -178,6 +180,7 @@ export function SemanticQueryDefinition({
 	query: PartialSemanticQuery;
 	isAddedWhere?: (index: number) => boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const rows: { label: string; values: string[] }[] = [
 		{ label: 'Metrics', values: definedValues(query.metrics) },
 		{ label: 'Group by', values: definedValues(query.group_by) },
@@ -203,7 +206,7 @@ export function SemanticQueryDefinition({
 											{value}
 										</code>
 										<span className='rounded-full border px-1.5 text-[10px] text-muted-foreground'>
-											story filter
+											<LocalizedText text={translateVisible('story filter')} />
 										</span>
 									</span>
 								) : (

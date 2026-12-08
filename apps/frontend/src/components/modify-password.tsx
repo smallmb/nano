@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
@@ -6,6 +7,7 @@ import { trpc } from '@/main';
 import { AuthForm, FormTextField } from '@/components/auth-form';
 
 export function ModifyPassword() {
+	const { t: translateVisible } = useLocale();
 	const { refetch } = useSession();
 	const [serverError, setServerError] = useState<string | undefined>();
 
@@ -37,16 +39,22 @@ export function ModifyPassword() {
 		<div className='flex h-screen'>
 			<AuthForm
 				form={form}
-				title='Change your password to secure your account'
-				submitText={modifyUserPassword.isPending ? 'Updating...' : 'Reset password'}
+				title={translateVisible('Change your password to secure your account')}
+				submitText={translateVisible(modifyUserPassword.isPending ? 'Updating...' : 'Reset password')}
 				serverError={serverError}
 			>
-				<FormTextField form={form} name='newPassword' type='password' title='New password' className='mb-6' />
+				<FormTextField
+					form={form}
+					name='newPassword'
+					type='password'
+					title={translateVisible('New password')}
+					className='mb-6'
+				/>
 				<FormTextField
 					form={form}
 					name='confirmPassword'
 					type='password'
-					title='Confirm new password'
+					title={translateVisible('Confirm new password')}
 					className='mb-10'
 				/>
 			</AuthForm>

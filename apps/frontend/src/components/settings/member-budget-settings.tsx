@@ -168,24 +168,49 @@ export function MemberBudgetSettings({ isLicensed }: MemberBudgetSettingsProps) 
 	return (
 		<>
 			<LockedFieldset disabled={isLocked} className='grid gap-3 sm:grid-cols-2'>
-				<KpiCard value={formatUsd(allocatedUsd)} label={t("Allocated across all members")} />
+				<KpiCard value={formatUsd(allocatedUsd)} label={t('Allocated across all members')} />
 				<KpiCard
 					value={<PeriodPicker period={draft.period} disabled={!overview.data} onChange={updatePeriod} />}
-					label={formatLocaleText(translateSettingsTemplate, "Budget period · resets on {0}", [toUtcDateString(getNextPeriodStart(draft.period))])}
+					label={formatLocaleText(translateSettingsTemplate, 'Budget period · resets on {0}', [
+						toUtcDateString(getNextPeriodStart(draft.period)),
+					])}
 					hint={PERIOD_RANGE_HINTS[draft.period]}
 				/>
 			</LockedFieldset>
 
 			<SettingsCard
-				title={t("Group budgets")}
+				title={t('Group budgets')}
 				description={
 					<span className='flex flex-col gap-1'>
-						<span><LocalizedText text={"Set how much members can spend each {0}."} values={[t(PERIOD_LABELS[draft.period]).toLowerCase()]} /></span>
 						<span>
-							<span className='font-medium text-foreground'><LocalizedText text={"Per member"} /></span><LocalizedText text={": each member's own cap."} />{' '}
-							{defaultGroupName}<LocalizedText text={" sets the default, other groups replace it. A personal budget always wins, and members in several groups get the most generous one."} /></span>
+							<LocalizedText
+								text={t('Set how much members can spend each {0}.')}
+								values={[t(PERIOD_LABELS[draft.period]).toLowerCase()]}
+							/>
+						</span>
 						<span>
-							<span className='font-medium text-foreground'><LocalizedText text={"Shared budget"} /></span><LocalizedText text={": one cap on the group's combined spend. Once it's used up, every member is blocked, whatever their own budget. On "} />{defaultGroupName}<LocalizedText text={", it caps the whole project."} /></span>
+							<span className='font-medium text-foreground'>
+								<LocalizedText text={t('Per member')} />
+							</span>
+							<LocalizedText text={t(": each member's own cap.")} /> {defaultGroupName}
+							<LocalizedText
+								text={t(
+									' sets the default, other groups replace it. A personal budget always wins, and members in several groups get the most generous one.',
+								)}
+							/>
+						</span>
+						<span>
+							<span className='font-medium text-foreground'>
+								<LocalizedText text={t('Shared budget')} />
+							</span>
+							<LocalizedText
+								text={t(
+									": one cap on the group's combined spend. Once it's used up, every member is blocked, whatever their own budget. On ",
+								)}
+							/>
+							{defaultGroupName}
+							<LocalizedText text={t(', it caps the whole project.')} />
+						</span>
 					</span>
 				}
 				action={lockedAction}
@@ -289,8 +314,10 @@ function MemberBudgetsCard({
 
 	return (
 		<SettingsCard
-			title={t("Members")}
-			description={t("Click a budget to type a value, or use the arrow to pick a preset or go back to the inherited one.")}
+			title={t('Members')}
+			description={t(
+				'Click a budget to type a value, or use the arrow to pick a preset or go back to the inherited one.',
+			)}
 			action={isLocked ? <UpgradeToEnterprise /> : <ExportUsageButton hasUnsavedChanges={hasUnsavedChanges} />}
 			flush
 		>
@@ -301,13 +328,13 @@ function MemberBudgetsCard({
 						<Input
 							value={search}
 							onChange={(event) => setSearch(event.target.value)}
-							placeholder={t("Filter by member…")}
+							placeholder={t('Filter by member…')}
 							className='h-8 pl-8 text-sm'
 						/>
 					</div>
 					{customGroups.length > 0 && (
 						<OptionFilter
-							label={t("Filter by group")}
+							label={t('Filter by group')}
 							options={[
 								{ value: ALL_FILTER_VALUE, label: 'All groups' },
 								...customGroups.map((group) => ({ value: group.id, label: group.name })),
@@ -317,7 +344,7 @@ function MemberBudgetsCard({
 						/>
 					)}
 					<OptionFilter
-						label={t("Filter by usage")}
+						label={t('Filter by usage')}
 						options={USAGE_FILTER_OPTIONS}
 						value={usageFilter}
 						onChange={setUsageFilter}
@@ -328,22 +355,26 @@ function MemberBudgetsCard({
 					<TableHeader>
 						<TableRow className='[&_th]:h-12'>
 							<SortableHead
-								label={t("Member")}
+								label={t('Member')}
 								sortKey='name'
 								activeKey={sortKey}
 								direction={sortDirection}
 								onSort={toggleSort}
 							/>
-							<TableHead><LocalizedText text={"Groups"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Groups')} />
+							</TableHead>
 							<SortableHead
-								label={formatLocaleText(translateSettingsTemplate, "Usage ({0} to date)", [t(PERIOD_LABELS[draft.period]).toLowerCase()])}
+								label={formatLocaleText(translateSettingsTemplate, 'Usage ({0} to date)', [
+									t(PERIOD_LABELS[draft.period]).toLowerCase(),
+								])}
 								sortKey='spend'
 								activeKey={sortKey}
 								direction={sortDirection}
 								onSort={toggleSort}
 							/>
 							<SortableHead
-								label={t("Budget")}
+								label={t('Budget')}
 								sortKey='limit'
 								activeKey={sortKey}
 								direction={sortDirection}
@@ -354,15 +385,21 @@ function MemberBudgetsCard({
 					<TableBody>
 						{isLoading ? (
 							<TableRow>
-								<TableCell colSpan={4} className='text-center text-sm text-muted-foreground h-16'><LocalizedText text={"Loading members…"} /></TableCell>
+								<TableCell colSpan={4} className='text-center text-sm text-muted-foreground h-16'>
+									<LocalizedText text={t('Loading members…')} />
+								</TableCell>
 							</TableRow>
 						) : isError ? (
 							<TableRow>
-								<TableCell colSpan={4} className='text-center text-sm text-destructive h-16'><LocalizedText text={"Failed to load member budgets."} /></TableCell>
+								<TableCell colSpan={4} className='text-center text-sm text-destructive h-16'>
+									<LocalizedText text={t('Failed to load member budgets.')} />
+								</TableCell>
 							</TableRow>
 						) : visibleMembers.length === 0 ? (
 							<TableRow>
-								<TableCell colSpan={4} className='text-center text-sm text-muted-foreground h-16'><LocalizedText text={"No members match these filters."} /></TableCell>
+								<TableCell colSpan={4} className='text-center text-sm text-muted-foreground h-16'>
+									<LocalizedText text={t('No members match these filters.')} />
+								</TableCell>
 							</TableRow>
 						) : (
 							visibleMembers.map((member) => {
@@ -375,7 +412,9 @@ function MemberBudgetsCard({
 												<span className='font-medium truncate'>
 													{member.name}
 													{member.id === currentUserId && (
-														<span className='text-muted-foreground ml-1 font-normal'><LocalizedText text={"(you)"} /></span>
+														<span className='text-muted-foreground ml-1 font-normal'>
+															<LocalizedText text={t('(you)')} />
+														</span>
 													)}
 												</span>
 												<span className='text-xs text-muted-foreground truncate'>
@@ -418,6 +457,7 @@ function MemberBudgetsCard({
 
 /** Exports the saved budgets, so unsaved edits must be saved or discarded first. */
 function ExportUsageButton({ hasUnsavedChanges }: { hasUnsavedChanges: boolean }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const exportMutation = useMutation({
 		mutationFn: () => queryClient.fetchQuery({ ...trpc.memberBudget.exportUsageCsv.queryOptions(), staleTime: 0 }),
@@ -432,14 +472,20 @@ function ExportUsageButton({ hasUnsavedChanges }: { hasUnsavedChanges: boolean }
 			disabled={hasUnsavedChanges}
 			onClick={() => exportMutation.mutate()}
 		>
-			{!exportMutation.isPending && <Download />}<LocalizedText text={"Export CSV"} /></Button>
+			{!exportMutation.isPending && <Download />}
+			<LocalizedText text={translateVisible('Export CSV')} />
+		</Button>
 	);
 
 	return (
 		<div className='flex items-center gap-2'>
-			{exportMutation.isError && <span className='text-xs text-destructive'><LocalizedText text={"Export failed"} /></span>}
+			{exportMutation.isError && (
+				<span className='text-xs text-destructive'>
+					<LocalizedText text={translateVisible('Export failed')} />
+				</span>
+			)}
 			{hasUnsavedChanges ? (
-				<SimpleTooltip content='Save or cancel your changes to export.'>
+				<SimpleTooltip content={translateVisible('Save or cancel your changes to export.')}>
 					<span>{button}</span>
 				</SimpleTooltip>
 			) : (
@@ -486,7 +532,7 @@ function PeriodPicker({
 			<DropdownMenuTrigger asChild>
 				<button
 					type='button'
-					aria-label={t("Budget period")}
+					aria-label={t('Budget period')}
 					disabled={disabled}
 					className='-mx-1.5 flex items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60'
 				>
@@ -590,16 +636,27 @@ function GroupBudgetsTable({
 	onGroupSharedBudgetChange: (groupId: string, limitUsd: number | null) => void;
 	onDefaultLimitChange: (limitUsd: number) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const memberCountByGroup = countMembersByGroup(members);
 	return (
 		<Table className={TABLE_EDGE_PADDING}>
 			<TableHeader>
 				<TableRow className='[&_th]:h-12'>
-					<TableHead><LocalizedText text={"Group"} /></TableHead>
-					<TableHead><LocalizedText text={"Members"} /></TableHead>
-					<TableHead><LocalizedText text={"Per member"} /></TableHead>
-					<TableHead><LocalizedText text={"Shared budget"} /></TableHead>
-					<TableHead><LocalizedText text={"Group spend"} /></TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Group')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Members')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Per member')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Shared budget')} />
+					</TableHead>
+					<TableHead>
+						<LocalizedText text={translateVisible('Group spend')} />
+					</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
@@ -608,7 +665,11 @@ function GroupBudgetsTable({
 						<TableCell>
 							<div className='flex items-center gap-2'>
 								<span className='font-medium'>{group.name}</span>
-								{group.isDefault && <InlineBadge><LocalizedText text={"Default"} /></InlineBadge>}
+								{group.isDefault && (
+									<InlineBadge>
+										<LocalizedText text={translateVisible('Default')} />
+									</InlineBadge>
+								)}
 							</div>
 						</TableCell>
 						<TableCell className='tabular-nums'>

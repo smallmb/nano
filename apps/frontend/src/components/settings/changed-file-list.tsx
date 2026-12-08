@@ -57,7 +57,9 @@ export function ChangedFileList({
 		return (
 			<div className='flex flex-col items-start gap-1.5 px-6 py-1'>
 				<ErrorMessage message={error} />
-				<Button variant='outline' size='pill' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button variant='outline' size='pill' onClick={onRetry}>
+					<LocalizedText text={t('Retry')} />
+				</Button>
 			</div>
 		);
 	}
@@ -99,7 +101,7 @@ export function ChangedFileList({
 								size='icon-xs'
 								className='size-5 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 enabled:hover:text-destructive'
 								aria-label={`Discard changes to ${fileName}`}
-								title={discardDisabledReason ?? t("Discard changes")}
+								title={discardDisabledReason ?? t('Discard changes')}
 								disabled={discardDisabledReason !== null}
 								onClick={() => onDiscard(file)}
 							>
@@ -146,8 +148,8 @@ export function ChangeRow({
 			<button
 				type='button'
 				onClick={onView}
-				aria-label={formatLocaleText(translateSettingsTemplate, "View changes to {0}", [fileName])}
-				title={detail ? formatLocaleText(translateSettingsTemplate, "{0} · {1}", [path, detail]) : path}
+				aria-label={formatLocaleText(translateSettingsTemplate, 'View changes to {0}', [fileName])}
+				title={detail ? formatLocaleText(translateSettingsTemplate, '{0} · {1}', [path, detail]) : path}
 				className={cn(
 					'flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left outline-none focus-visible:underline',
 					isDimmed && 'opacity-50',

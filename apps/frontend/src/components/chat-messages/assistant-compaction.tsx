@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { memo, useState } from 'react';
 import { Streamdown } from 'streamdown';
 import { Conversation, ConversationContent } from '../ui/conversation';
@@ -8,10 +9,11 @@ import { Expandable } from '@/components/ui/expandable';
 import { markdownLinkSafety } from '@/components/external-link-dialog';
 
 export const AssistantCompaction = memo(({ part }: { part?: CompactionPart }) => {
+	const { t: translateVisible } = useLocale();
 	const [isExpanded, setIsExpanded] = useState(false);
 
 	if (!part) {
-		return <TextShimmer showLogo text='Compacting conversation' />;
+		return <TextShimmer showLogo text={translateVisible('Compacting conversation')} />;
 	}
 
 	const title = part.error ? 'Compaction failed' : 'Compacted conversation';

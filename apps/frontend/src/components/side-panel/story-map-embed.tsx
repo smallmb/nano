@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { FoldHorizontal, Pencil, UnfoldHorizontal } from 'lucide-react';
 import { memo, useMemo, useRef, useState } from 'react';
 import { incompleteMapMessage, mapBlockToInput } from '@nao/shared/story-segments';
@@ -21,6 +22,7 @@ export const StoryMapEmbed = memo(function StoryMapEmbed({
 	map: ParsedMapBlock;
 	dragHandle?: React.ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const embedData = useStoryEmbedData();
 	const embedSourceData = embedData?.[map.queryId];
 	const { sourceData: agentSourceData } = useSourceQuery(embedSourceData ? undefined : map.queryId);
@@ -33,7 +35,10 @@ export const StoryMapEmbed = memo(function StoryMapEmbed({
 
 	if (!sourceData?.data || sourceData.data.length === 0) {
 		return (
-			<StoryEmbedFallback dragHandle={dragHandle}>Map data unavailable (query: {map.queryId})</StoryEmbedFallback>
+			<StoryEmbedFallback dragHandle={dragHandle}>
+				<LocalizedText text={translateVisible('Map data unavailable (query: ')} />
+				{map.queryId})
+			</StoryEmbedFallback>
 		);
 	}
 
@@ -52,6 +57,7 @@ interface StoryMapEmbedShellProps {
 }
 
 export function StoryMapEmbedShell({ map, dragHandle, allowExpand = false, children }: StoryMapEmbedShellProps) {
+	const { t: translateVisible } = useLocale();
 	const edit = useStoryMapEdit();
 	const isInGrid = useIsInStoryGrid();
 	const [isEditOpen, setIsEditOpen] = useState(false);
@@ -100,7 +106,7 @@ export function StoryMapEmbedShell({ map, dragHandle, allowExpand = false, child
 									variant='ghost-muted'
 									size='icon-xs'
 									onClick={() => setIsEditOpen(true)}
-									title='Edit map'
+									title={translateVisible('Edit map')}
 									className='shrink-0 hover:bg-accent hover:rounded-full'
 								>
 									<Pencil className='size-3.5' />

@@ -53,7 +53,7 @@ export function TestSuiteFilterMenu({ tests, filters, onChange }: TestFiltersPro
 				<Button
 					variant='ghost'
 					size='icon-xs'
-					aria-label={translateSettingsText("Filter the tests")}
+					aria-label={translateSettingsText('Filter the tests')}
 					className={cn(
 						'shrink-0 text-muted-foreground hover:text-foreground',
 						hasTestFilters(filters) && 'bg-accent text-foreground',
@@ -64,14 +64,14 @@ export function TestSuiteFilterMenu({ tests, filters, onChange }: TestFiltersPro
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='max-h-80 w-56 overflow-y-auto'>
 				<FilterGroup
-					label={translateSettingsText("Tags")}
+					label={translateSettingsText('Tags')}
 					values={tags}
 					picked={filters.tags}
 					onChange={(picked) => onChange({ ...filters, tags: picked })}
 				/>
 				{tags.length > 0 && owners.length > 0 && <DropdownMenuSeparator />}
 				<FilterGroup
-					label={translateSettingsText("Owners")}
+					label={translateSettingsText('Owners')}
 					values={owners}
 					picked={filters.owners}
 					onChange={(picked) => onChange({ ...filters, owners: picked })}
@@ -79,7 +79,9 @@ export function TestSuiteFilterMenu({ tests, filters, onChange }: TestFiltersPro
 				{hasTestFilters(filters) && (
 					<>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem onSelect={() => onChange(NO_TEST_FILTERS)}><LocalizedText text={"Clear filters"} /></DropdownMenuItem>
+						<DropdownMenuItem onSelect={() => onChange(NO_TEST_FILTERS)}>
+							<LocalizedText text={translateSettingsText('Clear filters')} />
+						</DropdownMenuItem>
 					</>
 				)}
 			</DropdownMenuContent>
@@ -130,17 +132,17 @@ function ActiveTestFilterChips({ filters, onChange }: TestFiltersProps) {
 		<div
 			ref={containerRef}
 			className='flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden'
-			aria-label={translateSettingsText("Active filters")}
+			aria-label={translateSettingsText('Active filters')}
 		>
 			<GroupChips
-				noun='tag'
+				noun={translateSettingsText('tag')}
 				icon={<Tag />}
 				values={filters.tags}
 				isCollapsed={layout.collapseTags}
 				onChange={(tags) => onChange({ ...filters, tags })}
 			/>
 			<GroupChips
-				noun='owner'
+				noun={translateSettingsText('owner')}
 				icon={<User />}
 				values={filters.owners}
 				isCollapsed={layout.collapseOwners}
@@ -201,7 +203,10 @@ function GroupChips({
 		return (
 			<FilterChip
 				icon={icon}
-				label={formatLocaleText(translateSettingsTemplate, "{0} {1}", [values.length, translateSettingsTemplate(pluralize(noun, values.length))])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} {1}', [
+					values.length,
+					translateSettingsTemplate(pluralize(noun, values.length)),
+				])}
 				title={values.join(', ')}
 				onRemove={() => onChange([])}
 			/>

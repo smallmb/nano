@@ -275,14 +275,16 @@ export function StoryThemePreviewPanel() {
 					size='icon-sm'
 					className='mr-2 hover:rounded-full'
 					onClick={close}
-					aria-label={t("Close preview")}
+					aria-label={t('Close preview')}
 				>
 					<X className='size-3.5' strokeWidth={2.25} />
 				</Button>
 				<div className='flex min-w-0 flex-1 flex-col'>
 					<span className='truncate text-sm font-medium'>{slotLabel(current, currentVersion)}</span>
 					{currentSources && (
-						<span className='truncate text-xs text-muted-foreground' title={currentSources}><LocalizedText text={"From "} />{currentSources}
+						<span className='truncate text-xs text-muted-foreground' title={currentSources}>
+							<LocalizedText text={t('From ')} />
+							{currentSources}
 						</span>
 					)}
 				</div>
@@ -296,7 +298,10 @@ export function StoryThemePreviewPanel() {
 			</div>
 			{!isViewingLatest && (
 				<div className='flex items-center justify-between border-b bg-muted/40 px-4 py-2'>
-					<span className='text-xs text-muted-foreground'><LocalizedText text={"Viewing v"} />{currentVersion} <LocalizedText text={"of "} />{totalVersions}
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('Viewing v')} />
+						{currentVersion} <LocalizedText text={t('of ')} />
+						{totalVersions}
 					</span>
 					{isAdmin && (
 						<Button
@@ -307,7 +312,13 @@ export function StoryThemePreviewPanel() {
 							className='gap-1.5'
 						>
 							<RotateCcw className='size-3' strokeWidth={2.25} />
-							<span>{restore.isPending ? <LocalizedText text={"Restoring…"} /> : <LocalizedText text={"Restore"} />}</span>
+							<span>
+								{restore.isPending ? (
+									<LocalizedText text={t('Restoring…')} />
+								) : (
+									<LocalizedText text={t('Restore')} />
+								)}
+							</span>
 						</Button>
 					)}
 				</div>

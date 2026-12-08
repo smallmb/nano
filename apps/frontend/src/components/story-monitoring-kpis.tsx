@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDownRight, ArrowUpRight, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -21,6 +22,7 @@ import { trpc } from '@/main';
 
 /** Each tile carries its own 14-day trend, so a jump in cost or refreshes shows without a chart. */
 export function StoryMonitoringKpis({ storyId, monitoring }: { storyId: string; monitoring: StoryMonitoring }) {
+	const { t: translateVisible } = useLocale();
 	const { days, previousDays, dailyCostLimitUsd } = monitoring;
 	const cost = sumOf(days, 'costUsd');
 	const runs = sumOf(days, 'refreshes');
@@ -33,7 +35,7 @@ export function StoryMonitoringKpis({ storyId, monitoring }: { storyId: string; 
 	return (
 		<div className='grid grid-cols-3 gap-2'>
 			<SparkTile
-				label='LLM cost · 14d'
+				label={translateVisible('LLM cost · 14d')}
 				value={formatUsd(cost)}
 				detail={`${formatTokens(sumOf(days, 'tokens'))} tokens`}
 				delta={costChange}
@@ -47,9 +49,9 @@ export function StoryMonitoringKpis({ storyId, monitoring }: { storyId: string; 
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Median duration'
+				label={translateVisible('Median duration')}
 				value={formatDuration(duration)}
-				detail='per run'
+				detail={translateVisible('per run')}
 				delta={
 					duration !== null && previousDuration !== null
 						? formatSecondsChange(duration - previousDuration)
@@ -64,7 +66,7 @@ export function StoryMonitoringKpis({ storyId, monitoring }: { storyId: string; 
 				/>
 			</SparkTile>
 			<SparkTile
-				label='Refreshes · 14d'
+				label={translateVisible('Refreshes · 14d')}
 				value={formatInteger(runs)}
 				detail={failed > 0 ? `${formatInteger(failed)} failed` : 'none failed'}
 				delta={formatChange(runs, sumOf(previousDays, 'refreshes'))}
@@ -81,6 +83,7 @@ export function StoryMonitoringKpis({ storyId, monitoring }: { storyId: string; 
 
 /** The daily cost that sends the owner an alert; empty goes back to the default. */
 function CostLimitEditor({ storyId, limitUsd }: { storyId: string; limitUsd: number }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const setLimit = useMutation(
 		trpc.monitoring.setStoryCostLimit.mutationOptions({
@@ -90,13 +93,15 @@ function CostLimitEditor({ storyId, limitUsd }: { storyId: string; limitUsd: num
 	);
 	return (
 		<CostLimitPopover
-			title='Alert me when this story costs more than'
+			title={translateVisible('Alert me when this story costs more than')}
 			limitUsd={limitUsd}
 			onSave={(nextLimitUsd) => setLimit.mutateAsync({ storyId, limitUsd: nextLimitUsd })}
 		>
 			<button type='button' className='flex items-center gap-1 hover:text-foreground'>
 				<span className='w-3 border-t border-dashed border-destructive/60' />
-				alert at {formatUsd(limitUsd)}/day
+				<LocalizedText text={translateVisible('alert at ')} />
+				{formatUsd(limitUsd)}
+				<LocalizedText text={translateVisible('/day')} />
 				<Pencil className='size-2.5' />
 			</button>
 		</CostLimitPopover>
@@ -115,6 +120,7 @@ export function CostLimitPopover({
 	onSave: (limitUsd: number | null) => Promise<unknown>;
 	children: ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	const initialDraft = limitUsd === undefined ? '' : String(limitUsd);
 	const [isOpen, setIsOpen] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
@@ -160,12 +166,16 @@ export function CostLimitPopover({
 						className='h-8'
 						autoFocus
 					/>
-					<span className='shrink-0 text-muted-foreground'>/ day</span>
+					<span className='shrink-0 text-muted-foreground'>
+						<LocalizedText text={translateVisible('/ day')} />
+					</span>
 					<Button type='submit' size='sm' disabled={!isValid || isSaving}>
-						Save
+						<LocalizedText text={translateVisible('Save')} />
 					</Button>
 				</form>
-				<span className='text-muted-foreground'>Leave empty for the default limit.</span>
+				<span className='text-muted-foreground'>
+					<LocalizedText text={translateVisible('Leave empty for the default limit.')} />
+				</span>
 			</PopoverContent>
 		</Popover>
 	);

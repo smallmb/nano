@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ArrowDown, ArrowUp, ChevronDown, Group } from 'lucide-react';
 import type { Column, Row } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
@@ -36,13 +37,15 @@ export function MonitoringTableSection({
 	pagination: ReactNode;
 	children: ReactNode;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<section className='flex min-h-[400px] min-w-0 flex-1 flex-col overflow-hidden xl:min-h-0'>
 			<div className='flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pb-2 md:px-8'>
 				<h2 className='text-sm font-semibold'>
 					{title}
 					<span className='ml-2 text-xs font-normal text-muted-foreground'>
-						{formatInteger(shownCount)} of {formatInteger(totalCount)}
+						{formatInteger(shownCount)} <LocalizedText text={translateVisible(' of ')} />
+						{formatInteger(totalCount)}
 					</span>
 				</h2>
 				<div className='flex flex-wrap items-center gap-2'>{controls}</div>
@@ -95,6 +98,7 @@ export function ColumnMenu<T>({
 	rows: T[];
 	formatValue?: (value: string) => string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const sorted = column.getIsSorted();
 	const filterValues = (column.getFilterValue() as string[] | undefined) ?? [];
 	const canFilter = column.getCanFilter() && column.columnDef.meta?.filterable;
@@ -116,10 +120,10 @@ export function ColumnMenu<T>({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='w-56'>
 				<DropdownMenuItem onSelect={() => column.toggleSorting(false)}>
-					<ArrowUp /> Sort ascending
+					<ArrowUp /> <LocalizedText text={translateVisible(' Sort ascending')} />
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={() => column.toggleSorting(true)}>
-					<ArrowDown /> Sort descending
+					<ArrowDown /> <LocalizedText text={translateVisible(' Sort descending')} />
 				</DropdownMenuItem>
 				{column.getCanGroup() && (
 					<DropdownMenuItem onSelect={() => column.toggleGrouping()}>
@@ -129,7 +133,9 @@ export function ColumnMenu<T>({
 				{canFilter && (
 					<>
 						<DropdownMenuSeparator />
-						<DropdownMenuLabel className='text-xs text-muted-foreground'>Show only</DropdownMenuLabel>
+						<DropdownMenuLabel className='text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Show only')} />
+						</DropdownMenuLabel>
 						{facets.map(([value, count]) => (
 							<DropdownMenuCheckboxItem
 								key={value}

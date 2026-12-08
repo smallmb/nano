@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Activity, Dot, Globe, Lock, ShieldCheck, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { StoryPanelDisplayMode, Visibility } from '@nao/shared/types';
@@ -74,30 +75,38 @@ export function AuthorDateLabel({ author, createdAt }: { author: string; created
 }
 
 export function NoResults({ query }: { query: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<p className='text-muted-foreground text-sm py-12 text-center'>
-			No results matching &ldquo;{query.trim()}&rdquo;
+			<LocalizedText text={translateVisible('No results matching “')} />
+			{query.trim()}&rdquo;
 		</p>
 	);
 }
 
 export function LiveBadge({ iconOnly = false }: { iconOnly?: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
-		<SimpleTooltip content='Live story'>
+		<SimpleTooltip content={translateVisible('Live story')}>
 			<span className='inline-flex items-center text-primary gap-1'>
 				<Activity className='size-3' />
-				<span className={iconOnly ? 'sr-only' : 'text-[11px] font-medium truncate'}>Live</span>
+				<span className={iconOnly ? 'sr-only' : 'text-[11px] font-medium truncate'}>
+					<LocalizedText text={translateVisible('Live')} />
+				</span>
 			</span>
 		</SimpleTooltip>
 	);
 }
 
 export function CertifiedBadge({ certifiedByName }: { certifiedByName?: string | null }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<SimpleTooltip content={certifiedByName ? `Certified by ${certifiedByName}` : 'Certified by an admin'}>
 			<span className='inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-amber-700 shadow-xs dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300'>
 				<ShieldCheck className='size-3' />
-				<span className='text-[11px] font-medium truncate'>Certified</span>
+				<span className='text-[11px] font-medium truncate'>
+					<LocalizedText text={translateVisible('Certified')} />
+				</span>
 			</span>
 		</SimpleTooltip>
 	);

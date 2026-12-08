@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createCellBackgroundResolver, sanitizeConditionalFormats } from '@nao/shared/conditional-formatting';
 import { TableDisplay } from '@nao/shared/table-display';
 import {
@@ -124,6 +125,7 @@ interface TableActionsProps {
 }
 
 function TableActions({ rows, columns, filename, onEditFormat, onFullscreen }: TableActionsProps) {
+	const { t: translateVisible } = useLocale();
 	const [exportMenuOpen, setExportMenuOpen] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 
@@ -142,31 +144,41 @@ function TableActions({ rows, columns, filename, onEditFormat, onFullscreen }: T
 	return (
 		<div className='nao-table__actions'>
 			{onEditFormat && (
-				<button type='button' onClick={onEditFormat} title='Edit formatting' aria-label='Edit formatting'>
+				<button
+					type='button'
+					onClick={onEditFormat}
+					title={translateVisible('Edit formatting')}
+					aria-label={translateVisible('Edit formatting')}
+				>
 					<PencilIcon />
 				</button>
 			)}
 			{!isStoryExport() && (
 				<>
-					<button type='button' onClick={handleCopy} title='Copy rows' aria-label='Copy rows'>
+					<button
+						type='button'
+						onClick={handleCopy}
+						title={translateVisible('Copy rows')}
+						aria-label={translateVisible('Copy rows')}
+					>
 						<CopyIcon />
 					</button>
 					<div className='nao-table__export' ref={menuRef}>
 						<button
 							type='button'
 							onClick={() => setExportMenuOpen((current) => !current)}
-							title='Export data'
-							aria-label='Export data'
+							title={translateVisible('Export data')}
+							aria-label={translateVisible('Export data')}
 						>
 							<DownloadIcon />
 						</button>
 						{exportMenuOpen && (
 							<div className='nao-table__export-menu'>
 								<button type='button' onClick={() => handleExport('csv')}>
-									CSV
+									<LocalizedText text={translateVisible('CSV')} />
 								</button>
 								<button type='button' onClick={() => handleExport('xlsx')}>
-									Excel (XLSX)
+									<LocalizedText text={translateVisible('Excel (XLSX)')} />
 								</button>
 							</div>
 						)}
@@ -174,7 +186,12 @@ function TableActions({ rows, columns, filename, onEditFormat, onFullscreen }: T
 				</>
 			)}
 			{onFullscreen && (
-				<button type='button' onClick={onFullscreen} title='View fullscreen' aria-label='View fullscreen'>
+				<button
+					type='button'
+					onClick={onFullscreen}
+					title={translateVisible('View fullscreen')}
+					aria-label={translateVisible('View fullscreen')}
+				>
 					<MaximizeIcon />
 				</button>
 			)}
@@ -190,6 +207,7 @@ interface FullscreenOverlayProps {
 }
 
 function FullscreenOverlay({ title, onClose, actions, children }: FullscreenOverlayProps) {
+	const { t: translateVisible } = useLocale();
 	const closeButtonRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
@@ -222,7 +240,7 @@ function FullscreenOverlay({ title, onClose, actions, children }: FullscreenOver
 						type='button'
 						className='nao-table__overlay-close'
 						onClick={onClose}
-						aria-label='Close fullscreen'
+						aria-label={translateVisible('Close fullscreen')}
 					>
 						<XIcon />
 					</button>
@@ -289,6 +307,7 @@ function TableFooter({
 	onPageChange,
 	onPageSizeChange,
 }: TablePaginationProps) {
+	const { t: translateVisible } = useLocale();
 	const canPrevious = pageIndex > 0;
 	const canNext = pageIndex < pageCount - 1;
 	const pageSizeOptions = PAGE_SIZE_OPTIONS.includes(pageSize)
@@ -297,12 +316,16 @@ function TableFooter({
 
 	return (
 		<div className='nao-table__footer'>
-			<span>{totalRows} rows</span>
+			<span>
+				{totalRows} <LocalizedText text={translateVisible(' rows')} />
+			</span>
 			<div className='nao-table__pager'>
 				<div className='nao-table__page-size'>
-					<span>Rows per page</span>
+					<span>
+						<LocalizedText text={translateVisible('Rows per page')} />
+					</span>
 					<select
-						aria-label='Rows per page'
+						aria-label={translateVisible('Rows per page')}
 						value={pageSize}
 						onChange={(event) => onPageSizeChange(Number(event.target.value))}
 					>
@@ -314,14 +337,16 @@ function TableFooter({
 					</select>
 				</div>
 				<span>
-					Page {pageIndex + 1} of {pageCount}
+					<LocalizedText text={translateVisible('Page ')} />
+					{pageIndex + 1} <LocalizedText text={translateVisible(' of ')} />
+					{pageCount}
 				</span>
 				<div className='nao-table__pager-buttons'>
 					<button
 						type='button'
 						onClick={() => onPageChange(0)}
 						disabled={!canPrevious}
-						aria-label='Go to first page'
+						aria-label={translateVisible('Go to first page')}
 					>
 						<ChevronsLeftIcon />
 					</button>
@@ -329,7 +354,7 @@ function TableFooter({
 						type='button'
 						onClick={() => onPageChange(pageIndex - 1)}
 						disabled={!canPrevious}
-						aria-label='Go to previous page'
+						aria-label={translateVisible('Go to previous page')}
 					>
 						<ChevronLeftIcon />
 					</button>
@@ -337,7 +362,7 @@ function TableFooter({
 						type='button'
 						onClick={() => onPageChange(pageIndex + 1)}
 						disabled={!canNext}
-						aria-label='Go to next page'
+						aria-label={translateVisible('Go to next page')}
 					>
 						<ChevronRightIcon />
 					</button>
@@ -345,7 +370,7 @@ function TableFooter({
 						type='button'
 						onClick={() => onPageChange(pageCount - 1)}
 						disabled={!canNext}
-						aria-label='Go to last page'
+						aria-label={translateVisible('Go to last page')}
 					>
 						<ChevronsRightIcon />
 					</button>

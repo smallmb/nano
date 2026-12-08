@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { Streamdown } from 'streamdown';
 import { executeSandboxedCode } from '@nao/shared/tools';
@@ -12,6 +13,7 @@ type ViewMode = 'output' | 'code';
 export const ExecuteSandboxedCodeToolCall = ({
 	toolPart: { output, input },
 }: ToolCallComponentProps<'execute_sandboxed_code'>) => {
+	const { t: translateVisible } = useLocale();
 	const [viewMode, setViewMode] = useState<ViewMode>('output');
 	const { isSettled } = useToolCallContext();
 
@@ -65,13 +67,16 @@ export const ExecuteSandboxedCodeToolCall = ({
 			title={
 				<span className='flex items-center gap-1.5'>
 					<Box size={12} className='shrink-0 opacity-60' />
-					{isSettled ? 'Ran' : 'Running'} {language}{' '}
+					<LocalizedText text={translateVisible(isSettled ? 'Ran' : 'Running')} /> {language}{' '}
 					<span className='text-xs font-normal truncate'>{codePreview.replace(/\n/g, ' ')}</span>
 				</span>
 			}
 			badge={
 				isSettled && exitCode !== null ? (
-					<span className={cn(hasError ? 'text-red-400' : 'text-green-400')}>exit {exitCode}</span>
+					<span className={cn(hasError ? 'text-red-400' : 'text-green-400')}>
+						<LocalizedText text={translateVisible('exit ')} />
+						{exitCode}
+					</span>
 				) : undefined
 			}
 			actions={isSettled ? actions : []}
@@ -109,7 +114,10 @@ export const ExecuteSandboxedCodeToolCall = ({
 							{setupInfo && <span>{setupInfo}</span>}
 							<span className='flex items-center gap-1'>
 								<Cpu size={10} />
-								{vmSize.toUpperCase()} · {vmSpecs.memoryMib}MB · {vmSpecs.cpus}cpu
+								{vmSize.toUpperCase()} · {vmSpecs.memoryMib}
+								<LocalizedText text={translateVisible('MB · ')} />
+								{vmSpecs.cpus}
+								<LocalizedText text={translateVisible('cpu')} />
 							</span>
 							{sandboxId && (
 								<span className='ml-auto font-mono truncate max-w-[180px]' title={sandboxId}>
@@ -143,11 +151,15 @@ export const ExecuteSandboxedCodeToolCall = ({
 						</div>
 					)}
 					{!output.stdout && !output.stderr && !savedFiles?.length && (
-						<div className='p-4 text-center text-foreground/50 text-sm'>No output</div>
+						<div className='p-4 text-center text-foreground/50 text-sm'>
+							<LocalizedText text={translateVisible('No output')} />
+						</div>
 					)}
 				</div>
 			) : (
-				<div className='p-4 text-center text-foreground/50 text-sm'>Running in sandbox...</div>
+				<div className='p-4 text-center text-foreground/50 text-sm'>
+					<LocalizedText text={translateVisible('Running in sandbox...')} />
+				</div>
 			)}
 		</ToolCallWrapper>
 	);

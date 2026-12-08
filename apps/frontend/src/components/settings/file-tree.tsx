@@ -160,14 +160,14 @@ function FileTreeSearch({
 						onSearchChange('');
 					}
 				}}
-				placeholder={t("Search files")}
-				aria-label={t("Search files")}
+				placeholder={t('Search files')}
+				aria-label={t('Search files')}
 				className='h-full min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground'
 			/>
 			{search && (
 				<button
 					type='button'
-					aria-label={t("Clear search")}
+					aria-label={t('Clear search')}
 					onClick={() => onSearchChange('')}
 					className='flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-muted hover:text-foreground'
 				>
@@ -177,8 +177,16 @@ function FileTreeSearch({
 			<SimpleTooltip
 				content={
 					<div className='flex flex-col'>
-						<span>{isContentSearchEnabled ? <LocalizedText text={"Searching inside files"} /> : <LocalizedText text={"Search inside files"} />}</span>
-						<span><LocalizedText text={"Turn off if your project is very large."} /></span>
+						<span>
+							{isContentSearchEnabled ? (
+								<LocalizedText text={t('Searching inside files')} />
+							) : (
+								<LocalizedText text={t('Search inside files')} />
+							)}
+						</span>
+						<span>
+							<LocalizedText text={t('Turn off if your project is very large.')} />
+						</span>
 					</div>
 				}
 			>
@@ -186,7 +194,7 @@ function FileTreeSearch({
 					type='button'
 					onClick={() => onContentSearchEnabledChange(!isContentSearchEnabled)}
 					aria-pressed={isContentSearchEnabled}
-					aria-label={t("Search inside files")}
+					aria-label={t('Search inside files')}
 					className={cn(
 						'flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
 						isContentSearchEnabled
@@ -211,13 +219,18 @@ function TreeEmptyState({
 	contentSearchFailed,
 	isContentSearchPending,
 }: Pick<FileTreeProps, 'contentSearchFailed' | 'isContentSearchPending'>) {
+	const { t: translateVisible } = useLocale();
 	if (contentSearchFailed) {
 		return null;
 	}
 
 	return (
 		<div className='px-3 py-4 text-xs text-muted-foreground text-center'>
-			{isContentSearchPending ? <LocalizedText text={"Searching…"} /> : <LocalizedText text={"No files found"} />}
+			{isContentSearchPending ? (
+				<LocalizedText text={translateVisible('Searching…')} />
+			) : (
+				<LocalizedText text={translateVisible('No files found')} />
+			)}
 		</div>
 	);
 }
@@ -277,7 +290,14 @@ function FileTreeNode({
 		<div>
 			<button
 				onClick={handleClick}
-				title={contentMatch ? formatLocaleText(translateSettingsTemplate, "Line {0}: {1}", [contentMatch.line, contentMatch.text]) : undefined}
+				title={
+					contentMatch
+						? formatLocaleText(translateSettingsTemplate, 'Line {0}: {1}', [
+								contentMatch.line,
+								contentMatch.text,
+							])
+						: undefined
+				}
 				className={cn(
 					'flex h-7 w-full cursor-pointer items-center gap-2 rounded-md pr-2 text-left text-[13px] transition-colors',
 					isSelected
@@ -304,13 +324,13 @@ function FileTreeNode({
 				)}
 				<span className={cn('truncate', changeMark && getChangeMarkColor(changeMark))}>{entry.name}</span>
 				{entry.readOnly && (
-					<SimpleTooltip content='Read-only'>
-						<Lock className='size-3 shrink-0 text-muted-foreground/70' aria-label={t("Read-only")} />
+					<SimpleTooltip content={t('Read-only')}>
+						<Lock className='size-3 shrink-0 text-muted-foreground/70' aria-label={t('Read-only')} />
 					</SimpleTooltip>
 				)}
 				{folderChange && (
 					<span
-						aria-label={t("Holds changed files")}
+						aria-label={t('Holds changed files')}
 						className={cn(
 							'ml-auto size-1.5 shrink-0 rounded-full',
 							folderChange === 'upstream' ? 'bg-primary' : 'bg-amber-500',

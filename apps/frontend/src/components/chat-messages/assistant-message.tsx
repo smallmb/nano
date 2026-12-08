@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { memo, useMemo } from 'react';
 import { Navigation } from 'lucide-react';
 import type { UIMessage } from '@nao/backend/chat';
@@ -50,6 +51,7 @@ export const AssistantMessage = memo(
 		storyIntroMessageId: string | undefined;
 		answerStartedAt: number | undefined;
 	}) => {
+		const { t: translateVisible } = useLocale();
 		const chatId = useChatId();
 		const { error } = useAgentContext();
 		const [toolCallDensity] = useToolCallDensity();
@@ -79,7 +81,9 @@ export const AssistantMessage = memo(
 					<MessageParts parts={messageParts} />
 
 					{isSettled && !hasContent && !(isLastMessage && error) && (
-						<div className='text-muted-foreground italic text-sm'>No response</div>
+						<div className='text-muted-foreground italic text-sm'>
+							<LocalizedText text={translateVisible('No response')} />
+						</div>
 					)}
 
 					{isCompacting ? <AssistantCompaction /> : !isSettled && !hasLogoRow && <TextShimmer showLogo />}
@@ -227,11 +231,12 @@ function hasRowLedByLogo(parts: GroupedMessagePart[]): boolean {
 }
 
 function SteeredMessage({ text }: { text: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col items-end gap-1 my-1'>
 			<span className='flex items-center gap-1 text-xs text-muted-foreground'>
 				<Navigation className='size-3' />
-				Steered mid-answer
+				<LocalizedText text={translateVisible('Steered mid-answer')} />
 			</span>
 			<div className='rounded-2xl px-3 py-2 bg-panel text-card-foreground max-w-xl whitespace-pre-wrap'>
 				{text}

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { File, Folder, Link } from 'lucide-react';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import { McpTitle } from './mcp-title';
@@ -20,16 +21,18 @@ const getIcon = (type?: string) => {
 };
 
 const McpListTitle = ({ target, isSettled }: { target: McpTarget; isSettled: boolean }) => {
+	const { t: translateVisible } = useLocale();
 	const appName = useAppName();
 	return (
 		<McpTitle server={target.server}>
-			{isSettled ? 'Listed' : 'Listing...'}{' '}
+			<LocalizedText text={translateVisible(isSettled ? 'Listed' : 'Listing...')} />{' '}
 			{target.server ? getMcpToolsLabel(target.server, appName) : 'MCP servers'}
 		</McpTitle>
 	);
 };
 
 export const ListToolCall = ({ toolPart }: ToolCallComponentProps<'list'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const output = toolPart.output;
 	const input = toolPart.input;
@@ -44,14 +47,18 @@ export const ListToolCall = ({ toolPart }: ToolCallComponentProps<'list'>) => {
 						<McpListTitle target={mcpTarget} isSettled={false} />
 					) : (
 						<>
-							Listing...{' '}
+							<LocalizedText text={translateVisible('Listing...')} />{' '}
 							<code className='text-xs font-[Geist]! bg-accent/70! px-0.5 py-0.5 rounded'>
 								{input?.path}
 							</code>
 						</>
 					)
 				}
-				children={<div className='p-4 text-center text-foreground/50 text-sm'>Listing...</div>}
+				children={
+					<div className='p-4 text-center text-foreground/50 text-sm'>
+						<LocalizedText text={translateVisible('Listing...')} />
+					</div>
+				}
 			/>
 		);
 	}
@@ -63,7 +70,7 @@ export const ListToolCall = ({ toolPart }: ToolCallComponentProps<'list'>) => {
 					<McpListTitle target={mcpTarget} isSettled={true} />
 				) : (
 					<>
-						Listed{' '}
+						<LocalizedText text={translateVisible('Listed')} />{' '}
 						<code className='text-xs font-[Geist]! bg-accent/70! px-1 py-0.5 rounded'>{input?.path}</code>
 					</>
 				)
@@ -87,7 +94,10 @@ export const ListToolCall = ({ toolPart }: ToolCallComponentProps<'list'>) => {
 								)}
 								{item.type === 'directory' && item.itemCount !== undefined && (
 									<span className='text-xs text-foreground/40'>
-										{item.itemCount} {item.itemCount === 1 ? 'item' : 'items'}
+										{item.itemCount}{' '}
+										<LocalizedText
+											text={translateVisible(item.itemCount === 1 ? 'item' : 'items')}
+										/>
 									</span>
 								)}
 								{item.size && (
@@ -97,7 +107,9 @@ export const ListToolCall = ({ toolPart }: ToolCallComponentProps<'list'>) => {
 						))}
 					</div>
 					{entries.length === 0 && (
-						<div className='p-4 text-center text-foreground/50 text-sm'>Empty directory</div>
+						<div className='p-4 text-center text-foreground/50 text-sm'>
+							<LocalizedText text={translateVisible('Empty directory')} />
+						</div>
 					)}
 				</div>
 			)}

@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import * as SheetPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -34,6 +35,7 @@ export function MonitoringPanel({
 	layout = 'sheet',
 	children,
 }: MonitoringPanelProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<MonitoringFrame layout={layout} open={open} onOpenChange={onOpenChange}>
 			<header className='flex items-start justify-between gap-2 px-6 pt-5'>
@@ -47,7 +49,7 @@ export function MonitoringPanel({
 				<div className='flex shrink-0 items-center gap-1.5'>
 					{headerActions}
 					<SheetPrimitive.Close asChild>
-						<Button variant='ghost' size='icon-sm' aria-label='Close'>
+						<Button variant='ghost' size='icon-sm' aria-label={translateVisible('Close')}>
 							<X className='size-4' />
 						</Button>
 					</SheetPrimitive.Close>

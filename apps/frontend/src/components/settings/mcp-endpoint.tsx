@@ -55,7 +55,7 @@ export function McpEndpointSettings({ isAdmin, section, onSectionChange }: Props
 	return (
 		<div className='flex flex-col gap-8'>
 			<SegmentedControl
-				label={t("nao MCP sections")}
+				label={t('nao MCP sections')}
 				options={sections}
 				value={activeSection}
 				onChange={onSectionChange}
@@ -122,14 +122,16 @@ function EndpointCard({
 
 	return (
 		<SettingsCard
-			title={t("MCP Server")}
-			description={t("Allow external AI clients (Claude, Cursor, Codex, ChatGPT, etc.) to connect, and choose what they can do.")}
+			title={t('MCP Server')}
+			description={t(
+				'Allow external AI clients (Claude, Cursor, Codex, ChatGPT, etc.) to connect, and choose what they can do.',
+			)}
 			divide
 			className='gap-4 *:not-last:pb-4'
 		>
 			<SettingsToggleRow
 				id='mcp-enabled'
-				label={t("Enable MCP endpoint")}
+				label={t('Enable MCP endpoint')}
 				description=''
 				checked={modes.endpointEnabled}
 				onCheckedChange={(v) => toggle('enabled', v)}
@@ -138,9 +140,11 @@ function EndpointCard({
 			<div className='flex flex-col gap-4'>
 				<SettingsToggleRow
 					id='mcp-sub-agent-mode'
-					label={t("Sub-agent mode")}
+					label={t('Sub-agent mode')}
 					description={renderInline(
-						translateSettingsText("Delegates analytics tasks to nao's agent through `ask_nao`, on the model selected below (or the project default chat model) unless the caller names a `model`. The full reasoning trace is saved as a chat visible in the nao UI."),
+						translateSettingsText(
+							"Delegates analytics tasks to nao's agent through `ask_nao`, on the model selected below (or the project default chat model) unless the caller names a `model`. The full reasoning trace is saved as a chat visible in the nao UI.",
+						),
 					)}
 					checked={modes.subAgentModeEnabled}
 					onCheckedChange={(v) => toggle('subAgentModeEnabled', v)}
@@ -156,8 +160,10 @@ function EndpointCard({
 			</div>
 			<SettingsToggleRow
 				id='mcp-context-layer-mode'
-				label={t("Context-layer mode")}
-				description={t("Gives the client direct access to the project context and the databases: it drives the analysis step by step.")}
+				label={t('Context-layer mode')}
+				description={t(
+					'Gives the client direct access to the project context and the databases: it drives the analysis step by step.',
+				)}
 				checked={modes.contextLayerModeEnabled}
 				onCheckedChange={(v) => toggle('contextLayerModeEnabled', v)}
 				disabled={modeDisabled}
@@ -193,9 +199,11 @@ function SubAgentModelField({
 
 	return (
 		<ModelSelectField
-			label={t("Sub-agent model")}
+			label={t('Sub-agent model')}
 			description={renderInline(
-				translateSettingsText("The model `ask_nao` answers with. Leave it on the default chat model to follow the project-wide choice from Agent › Models."),
+				translateSettingsText(
+					'The model `ask_nao` answers with. Leave it on the default chat model to follow the project-wide choice from Agent › Models.',
+				),
 			)}
 			value={value}
 			unavailableWarning='The selected model is no longer offered to users. ask_nao falls back to another available model until you pick a new one.'
@@ -414,8 +422,12 @@ function ConnectionGuide({ projectName, endpointUrl }: { projectName: string; en
 
 	return (
 		<SettingsCard
-			title={t("Connection guide")}
-			description={formatLocaleText(translateSettingsTemplate, "The endpoint URL is scoped to {0}. Switch project to get the URL of another one.", [projectName])}
+			title={t('Connection guide')}
+			description={formatLocaleText(
+				translateSettingsTemplate,
+				'The endpoint URL is scoped to {0}. Switch project to get the URL of another one.',
+				[projectName],
+			)}
 		>
 			<div className='flex flex-col gap-4'>
 				<div className='flex gap-2 flex-wrap items-center'>
@@ -430,10 +442,10 @@ function ConnectionGuide({ projectName, endpointUrl }: { projectName: string; en
 						</Button>
 					))}
 					<div className='flex items-center gap-1.5 ml-auto'>
-						<Button variant='outline' size='icon-sm' onClick={goPrev} aria-label={t("Previous provider")}>
+						<Button variant='outline' size='icon-sm' onClick={goPrev} aria-label={t('Previous provider')}>
 							<ChevronLeft className='size-3.5' />
 						</Button>
-						<Button variant='outline' size='icon-sm' onClick={goNext} aria-label={t("Next provider")}>
+						<Button variant='outline' size='icon-sm' onClick={goNext} aria-label={t('Next provider')}>
 							<ChevronRight className='size-3.5' />
 						</Button>
 					</div>
@@ -446,13 +458,15 @@ function ConnectionGuide({ projectName, endpointUrl }: { projectName: string; en
 							className={`flex flex-col gap-3 ${i > 0 ? 'pt-3' : ''} ${i < selected.methods.length - 1 ? 'pb-3' : ''}`}
 						>
 							{method.label && (
-								<p className='text-xs font-medium text-foreground'><LocalizedText text={"Method "} />{i + 1} — {method.label}
+								<p className='text-xs font-medium text-foreground'>
+									<LocalizedText text={t('Method ')} />
+									{i + 1} — {method.label}
 								</p>
 							)}
 							<StepsList steps={method.steps} />
 							{method.config && (
 								<ConfigBlock
-									label={method.configLabel ?? t("Config")}
+									label={method.configLabel ?? t('Config')}
 									template={method.config}
 									token={tokenQuery.data?.token}
 								/>
@@ -511,8 +525,8 @@ function RotatableToken({ token }: { token: string }) {
 			<button
 				type='button'
 				onClick={() => setConfirmOpen(true)}
-				aria-label={t("Rotate token")}
-				title={t("Rotate token")}
+				aria-label={t('Rotate token')}
+				title={t('Rotate token')}
 				className='absolute -right-7 top-1/2 -translate-y-1/2 p-0.5 pl-1.5 rounded cursor-pointer text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/token:opacity-100'
 			>
 				<RotateCw className='size-3' />
@@ -524,9 +538,11 @@ function RotatableToken({ token }: { token: string }) {
 					setConfirmOpen(open);
 					rotateMutation.reset();
 				}}
-				title={t("Rotate bearer token?")}
-				description={t("A new token will be generated. MCP clients using the current token will stop working until you update their config.")}
-				confirmLabel={translateSettingsText("Rotate")}
+				title={t('Rotate bearer token?')}
+				description={t(
+					'A new token will be generated. MCP clients using the current token will stop working until you update their config.',
+				)}
+				confirmLabel={translateSettingsText('Rotate')}
 				onConfirm={() => rotateMutation.mutate()}
 				isPending={rotateMutation.isPending}
 				error={rotateMutation.error?.message}
@@ -591,6 +607,7 @@ function renderInline(text: string) {
 }
 
 function CopyButton({ text }: { text: string }) {
+	const { t: translateVisible } = useLocale();
 	const [copied, setCopied] = useState(false);
 
 	const handleCopy = async () => {
@@ -602,7 +619,11 @@ function CopyButton({ text }: { text: string }) {
 	return (
 		<Button variant='outline' size='sm' onClick={handleCopy} className='shrink-0'>
 			{copied ? <Check className='size-3.5 mr-1.5' /> : <Copy className='size-3.5 mr-1.5' />}
-			{copied ? <LocalizedText text={"Copied"} /> : <LocalizedText text={"Copy"} />}
+			{copied ? (
+				<LocalizedText text={translateVisible('Copied')} />
+			) : (
+				<LocalizedText text={translateVisible('Copy')} />
+			)}
 		</Button>
 	);
 }
@@ -658,27 +679,43 @@ function OAuthClientsCard() {
 
 	return (
 		<SettingsCard
-			title={t("Connected apps")}
-			description={t("OAuth clients external MCP tools use to connect to this workspace (Claude, Cursor, dust.tt, …).")}
+			title={t('Connected apps')}
+			description={t(
+				'OAuth clients external MCP tools use to connect to this workspace (Claude, Cursor, dust.tt, …).',
+			)}
 		>
 			<div className='flex justify-end'>
 				<Button size='sm' variant='outline' onClick={() => setAddOpen(true)}>
-					<Plus className='size-3.5 mr-1.5' /><LocalizedText text={"Add client"} /></Button>
+					<Plus className='size-3.5 mr-1.5' />
+					<LocalizedText text={t('Add client')} />
+				</Button>
 			</div>
 
 			{clientsQuery.isLoading ? (
-				<p className='text-sm text-muted-foreground text-center py-4'><LocalizedText text={"Loading…"} /></p>
+				<p className='text-sm text-muted-foreground text-center py-4'>
+					<LocalizedText text={t('Loading…')} />
+				</p>
 			) : clientsQuery.isError ? (
-				<p className='text-sm text-destructive text-center py-4'><LocalizedText text={"Failed to load OAuth clients."} /></p>
+				<p className='text-sm text-destructive text-center py-4'>
+					<LocalizedText text={t('Failed to load OAuth clients.')} />
+				</p>
 			) : clients.length === 0 ? (
-				<p className='text-sm text-muted-foreground text-center py-4'><LocalizedText text={"No OAuth clients yet."} /></p>
+				<p className='text-sm text-muted-foreground text-center py-4'>
+					<LocalizedText text={t('No OAuth clients yet.')} />
+				</p>
 			) : (
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead><LocalizedText text={"Name"} /></TableHead>
-							<TableHead><LocalizedText text={"Client ID"} /></TableHead>
-							<TableHead><LocalizedText text={"Type"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Name')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Client ID')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Type')} />
+							</TableHead>
 							<TableHead className='w-8' />
 						</TableRow>
 					</TableHeader>
@@ -690,13 +727,19 @@ function OAuthClientsCard() {
 									<code className='text-xs'>{client.clientId}</code>
 								</TableCell>
 								<TableCell>
-									<Badge variant='outline'>{client.isPublic ? <LocalizedText text={"Public"} /> : <LocalizedText text={"Confidential"} />}</Badge>
+									<Badge variant='outline'>
+										{client.isPublic ? (
+											<LocalizedText text={t('Public')} />
+										) : (
+											<LocalizedText text={t('Confidential')} />
+										)}
+									</Badge>
 								</TableCell>
 								<TableCell>
 									<Button
 										variant='ghost'
 										size='icon-sm'
-										aria-label={t("Delete client")}
+										aria-label={t('Delete client')}
 										onClick={() => setDeleteClientId(client.clientId)}
 									>
 										<Trash2 className='size-3.5' />
@@ -737,9 +780,11 @@ function OAuthClientsCard() {
 						deleteMutation.reset();
 					}
 				}}
-				title={t("Delete OAuth client?")}
-				description={t("Apps using this client will immediately lose access to the MCP endpoint. This cannot be undone.")}
-				confirmLabel={translateSettingsText("Delete")}
+				title={t('Delete OAuth client?')}
+				description={t(
+					'Apps using this client will immediately lose access to the MCP endpoint. This cannot be undone.',
+				)}
+				confirmLabel={translateSettingsText('Delete')}
 				isPending={deleteMutation.isPending}
 				error={deleteMutation.error?.message}
 				onConfirm={() => {
@@ -793,33 +838,53 @@ function AddClientDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle><LocalizedText text={"Add OAuth client"} /></DialogTitle>
-					<DialogDescription><LocalizedText text={"Register a client for an external MCP tool. The secret is shown once after creation."} /></DialogDescription>
+					<DialogTitle>
+						<LocalizedText text={t('Add OAuth client')} />
+					</DialogTitle>
+					<DialogDescription>
+						<LocalizedText
+							text={t(
+								'Register a client for an external MCP tool. The secret is shown once after creation.',
+							)}
+						/>
+					</DialogDescription>
 				</DialogHeader>
 
 				<div className='grid gap-4'>
 					<div className='grid gap-2'>
-						<label htmlFor='oauth-client-name' className='text-sm font-medium text-foreground'><LocalizedText text={"Name"} /></label>
+						<label htmlFor='oauth-client-name' className='text-sm font-medium text-foreground'>
+							<LocalizedText text={t('Name')} />
+						</label>
 						<Input
 							id='oauth-client-name'
-							placeholder={t("dust.tt")}
+							placeholder={t('dust.tt')}
 							value={name}
 							onChange={(e) => setName(e.target.value)}
 						/>
 					</div>
 					<div className='grid gap-2'>
-						<label htmlFor='oauth-client-redirect' className='text-sm font-medium text-foreground'><LocalizedText text={"Redirect URI"} /></label>
+						<label htmlFor='oauth-client-redirect' className='text-sm font-medium text-foreground'>
+							<LocalizedText text={t('Redirect URI')} />
+						</label>
 						<Input
 							id='oauth-client-redirect'
-							placeholder={t("https://eu.dust.tt/oauth/mcp_static/finalize")}
+							placeholder={t('https://eu.dust.tt/oauth/mcp_static/finalize')}
 							value={redirectUri}
 							onChange={(e) => setRedirectUri(e.target.value)}
 						/>
 					</div>
 					<div className='flex items-center justify-between'>
 						<div>
-							<label htmlFor='oauth-client-confidential' className='text-sm font-medium text-foreground'><LocalizedText text={"Confidential client"} /></label>
-							<p className='text-xs text-muted-foreground'><LocalizedText text={"Issues a client secret (server-to-server). Turn off for PKCE-only public clients."} /></p>
+							<label htmlFor='oauth-client-confidential' className='text-sm font-medium text-foreground'>
+								<LocalizedText text={t('Confidential client')} />
+							</label>
+							<p className='text-xs text-muted-foreground'>
+								<LocalizedText
+									text={t(
+										'Issues a client secret (server-to-server). Turn off for PKCE-only public clients.',
+									)}
+								/>
+							</p>
 						</div>
 						<Switch
 							id='oauth-client-confidential'
@@ -832,8 +897,12 @@ function AddClientDialog({
 				</div>
 
 				<div className='flex justify-end gap-2'>
-					<Button variant='outline' onClick={() => onOpenChange(false)}><LocalizedText text={"Cancel"} /></Button>
-					<Button onClick={submit} disabled={!canSubmit}><LocalizedText text={"Create"} /></Button>
+					<Button variant='outline' onClick={() => onOpenChange(false)}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
+					<Button onClick={submit} disabled={!canSubmit}>
+						<LocalizedText text={t('Create')} />
+					</Button>
 				</div>
 			</DialogContent>
 		</Dialog>
@@ -847,22 +916,31 @@ function CreatedClientDialog({
 	created: CreatedClient | null;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open={created !== null} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle><LocalizedText text={"Client created"} /></DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Client created')} />
+					</DialogTitle>
 					<DialogDescription>
-						{created?.clientSecret
-							? <LocalizedText text={"Copy the secret now — it is not shown again."} />
-							: <LocalizedText text={"Public client — no secret is issued (PKCE only)."} />}
+						{created?.clientSecret ? (
+							<LocalizedText text={translateVisible('Copy the secret now — it is not shown again.')} />
+						) : (
+							<LocalizedText
+								text={translateVisible('Public client — no secret is issued (PKCE only).')}
+							/>
+						)}
 					</DialogDescription>
 				</DialogHeader>
 
 				{created && (
 					<div className='grid gap-3'>
 						<div className='grid gap-1'>
-							<span className='text-xs font-medium text-muted-foreground'><LocalizedText text={"Client ID"} /></span>
+							<span className='text-xs font-medium text-muted-foreground'>
+								<LocalizedText text={translateVisible('Client ID')} />
+							</span>
 							<div className='flex items-center gap-2'>
 								<code className='text-xs bg-muted p-2 rounded flex-1 break-all'>
 									{created.clientId}
@@ -872,7 +950,9 @@ function CreatedClientDialog({
 						</div>
 						{created.clientSecret && (
 							<div className='grid gap-1'>
-								<span className='text-xs font-medium text-muted-foreground'><LocalizedText text={"Client secret"} /></span>
+								<span className='text-xs font-medium text-muted-foreground'>
+									<LocalizedText text={translateVisible('Client secret')} />
+								</span>
 								<div className='flex items-center gap-2'>
 									<code className='text-xs bg-muted p-2 rounded flex-1 break-all'>
 										{created.clientSecret}
@@ -885,7 +965,9 @@ function CreatedClientDialog({
 				)}
 
 				<div className='flex justify-end'>
-					<Button onClick={() => onOpenChange(false)}><LocalizedText text={"Done"} /></Button>
+					<Button onClick={() => onOpenChange(false)}>
+						<LocalizedText text={translateVisible('Done')} />
+					</Button>
 				</div>
 			</DialogContent>
 		</Dialog>
@@ -914,22 +996,36 @@ function CallLogsCard() {
 	const toggle = (id: string) => setExpandedId((current) => (current === id ? null : id));
 
 	return (
-		<SettingsCard title={t("Recent MCP calls")} description={t("Last 50 calls from external clients.")} flush>
+		<SettingsCard title={t('Recent MCP calls')} description={t('Last 50 calls from external clients.')} flush>
 			{isLoading ? (
-				<p className='p-4 text-sm text-muted-foreground text-center'><LocalizedText text={"Loading…"} /></p>
+				<p className='p-4 text-sm text-muted-foreground text-center'>
+					<LocalizedText text={t('Loading…')} />
+				</p>
 			) : isError ? (
-				<p className='p-4 text-sm text-destructive text-center'><LocalizedText text={"Failed to load MCP call logs."} /></p>
+				<p className='p-4 text-sm text-destructive text-center'>
+					<LocalizedText text={t('Failed to load MCP call logs.')} />
+				</p>
 			) : logs.length === 0 ? (
-				<p className='p-4 text-sm text-muted-foreground text-center'><LocalizedText text={"No MCP calls recorded yet."} /></p>
+				<p className='p-4 text-sm text-muted-foreground text-center'>
+					<LocalizedText text={t('No MCP calls recorded yet.')} />
+				</p>
 			) : (
 				<Table>
 					<TableHeader>
 						<TableRow>
 							<TableHead className='w-8' />
-							<TableHead><LocalizedText text={"Time"} /></TableHead>
-							<TableHead><LocalizedText text={"User"} /></TableHead>
-							<TableHead><LocalizedText text={"Tool"} /></TableHead>
-							<TableHead><LocalizedText text={"Status"} /></TableHead>
+							<TableHead>
+								<LocalizedText text={t('Time')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('User')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Tool')} />
+							</TableHead>
+							<TableHead>
+								<LocalizedText text={t('Status')} />
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -949,13 +1045,19 @@ function CallLogsCard() {
 										<TableCell className='text-xs text-muted-foreground whitespace-nowrap'>
 											{formatRelativeTime(log.calledAt)}
 										</TableCell>
-										<TableCell className='text-sm'>{log.userName ?? <LocalizedText text={"Unknown"} />}</TableCell>
+										<TableCell className='text-sm'>
+											{log.userName ?? <LocalizedText text={t('Unknown')} />}
+										</TableCell>
 										<TableCell>
 											<code className='text-xs'>{log.toolName}</code>
 										</TableCell>
 										<TableCell>
 											<Badge variant={log.success ? 'outline' : 'destructive'}>
-												{log.success ? <LocalizedText text={"OK"} /> : <LocalizedText text={"Error"} />}
+												{log.success ? (
+													<LocalizedText text={t('OK')} />
+												) : (
+													<LocalizedText text={t('Error')} />
+												)}
 											</Badge>
 										</TableCell>
 									</TableRow>
@@ -980,14 +1082,18 @@ function CallLogDetails({ log }: { log: CallLog }) {
 	const { t } = useLocale();
 	return (
 		<div className='flex flex-col gap-3'>
-			<DetailBlock label={t("Input")}>{formatJson(log.toolInput)}</DetailBlock>
+			<DetailBlock label={t('Input')}>{formatJson(log.toolInput)}</DetailBlock>
 			{!log.success && (
-				<DetailBlock label={t("Error")} tone='destructive'>
+				<DetailBlock label={t('Error')} tone='destructive'>
 					{formatJson(log.toolOutput)}
 				</DetailBlock>
 			)}
 			{log.durationMs !== null && (
-				<p className='text-[0.7rem] text-muted-foreground'><LocalizedText text={"Duration: "} />{log.durationMs}ms</p>
+				<p className='text-[0.7rem] text-muted-foreground'>
+					<LocalizedText text={t('Duration: ')} />
+					{log.durationMs}
+					<LocalizedText text={t('ms')} />
+				</p>
 			)}
 		</div>
 	);

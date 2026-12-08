@@ -37,7 +37,12 @@ export function IconPicker({
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button variant='ghost' size='icon-sm' aria-label={formatLocaleText(translateSettingsTemplate, "Change icon for {0}", [label])} title={t("Change icon")}>
+				<Button
+					variant='ghost'
+					size='icon-sm'
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Change icon for {0}', [label])}
+					title={t('Change icon')}
+				>
 					<LucideIconByName name={value} fallback={DefaultIcon} className='size-4' />
 				</Button>
 			</PopoverTrigger>
@@ -46,7 +51,7 @@ export function IconPicker({
 					<Input
 						autoFocus
 						value={query}
-						placeholder={t("Search icons…")}
+						placeholder={t('Search icons…')}
 						className='h-8'
 						onChange={(event) => setQuery(event.target.value)}
 					/>
@@ -55,9 +60,11 @@ export function IconPicker({
 						size='sm'
 						disabled={value === null}
 						onClick={() => select(null)}
-						title={t("Use the default icon")}
+						title={t('Use the default icon')}
 					>
-						<DefaultIcon className='size-4' /><LocalizedText text={"Default"} /></Button>
+						<DefaultIcon className='size-4' />
+						<LocalizedText text={t('Default')} />
+					</Button>
 				</div>
 				<Suspense fallback={<IconGridLoading />}>
 					<IconPickerGrid query={query} selectedName={value} onSelect={select} />

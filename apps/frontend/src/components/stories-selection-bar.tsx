@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { BULK_ITEMS_LIMIT } from '@nao/shared';
 import { ArchiveIcon, ArchiveRestoreIcon, FolderInput, MessageSquarePlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ export function StoriesSelectionBar({
 	onStartChat: () => void;
 	onCancel: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const centeredStyle = useContentCenteredStyle();
 
 	if (selectedCount === 0) {
@@ -42,10 +44,14 @@ export function StoriesSelectionBar({
 				'bg-background border shadow-lg',
 			)}
 		>
-			<span className='text-sm font-medium text-foreground tabular-nums'>{selectedCount} selected</span>
+			<span className='text-sm font-medium text-foreground tabular-nums'>
+				{selectedCount} <LocalizedText text={translateVisible(' selected')} />
+			</span>
 			{limitReached && (
 				<span className='text-xs text-muted-foreground'>
-					Please select max {BULK_ITEMS_LIMIT} stories and {BULK_ITEMS_LIMIT} folders
+					<LocalizedText text={translateVisible('Please select max ')} />
+					{BULK_ITEMS_LIMIT} <LocalizedText text={translateVisible(' stories and ')} />
+					{BULK_ITEMS_LIMIT} <LocalizedText text={translateVisible(' folders')} />
 				</span>
 			)}
 			<div className='w-px h-4 bg-border' />
@@ -58,7 +64,7 @@ export function StoriesSelectionBar({
 					className='gap-1.5 h-7 text-xs rounded-full'
 				>
 					<ArchiveRestoreIcon className='size-3.5' />
-					Restore
+					<LocalizedText text={translateVisible('Restore')} />
 				</Button>
 			) : (
 				<>
@@ -70,7 +76,7 @@ export function StoriesSelectionBar({
 						className='gap-1.5 h-7 text-xs rounded-full'
 					>
 						<MessageSquarePlus className='size-3.5' />
-						New chat
+						<LocalizedText text={translateVisible('New chat')} />
 					</Button>
 					<Button
 						size='sm'
@@ -80,7 +86,7 @@ export function StoriesSelectionBar({
 						className='gap-1.5 h-7 text-xs rounded-full'
 					>
 						<FolderInput className='size-3.5' />
-						Move
+						<LocalizedText text={translateVisible('Move')} />
 					</Button>
 					<Button
 						size='sm'
@@ -90,7 +96,7 @@ export function StoriesSelectionBar({
 						className='gap-1.5 h-7 text-xs rounded-full'
 					>
 						<ArchiveIcon className='size-3.5' />
-						Archive
+						<LocalizedText text={translateVisible('Archive')} />
 					</Button>
 				</>
 			)}
@@ -99,7 +105,7 @@ export function StoriesSelectionBar({
 				variant='ghost'
 				onClick={onCancel}
 				disabled={isPending}
-				aria-label='Cancel selection'
+				aria-label={translateVisible('Cancel selection')}
 				className='rounded-full hover:rounded-full'
 			>
 				<X className='size-3.5' />

@@ -80,8 +80,15 @@ export function ModelChangesChart({ run, mainBranch }: { run: TestRunWithResults
 				after,
 				change: before ? describeShift(before.y, after.y) : null,
 				details: [
-					formatLocaleText(t, '{0} branch: {1} accuracy · {2}', [mainBranch, formatAccuracy(production), production ? formatMetric(metric, production) : '—']),
-					formatLocaleText(t, 'Your changes: {0} accuracy · {1}', [formatAccuracy(draft), formatMetric(metric, draft)]),
+					formatLocaleText(t, '{0} branch: {1} accuracy · {2}', [
+						mainBranch,
+						formatAccuracy(production),
+						production ? formatMetric(metric, production) : '—',
+					]),
+					formatLocaleText(t, 'Your changes: {0} accuracy · {1}', [
+						formatAccuracy(draft),
+						formatMetric(metric, draft),
+					]),
 					formatLocaleText(t, '{0} answers per side', [draft.attempts]),
 				],
 			},
@@ -92,7 +99,10 @@ export function ModelChangesChart({ run, mainBranch }: { run: TestRunWithResults
 		<div className='flex border-b'>
 			<div className='min-w-0 flex-[3] border-r px-1 pt-2'>
 				<div className='flex items-center justify-between px-2 pb-1'>
-					<span className='text-xs font-medium'><LocalizedText text={"Accuracy vs. "} />{metricLabel}</span>
+					<span className='text-xs font-medium'>
+						<LocalizedText text={t('Accuracy vs. ')} />
+						{metricLabel}
+					</span>
 					<MetricToggle metric={metricId} onChange={setMetricId} />
 				</div>
 				{series.length > 0 ? (
@@ -100,11 +110,17 @@ export function ModelChangesChart({ run, mainBranch }: { run: TestRunWithResults
 						series={series}
 						xLabel={axisLabel}
 						formatX={metric.format}
-						ariaLabel={formatLocaleText(t, 'Accuracy against {0} of each model, on {1} and with your changes', [axisLabel.toLowerCase(), mainBranch])}
+						ariaLabel={formatLocaleText(
+							t,
+							'Accuracy against {0} of each model, on {1} and with your changes',
+							[axisLabel.toLowerCase(), mainBranch],
+						)}
 					/>
 				) : (
 					<p className='px-2 py-8 text-center text-xs text-muted-foreground'>
-						<LocalizedText text={"The chart shows once a model has "} />{metricLabel} <LocalizedText text={"for both sides. "} /></p>
+						<LocalizedText text={t('The chart shows once a model has ')} />
+						{metricLabel} <LocalizedText text={t('for both sides. ')} />
+					</p>
 				)}
 				<ChartLegend run={run} mainBranch={mainBranch} />
 			</div>
@@ -112,8 +128,12 @@ export function ModelChangesChart({ run, mainBranch }: { run: TestRunWithResults
 				<table className='w-full text-xs'>
 					<thead>
 						<tr className='border-b text-left text-[11px] text-muted-foreground'>
-							<th className='px-3 py-1.5 font-medium'><LocalizedText text={"Model"} /></th>
-							<th className='px-3 py-1.5 text-right font-medium'><LocalizedText text={"Accuracy"} /></th>
+							<th className='px-3 py-1.5 font-medium'>
+								<LocalizedText text={t('Model')} />
+							</th>
+							<th className='px-3 py-1.5 text-right font-medium'>
+								<LocalizedText text={t('Accuracy')} />
+							</th>
 							<th className='px-3 py-1.5 text-right font-medium'>{metricLabel}</th>
 						</tr>
 					</thead>
@@ -142,7 +162,11 @@ export function ModelChangesChart({ run, mainBranch }: { run: TestRunWithResults
 function MetricToggle({ metric, onChange }: { metric: ChartMetric; onChange: (metric: ChartMetric) => void }) {
 	const { t: translateSettingsText } = useLocale();
 	return (
-		<div role='radiogroup' aria-label={translateSettingsText("Compare accuracy with")} className='flex rounded-md border p-0.5 text-[11px]'>
+		<div
+			role='radiogroup'
+			aria-label={translateSettingsText('Compare accuracy with')}
+			className='flex rounded-md border p-0.5 text-[11px]'
+		>
 			{CHART_METRICS.map((option) => (
 				<button
 					key={option.id}
@@ -165,6 +189,7 @@ function MetricToggle({ metric, onChange }: { metric: ChartMetric; onChange: (me
 }
 
 function ChartLegend({ run, mainBranch }: { run: TestRunWithResults; mainBranch: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-wrap items-center gap-x-3 gap-y-1 px-2 pb-2 text-[11px] text-muted-foreground'>
 			<span className='flex items-center gap-1'>
@@ -172,7 +197,9 @@ function ChartLegend({ run, mainBranch }: { run: TestRunWithResults; mainBranch:
 				<BranchName name={mainBranch} />
 			</span>
 			<span className='flex items-center gap-1'>
-				<span className='size-2 rounded-full bg-muted-foreground' /> <LocalizedText text={"Your changes "} /></span>
+				<span className='size-2 rounded-full bg-muted-foreground' />{' '}
+				<LocalizedText text={translateVisible('Your changes ')} />
+			</span>
 			{run.models.map((model) => (
 				<span key={testModelKey(model)} className='flex items-center gap-1'>
 					<ModelDot color={getTestModelColor(run.models, model)} />

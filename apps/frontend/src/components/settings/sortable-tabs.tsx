@@ -192,7 +192,11 @@ export function EditorTab({
 				type='button'
 				role='tab'
 				aria-selected={isActive}
-				aria-label={description ? formatLocaleText(translateSettingsTemplate, "{0}, {1}", [label, description]) : undefined}
+				aria-label={
+					description
+						? formatLocaleText(translateSettingsTemplate, '{0}, {1}', [label, description])
+						: undefined
+				}
 				title={title ?? label}
 				onClick={onSelect}
 				className={cn(
@@ -205,7 +209,7 @@ export function EditorTab({
 				{isUnsaved && !onClose && (
 					<span
 						role='img'
-						aria-label={t("Unsaved changes")}
+						aria-label={t('Unsaved changes')}
 						className='size-1.5 shrink-0 rounded-full bg-foreground/70'
 					/>
 				)}
@@ -251,7 +255,7 @@ function TabCloseButton({
 	return (
 		<button
 			type='button'
-			aria-label={formatLocaleText(translateSettingsTemplate, "Close {0}", [title])}
+			aria-label={formatLocaleText(translateSettingsTemplate, 'Close {0}', [title])}
 			onClick={onClose}
 			className={cn(
 				'mr-2 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:opacity-100',
@@ -273,19 +277,30 @@ function TabMenuItems({
 	paths: string[];
 	onCloseTabs: (paths: string[]) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const index = paths.indexOf(path);
 
 	return (
 		<>
-			<ContextMenuItem onSelect={() => onCloseTabs([path])}><LocalizedText text={"Close"} /></ContextMenuItem>
+			<ContextMenuItem onSelect={() => onCloseTabs([path])}>
+				<LocalizedText text={translateVisible('Close')} />
+			</ContextMenuItem>
 			<ContextMenuItem
 				disabled={paths.length === 1}
 				onSelect={() => onCloseTabs(paths.filter((openedPath) => openedPath !== path))}
-			><LocalizedText text={"Close others"} /></ContextMenuItem>
-			<ContextMenuItem disabled={index === paths.length - 1} onSelect={() => onCloseTabs(paths.slice(index + 1))}><LocalizedText text={"Close to the right"} /></ContextMenuItem>
-			<ContextMenuItem onSelect={() => onCloseTabs(paths)}><LocalizedText text={"Close all"} /></ContextMenuItem>
+			>
+				<LocalizedText text={translateVisible('Close others')} />
+			</ContextMenuItem>
+			<ContextMenuItem disabled={index === paths.length - 1} onSelect={() => onCloseTabs(paths.slice(index + 1))}>
+				<LocalizedText text={translateVisible('Close to the right')} />
+			</ContextMenuItem>
+			<ContextMenuItem onSelect={() => onCloseTabs(paths)}>
+				<LocalizedText text={translateVisible('Close all')} />
+			</ContextMenuItem>
 			<ContextMenuSeparator />
-			<ContextMenuItem onSelect={() => void navigator.clipboard.writeText(path)}><LocalizedText text={"Copy path"} /></ContextMenuItem>
+			<ContextMenuItem onSelect={() => void navigator.clipboard.writeText(path)}>
+				<LocalizedText text={translateVisible('Copy path')} />
+			</ContextMenuItem>
 		</>
 	);
 }

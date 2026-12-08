@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { ArchiveRestoreIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -48,6 +49,7 @@ export function OwnedStoryPage({
 	storySlug: string;
 	isOwner: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { data: story } = useSuspenseQuery(trpc.story.getLatest.queryOptions({ chatId, storySlug }));
 	const queryClient = useQueryClient();
 	const { running: isChatRunning } = useChatActivity(chatId);
@@ -195,7 +197,9 @@ export function OwnedStoryPage({
 
 			{story.archivedAt && isOwner && (
 				<div className='flex items-center justify-between gap-3 border-b bg-muted/50 px-4 py-2 md:px-6'>
-					<span className='text-xs text-muted-foreground'>This story has been archived.</span>
+					<span className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('This story has been archived.')} />
+					</span>
 					<Button
 						variant='outline'
 						size='sm'
@@ -204,7 +208,9 @@ export function OwnedStoryPage({
 						disabled={unarchiveMutation.isPending}
 					>
 						<ArchiveRestoreIcon className='size-3' />
-						<span>Unarchive</span>
+						<span>
+							<LocalizedText text={translateVisible('Unarchive')} />
+						</span>
 					</Button>
 				</div>
 			)}

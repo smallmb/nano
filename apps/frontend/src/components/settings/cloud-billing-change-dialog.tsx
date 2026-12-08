@@ -153,10 +153,12 @@ export function CloudBillingChangeDialog({
 									<label
 										htmlFor='cloud-billing-seats'
 										className='block text-sm font-medium text-foreground'
-									><LocalizedText text={"Paid seats"} /></label>
+									>
+										<LocalizedText text={t('Paid seats')} />
+									</label>
 									<p className='mt-0.5 text-xs text-muted-foreground'>
-										{seatRange.teamMinSeats}–{seatRange.teamMaxSeats}<LocalizedText text={" seats ·"} />{' '}
-										{formatCloudPlanPrice(plan, null)}
+										{seatRange.teamMinSeats}–{seatRange.teamMaxSeats}
+										<LocalizedText text={t(' seats ·')} /> {formatCloudPlanPrice(plan, null)}
 									</p>
 								</div>
 								<Input
@@ -181,7 +183,9 @@ export function CloudBillingChangeDialog({
 							</div>
 							{onCheckout && (
 								<div className='flex items-baseline justify-between gap-4 border-t border-border px-4 py-3 text-sm'>
-									<span className='text-muted-foreground'><LocalizedText text={"Total"} /></span>
+									<span className='text-muted-foreground'>
+										<LocalizedText text={t('Total')} />
+									</span>
 									<span className='font-semibold text-foreground'>
 										{seats === undefined ? '—' : formatCloudPlanPrice(plan, seats)}
 									</span>
@@ -195,14 +199,18 @@ export function CloudBillingChangeDialog({
 							<label
 								htmlFor='cloud-billing-promotion-code'
 								className='text-xs font-medium text-muted-foreground'
-							><LocalizedText text={"Promotion code "} /><span className='font-normal'><LocalizedText text={"(optional)"} /></span>
+							>
+								<LocalizedText text={t('Promotion code ')} />
+								<span className='font-normal'>
+									<LocalizedText text={t('(optional)')} />
+								</span>
 							</label>
 							<div className='flex flex-col gap-2 sm:flex-row'>
 								<Input
 									id='cloud-billing-promotion-code'
 									autoComplete='off'
 									maxLength={200}
-									placeholder={t("Optional")}
+									placeholder={t('Optional')}
 									value={promotionCode}
 									disabled={isPending}
 									className='h-8 text-sm'
@@ -216,27 +224,46 @@ export function CloudBillingChangeDialog({
 										className='flex h-8 shrink-0 items-center gap-1.5 px-2 text-xs font-medium text-emerald-600'
 										role='status'
 									>
-										<CheckIcon className='size-3.5' aria-hidden='true' /><LocalizedText text={"Valid"} /></div>
+										<CheckIcon className='size-3.5' aria-hidden='true' />
+										<LocalizedText text={t('Valid')} />
+									</div>
 								) : (
 									<Button
 										variant='secondary'
 										size='sm'
 										disabled={isPending || missingSeats || !normalizedPromotionCode}
 										onClick={() => void review()}
-									><LocalizedText text={"Apply code"} /></Button>
+									>
+										<LocalizedText text={t('Apply code')} />
+									</Button>
 								)}
 							</div>
-							<p className='text-xs text-muted-foreground'><LocalizedText text={"A new code replaces the current discount."} /></p>
+							<p className='text-xs text-muted-foreground'>
+								<LocalizedText text={t('A new code replaces the current discount.')} />
+							</p>
 						</div>
 					)}
 
 					{reviewedPreview && <ChargeSummary preview={reviewedPreview} />}
 					{readOnlyCount > 0 && (
 						<Callout variant='warning' className='text-xs'>
-							{readOnlyCount} {readOnlyCount === 1 ? <LocalizedText text={"person"} /> : <LocalizedText text={"people"} />}<LocalizedText text={" with full access will become read-only. Their memberships and data are kept."} /></Callout>
+							{readOnlyCount}{' '}
+							{readOnlyCount === 1 ? (
+								<LocalizedText text={t('person')} />
+							) : (
+								<LocalizedText text={t('people')} />
+							)}
+							<LocalizedText
+								text={t(
+									' with full access will become read-only. Their memberships and data are kept.',
+								)}
+							/>
+						</Callout>
 					)}
 					{expired && (
-						<p className='text-sm text-amber-600' role='status'><LocalizedText text={"This preview expired. Review the change again."} /></p>
+						<p className='text-sm text-amber-600' role='status'>
+							<LocalizedText text={t('This preview expired. Review the change again.')} />
+						</p>
 					)}
 					{error && (
 						<p className='text-sm text-destructive' role='alert'>
@@ -246,13 +273,21 @@ export function CloudBillingChangeDialog({
 				</div>
 
 				<DialogFooter>
-					<Button variant='secondary' disabled={isPending} onClick={() => onOpenChange(false)}><LocalizedText text={"Cancel"} /></Button>
+					<Button variant='secondary' disabled={isPending} onClick={() => onOpenChange(false)}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
 					{onCheckout || (reviewedPreview && !expired) ? (
 						<Button isLoading={isPending} disabled={missingSeats} onClick={() => void submit()}>
-							{onCheckout ? <LocalizedText text={"Continue to Stripe"} /> : <LocalizedText text={"Confirm change"} />}
+							{onCheckout ? (
+								<LocalizedText text={t('Continue to Stripe')} />
+							) : (
+								<LocalizedText text={t('Confirm change')} />
+							)}
 						</Button>
 					) : (
-						<Button isLoading={isPending} disabled={missingSeats} onClick={() => void review()}><LocalizedText text={"Review change"} /></Button>
+						<Button isLoading={isPending} disabled={missingSeats} onClick={() => void review()}>
+							<LocalizedText text={t('Review change')} />
+						</Button>
 					)}
 				</DialogFooter>
 			</DialogContent>
@@ -280,18 +315,27 @@ function PlanSummaryColumn({ plan, promotionCode }: { plan: PlanSummary; promoti
 }
 
 function ChargeSummary({ preview }: { preview: CloudBillingChangeDialogPreview }) {
+	const { t: translateVisible } = useLocale();
 	const chargedAt = preview.firstChargeAt ?? (preview.effective === 'immediate' ? null : preview.effectiveAt);
 	return (
 		<div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl border border-border p-3'>
 			<p className='text-sm font-medium text-foreground'>
-				{chargedAt ? `Total charged on ${formatBillingDate(chargedAt)}` : <LocalizedText text={"Total charged now"} />}
+				{chargedAt ? (
+					`Total charged on ${formatBillingDate(chargedAt)}`
+				) : (
+					<LocalizedText text={translateVisible('Total charged now')} />
+				)}
 			</p>
 			<div className='text-right'>
 				<p className='text-sm font-semibold text-foreground'>
 					{formatBillingPrice(preview.amountDue, preview.currency)}
 				</p>
 				{preview.tax > 0 && (
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Includes "} />{formatBillingPrice(preview.tax, preview.currency)}<LocalizedText text={" tax"} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Includes ')} />
+						{formatBillingPrice(preview.tax, preview.currency)}
+						<LocalizedText text={translateVisible(' tax')} />
+					</p>
 				)}
 			</div>
 		</div>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 
@@ -6,6 +7,7 @@ import { useIsDarkMode } from '@/contexts/theme.provider';
 import { cn } from '@/lib/utils';
 
 export function TrialOnboardingBanner({ variant = 'banner' }: { variant?: 'banner' | 'card' }) {
+	const { t: translateVisible } = useLocale();
 	const logoSrc = useIsDarkMode() ? '/dark-card-logo.svg' : '/light-card-logo.svg';
 	const isCard = variant === 'card';
 
@@ -46,9 +48,9 @@ export function TrialOnboardingBanner({ variant = 'banner' }: { variant?: 'banne
 						>
 							{isCard ? (
 								<>
-									Start using your
+									<LocalizedText text={translateVisible('Start using your')} />
 									<br />
-									data
+									<LocalizedText text={translateVisible('data')} />
 								</>
 							) : (
 								'Start using your data'
@@ -61,7 +63,9 @@ export function TrialOnboardingBanner({ variant = 'banner' }: { variant?: 'banne
 									: 'mt-0.5 text-xs text-muted-foreground',
 							)}
 						>
-							Set up your project with the help of our onboarding agent
+							<LocalizedText
+								text={translateVisible('Set up your project with the help of our onboarding agent')}
+							/>
 						</p>
 					</div>
 					<Button
@@ -75,7 +79,7 @@ export function TrialOnboardingBanner({ variant = 'banner' }: { variant?: 'banne
 						)}
 					>
 						<span>
-							Set up
+							<LocalizedText text={translateVisible('Set up')} />
 							<ArrowRight className='size-3.5' />
 						</span>
 					</Button>

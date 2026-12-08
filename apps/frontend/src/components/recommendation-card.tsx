@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
@@ -178,6 +178,7 @@ export function RecommendationCard({
 	selectionActive = false,
 	onSelect,
 }: RecommendationCardProps) {
+	const { t: translateVisible } = useLocale();
 	const allLinks = useMemo(() => chatLinks(rec.insights), [rec.insights]);
 	const feedbacks = useMemo(() => rec.feedbacks ?? [], [rec.feedbacks]);
 	const rows = useMemo(() => buildRows(allLinks, feedbacks), [allLinks, feedbacks]);
@@ -370,10 +371,14 @@ export function RecommendationCard({
 									) : (
 										<Copy className='size-3.5' />
 									)}
-									<span className='sr-only'><LocalizedText text={"Copy prompt"} /></span>
+									<span className='sr-only'>
+										<LocalizedText text={translateVisible('Copy prompt')} />
+									</span>
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>{isCopied ? 'Copied' : 'Copy prompt'}</TooltipContent>
+							<TooltipContent>
+								<LocalizedText text={translateVisible(isCopied ? 'Copied' : 'Copy prompt')} />
+							</TooltipContent>
 						</Tooltip>
 					</TooltipProvider>
 					<Badge
@@ -399,10 +404,14 @@ export function RecommendationCard({
 										disabled={isPending || rec.status === 'dismissed'}
 									>
 										<X className='size-3.5' />
-										<span className='sr-only'><LocalizedText text={"Dismiss"} /></span>
+										<span className='sr-only'>
+											<LocalizedText text={translateVisible('Dismiss')} />
+										</span>
 									</Button>
 								</TooltipTrigger>
-								<TooltipContent><LocalizedText text={"Dismiss"} /></TooltipContent>
+								<TooltipContent>
+									<LocalizedText text={translateVisible('Dismiss')} />
+								</TooltipContent>
 							</Tooltip>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -414,10 +423,14 @@ export function RecommendationCard({
 										disabled={isPending || rec.status === 'applied'}
 									>
 										<Check className='size-3.5' />
-										<span className='sr-only'><LocalizedText text={"Mark applied"} /></span>
+										<span className='sr-only'>
+											<LocalizedText text={'Mark applied'} />
+										</span>
 									</Button>
 								</TooltipTrigger>
-								<TooltipContent><LocalizedText text={"Mark applied"} /></TooltipContent>
+								<TooltipContent>
+									<LocalizedText text={'Mark applied'} />
+								</TooltipContent>
 							</Tooltip>
 						</TooltipProvider>
 					)}
@@ -509,7 +522,11 @@ export function RecommendationCard({
 															<>
 																<ThumbsDown className='size-3.5 shrink-0 text-red-500 dark:text-red-400' />
 																{row.explanation && (
-																	<span className='min-w-0 flex-1 truncate italic text-muted-foreground'><LocalizedText text={"&ldquo;"} />{row.explanation}<LocalizedText text={"&rdquo;"} /></span>
+																	<span className='min-w-0 flex-1 truncate italic text-muted-foreground'>
+																		<LocalizedText text={'&ldquo;'} />
+																		{row.explanation}
+																		<LocalizedText text={'&rdquo;'} />
+																	</span>
 																)}
 															</>
 														)}
@@ -519,7 +536,9 @@ export function RecommendationCard({
 											})}
 											{hiddenCount > 0 && (
 												<div className='px-2 py-1 text-[11px] text-muted-foreground'>
-													+{hiddenCount}<LocalizedText text={" more"} /></div>
+													+{hiddenCount}
+													<LocalizedText text={translateVisible(' more')} />
+												</div>
 											)}
 										</div>
 									</div>
@@ -541,7 +560,9 @@ export function RecommendationCard({
 						<TooltipProvider delayDuration={150}>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<span className='cursor-default'><LocalizedText text={"Detected "} />{createdAgo.humanReadable}</span>
+									<span className='cursor-default'>
+										<LocalizedText text='Detected {0}' values={[createdAgo.humanReadable]} />
+									</span>
 								</TooltipTrigger>
 								<TooltipContent>
 									{new Date(rec.createdAt).toLocaleString()}
@@ -568,7 +589,9 @@ export function RecommendationCard({
 										}
 									>
 										<ScrollText className='size-3.5' />
-										{edits.length}<LocalizedText text={" suggested change"} />{edits.length === 1 ? '' : 's'}
+										{edits.length}
+										<LocalizedText text={' suggested change'} />
+										{edits.length === 1 ? '' : 's'}
 										{diffTotals && (
 											<span className='ml-1 font-mono text-[11px]'>
 												<span className='text-emerald-600 dark:text-emerald-400'>
@@ -586,7 +609,9 @@ export function RecommendationCard({
 												to='/context-hub'
 												search={{ path: firstContextFilePath, recommendation: rec.id }}
 											>
-												<Library className='size-3.5' /><LocalizedText text={"Open in Context Hub"} /></Link>
+												<Library className='size-3.5' />
+												<LocalizedText text={translateVisible('Open in Context Hub')} />
+											</Link>
 										</Button>
 									)}
 									{rec.prUrl ? (
@@ -607,7 +632,9 @@ export function RecommendationCard({
 												<Loader2 className='size-3.5 animate-spin' />
 											) : (
 												<GitPullRequest className='size-3.5' />
-											)}<LocalizedText text={"Create PR"} /></Button>
+											)}
+											<LocalizedText text={'Create PR'} />
+										</Button>
 									)}
 								</>
 							)}
@@ -625,7 +652,9 @@ export function RecommendationCard({
 										)
 									}
 								>
-									<Wand2 className='size-3.5' /><LocalizedText text={"How to fix"} /></Button>
+									<Wand2 className='size-3.5' />
+									<LocalizedText text={translateVisible('How to fix')} />
+								</Button>
 							)}
 						</div>
 					)}

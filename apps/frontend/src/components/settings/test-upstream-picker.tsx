@@ -57,11 +57,15 @@ export function TestUpstreamPicker() {
 					size='pill'
 					variant='secondary'
 					className='max-w-56'
-					aria-label={translateSettingsText("Changes to test against production")}
+					aria-label={translateSettingsText('Changes to test against production')}
 				>
 					{source ? <GitBranch className='size-3.5' /> : <FilePen className='size-3.5' />}
 					<span className='truncate'>
-						{source ? <BranchCode name={formatUpstreamRef(source)} /> : <LocalizedText text={"Your changes"} />}
+						{source ? (
+							<BranchCode name={formatUpstreamRef(source)} />
+						) : (
+							<LocalizedText text={translateSettingsText('Your changes')} />
+						)}
 					</span>
 					<ChevronDown className='size-3.5 text-muted-foreground' />
 				</Button>
@@ -69,7 +73,9 @@ export function TestUpstreamPicker() {
 			<DropdownMenuContent align='end' className='w-64 text-xs'>
 				<DropdownMenuItem onSelect={() => setSource(null)}>
 					<FilePen className='size-3.5' />
-					<span className='flex-1'><LocalizedText text={"Your File Explorer changes"} /></span>
+					<span className='flex-1'>
+						<LocalizedText text={translateSettingsText('Your File Explorer changes')} />
+					</span>
 					{!source && <Check className='size-3.5' />}
 				</DropdownMenuItem>
 				{worktree && contextBranches && (
@@ -86,7 +92,9 @@ export function TestUpstreamPicker() {
 				{hasSyncedRepos && (
 					<>
 						<DropdownMenuSeparator />
-						<DropdownMenuLabel className='text-[11px]'><LocalizedText text={"A branch of a synced repo"} /></DropdownMenuLabel>
+						<DropdownMenuLabel className='text-[11px]'>
+							<LocalizedText text={translateSettingsText('A branch of a synced repo')} />
+						</DropdownMenuLabel>
 					</>
 				)}
 				{repos.data?.map((repo) => {
@@ -159,16 +167,18 @@ function FileExplorerBranchSub({
 		<DropdownMenuSub>
 			<DropdownMenuSubTrigger className='font-normal'>
 				{switchBranch.isPending ? <Spinner className='size-3.5' /> : <GitBranch className='size-3.5' />}
-				<span className='flex-1'><LocalizedText text={"File Explorer branch"} /></span>
+				<span className='flex-1'>
+					<LocalizedText text={t('File Explorer branch')} />
+				</span>
 				<span className='max-w-24 truncate font-mono text-[10.5px] text-muted-foreground'>
-					{currentBranch ?? <LocalizedText text={"detached"} />}
+					{currentBranch ?? <LocalizedText text={t('detached')} />}
 				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent className='w-80 max-w-[calc(100vw-2rem)] p-0'>
 				<RepositoryBranchList
 					currentBranch={currentBranch}
 					defaultBranch={defaultBranch}
-					disabledReason={switchBranch.isPending ? t("Switching the File Explorer…") : blockedReason}
+					disabledReason={switchBranch.isPending ? t('Switching the File Explorer…') : blockedReason}
 					pendingBranch={switchBranch.isPending ? switchBranch.variables.branch : null}
 					switchError={switchBranch.error?.message}
 					onSwitch={(branch) => {

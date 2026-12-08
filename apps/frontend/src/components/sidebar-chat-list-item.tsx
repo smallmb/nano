@@ -154,7 +154,7 @@ export function ChatListItem({ chat, needsAttention = false, resumeOnboarding = 
 						</div>
 						{needsAttention ? (
 							<div className='whitespace-nowrap text-xs font-medium text-violet'>
-								<LocalizedText text='Almost there!' />
+								<LocalizedText text={t('Almost there!')} />
 							</div>
 						) : activity.running ? (
 							<Spinner className='size-3.5 shrink-0' />

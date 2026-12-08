@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { CheckCheck, Columns2, Rows3 } from 'lucide-react';
@@ -40,6 +41,7 @@ export const Route = createFileRoute('/_sidebar-layout/inbox/')({
 });
 
 function InboxPage() {
+	const { t: translateVisible } = useLocale();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
@@ -150,7 +152,9 @@ function InboxPage() {
 		<div className='flex h-full flex-1 flex-col overflow-hidden bg-background'>
 			<MobileHeader />
 			<header className='flex items-center justify-between gap-3 border-b px-4 py-3 md:px-6'>
-				<h1 className='text-lg font-semibold tracking-tight'>Inbox</h1>
+				<h1 className='text-lg font-semibold tracking-tight'>
+					<LocalizedText text={translateVisible('Inbox')} />
+				</h1>
 				<div className='flex items-center gap-1'>
 					<IconSegmentedToggle
 						options={LAYOUT_OPTIONS}
@@ -159,7 +163,7 @@ function InboxPage() {
 						className='mr-2 hidden md:flex'
 					/>
 					<SegmentedControl
-						label='Show'
+						label={translateVisible('Show')}
 						options={READ_STATUS_OPTIONS}
 						value={filters.readStatus}
 						onChange={handleReadStatusChange}
@@ -174,11 +178,11 @@ function InboxPage() {
 							currentUserName={currentUserName}
 						/>
 					)}
-					<SimpleTooltip content='Mark all as read'>
+					<SimpleTooltip content={translateVisible('Mark all as read')}>
 						<Button
 							variant='ghost'
 							className='h-8 px-2 text-muted-foreground'
-							aria-label='Mark all as read'
+							aria-label={translateVisible('Mark all as read')}
 							onClick={handleMarkAllRead}
 							disabled={!hasUnread || markAllRead.isPending || markAllRunsRead.isPending}
 						>
@@ -208,14 +212,23 @@ function InboxPage() {
 }
 
 function FeedNoMatches({ isUnreadOnly }: { isUnreadOnly: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-1 flex-col items-center justify-center px-4 py-16 text-center'>
 			<CheckCheck className='mb-3 size-6 text-muted-foreground' />
-			<h2 className='text-sm font-medium'>{isUnreadOnly ? 'You are all caught up' : 'No matching activity'}</h2>
+			<h2 className='text-sm font-medium'>
+				<LocalizedText
+					text={translateVisible(isUnreadOnly ? 'You are all caught up' : 'No matching activity')}
+				/>
+			</h2>
 			<p className='mt-1 text-sm text-muted-foreground'>
-				{isUnreadOnly
-					? 'Nothing unread matches your filters.'
-					: 'Nothing matches your current filters. Try clearing or adjusting them.'}
+				<LocalizedText
+					text={translateVisible(
+						isUnreadOnly
+							? 'Nothing unread matches your filters.'
+							: 'Nothing matches your current filters. Try clearing or adjusting them.',
+					)}
+				/>
 			</p>
 		</div>
 	);

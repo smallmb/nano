@@ -184,11 +184,17 @@ function TokenUsageCell({ chat, showCachedLegend }: { chat: ProjectChatListItem;
 		<SimpleTooltip
 			content={
 				<div className='grid grid-cols-[auto_auto] gap-x-3 tabular-nums'>
-					<span><LocalizedText text={"Total"} /></span>
+					<span>
+						<LocalizedText text={t('Total')} />
+					</span>
 					<span className='text-right'>{formatExactTokens(chat.totalTokens)}</span>
-					<span><LocalizedText text={"Uncached"} /></span>
+					<span>
+						<LocalizedText text={t('Uncached')} />
+					</span>
 					<span className='text-right'>{formatExactTokens(uncachedTokens)}</span>
-					<span><LocalizedText text={"Cache read"} /></span>
+					<span>
+						<LocalizedText text={t('Cache read')} />
+					</span>
 					<span className='text-right'>{formatExactTokens(cacheReadTokens)}</span>
 				</div>
 			}
@@ -196,8 +202,8 @@ function TokenUsageCell({ chat, showCachedLegend }: { chat: ProjectChatListItem;
 			<div
 				className='w-28 space-y-1'
 				aria-label={t('Uncached: {uncached} tokens; cache read: {cached} tokens')
-					.replace("{uncached}", formatExactTokens(uncachedTokens))
-					.replace("{cached}", formatExactTokens(cacheReadTokens))}
+					.replace('{uncached}', formatExactTokens(uncachedTokens))
+					.replace('{cached}', formatExactTokens(cacheReadTokens))}
 			>
 				<div className='flex items-center justify-between gap-2 text-xs tabular-nums'>
 					<span>{formatCompactTokens(uncachedTokens)}</span>

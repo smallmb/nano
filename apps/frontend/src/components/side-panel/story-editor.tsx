@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { DragHandle } from '@tiptap/extension-drag-handle-react';
 import { EditorContent } from '@tiptap/react';
 import { memo, useMemo } from 'react';
@@ -33,6 +34,7 @@ export const StoryEditor = memo(function StoryEditor({
 	onDragControlsChange,
 	onChange,
 }: StoryEditorProps) {
+	const { t: translateVisible } = useLocale();
 	const {
 		editor,
 		gridDragSourceRef,
@@ -79,7 +81,7 @@ export const StoryEditor = memo(function StoryEditor({
 							<StoryBlockActionGrip
 								editor={editor}
 								getOrigin={getDragHandleOrigin}
-								ariaLabel='Move story block'
+								ariaLabel={translateVisible('Move story block')}
 								iconClassName='size-4'
 								lockHandleWhileOpen
 								wrapperClassName={cn('drag-handle-button', hideFloatingHandle && 'invisible')}

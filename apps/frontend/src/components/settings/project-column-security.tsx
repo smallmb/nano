@@ -138,35 +138,60 @@ export function ProjectColumnSecurity({
 	return (
 		<>
 			<SettingsCard
-				title={t("Sensitive fields (column-level security)")}
-				description={t("Limit which columns each group can access. Selected fields are hidden by default, then can be made visible to specific groups in Data access.")}
+				title={t('Sensitive fields (column-level security)')}
+				description={t(
+					'Limit which columns each group can access. Selected fields are hidden by default, then can be made visible to specific groups in Data access.',
+				)}
 				action={!isLicensed ? <UpgradeToEnterprise /> : undefined}
 				unstyled
 			>
 				{!isLicensed && registry.tables.length > 0 && (
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Queries on tables with sensitive fields are blocked until the license is restored. Remove tables to unblock them."} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={t(
+								'Queries on tables with sensitive fields are blocked until the license is restored. Remove tables to unblock them.',
+							)}
+						/>
+					</p>
 				)}
 				<div className='flex items-center justify-between gap-3'>
 					<Badge variant='secondary' className='shrink-0'>
-						{registry.tables.length} {registry.tables.length === 1 ? <LocalizedText text={"table"} /> : <LocalizedText text={"tables"} />} · {columnCount}{' '}
-						{columnCount === 1 ? <LocalizedText text={"field"} /> : <LocalizedText text={"fields"} />}
+						{registry.tables.length}{' '}
+						{registry.tables.length === 1 ? (
+							<LocalizedText text={t('table')} />
+						) : (
+							<LocalizedText text={t('tables')} />
+						)}{' '}
+						· {columnCount}{' '}
+						{columnCount === 1 ? <LocalizedText text={t('field')} /> : <LocalizedText text={t('fields')} />}
 					</Badge>
 					<Button
 						type='button'
 						disabled={!isLicensed || security.isLoading || security.isError}
 						onClick={openAddDialog}
 					>
-						<Plus /><LocalizedText text={"Mark sensitive fields"} /></Button>
+						<Plus />
+						<LocalizedText text={t('Mark sensitive fields')} />
+					</Button>
 				</div>
-				<div className='overflow-hidden rounded-lg border' role='region' aria-label={t("Sensitive fields")}>
+				<div className='overflow-hidden rounded-lg border' role='region' aria-label={t('Sensitive fields')}>
 					{security.isLoading ? (
-						<StatusRow status='Loading security settings...' />
+						<StatusRow status={t('Loading security settings...')} />
 					) : security.isError ? (
-						<StatusRow status='Failed to load security settings' onRetry={() => void security.refetch()} />
+						<StatusRow
+							status={t('Failed to load security settings')}
+							onRetry={() => void security.refetch()}
+						/>
 					) : registry.tables.length === 0 ? (
 						<div className='flex flex-col items-center gap-2 px-4 py-8 text-center'>
-							<p className='text-sm font-medium'><LocalizedText text={"No sensitive fields"} /></p>
-							<p className='max-w-md text-xs text-muted-foreground'><LocalizedText text={"Mark fields that should be hidden unless a group is allowed to see them."} /></p>
+							<p className='text-sm font-medium'>
+								<LocalizedText text={t('No sensitive fields')} />
+							</p>
+							<p className='max-w-md text-xs text-muted-foreground'>
+								<LocalizedText
+									text={t('Mark fields that should be hidden unless a group is allowed to see them.')}
+								/>
+							</p>
 							<Button
 								type='button'
 								size='sm'
@@ -174,7 +199,9 @@ export function ProjectColumnSecurity({
 								className='rounded-full'
 								disabled={!isLicensed}
 								onClick={openAddDialog}
-							><LocalizedText text={"Mark sensitive fields"} /></Button>
+							>
+								<LocalizedText text={t('Mark sensitive fields')} />
+							</Button>
 						</div>
 					) : (
 						<div className='divide-y'>
@@ -194,10 +221,14 @@ export function ProjectColumnSecurity({
 					)}
 				</div>
 				{catalogState === 'loading' && !security.isLoading && (
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Loading synced tables..."} /></p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={t('Loading synced tables...')} />
+					</p>
 				)}
 				{catalogState === 'error' && !security.isLoading && (
-					<p className='text-xs text-destructive'><LocalizedText text={"Failed to load synced tables."} /></p>
+					<p className='text-xs text-destructive'>
+						<LocalizedText text={t('Failed to load synced tables.')} />
+					</p>
 				)}
 			</SettingsCard>
 
@@ -212,27 +243,45 @@ export function ProjectColumnSecurity({
 				{dialog?.mode === 'add' ? (
 					<DialogContent className='grid h-[min(46rem,calc(100vh-2rem))] grid-rows-[auto_auto_minmax(0,1fr)_auto] sm:max-w-3xl'>
 						<DialogHeader>
-							<DialogTitle><LocalizedText text={"Mark sensitive fields"} /></DialogTitle>
-							<DialogDescription><LocalizedText text={"Expand a table and select fields to hide by default. Selected fields are unavailable unless you make them visible to specific groups in Data access."} /></DialogDescription>
+							<DialogTitle>
+								<LocalizedText text={t('Mark sensitive fields')} />
+							</DialogTitle>
+							<DialogDescription>
+								<LocalizedText
+									text={t(
+										'Expand a table and select fields to hide by default. Selected fields are unavailable unless you make them visible to specific groups in Data access.',
+									)}
+								/>
+							</DialogDescription>
 						</DialogHeader>
 						<div className='flex items-center gap-2'>
 							<Input
 								value={search}
 								onChange={(event) => setSearch(event.target.value)}
-								placeholder={t("Search databases, schemas, tables, and fields")}
-								aria-label={t("Search sensitive fields")}
+								placeholder={t('Search databases, schemas, tables, and fields')}
+								aria-label={t('Search sensitive fields')}
 								autoFocus
 							/>
 							<Badge variant='secondary' className='shrink-0'>
-								{dialogDraft.tables.length} {dialogDraft.tables.length === 1 ? <LocalizedText text={"table"} /> : <LocalizedText text={"tables"} />} ·{' '}
-								{draftColumnCount} {draftColumnCount === 1 ? <LocalizedText text={"field"} /> : <LocalizedText text={"fields"} />}
+								{dialogDraft.tables.length}{' '}
+								{dialogDraft.tables.length === 1 ? (
+									<LocalizedText text={t('table')} />
+								) : (
+									<LocalizedText text={t('tables')} />
+								)}{' '}
+								· {draftColumnCount}{' '}
+								{draftColumnCount === 1 ? (
+									<LocalizedText text={t('field')} />
+								) : (
+									<LocalizedText text={t('fields')} />
+								)}
 							</Badge>
 						</div>
 						<div className='min-h-0 overflow-auto rounded-lg border'>
 							{catalogState === 'loading' ? (
-								<StatusRow status='Loading synced tables...' />
+								<StatusRow status={t('Loading synced tables...')} />
 							) : catalogState === 'error' ? (
-								<StatusRow status='Failed to load synced tables.' />
+								<StatusRow status={t('Failed to load synced tables.')} />
 							) : visibleObjects.length === 0 ? (
 								<StatusRow status={search ? 'No matching tables or fields.' : 'No synced tables.'} />
 							) : (
@@ -257,8 +306,12 @@ export function ProjectColumnSecurity({
 				) : dialog?.mode === 'edit' ? (
 					<DialogContent className='sm:max-w-xl'>
 						<DialogHeader>
-							<DialogTitle><LocalizedText text={"Edit sensitive fields"} /></DialogTitle>
-							<DialogDescription><LocalizedText text={"Choose which fields to hide by default."} /></DialogDescription>
+							<DialogTitle>
+								<LocalizedText text={t('Edit sensitive fields')} />
+							</DialogTitle>
+							<DialogDescription>
+								<LocalizedText text={t('Choose which fields to hide by default.')} />
+							</DialogDescription>
 						</DialogHeader>
 						<EditTableSelector
 							definition={dialog.definition}
@@ -271,7 +324,9 @@ export function ProjectColumnSecurity({
 							}
 						/>
 						{dialog.definition.restrictedColumns.length === 0 && (
-							<p className='text-sm text-muted-foreground'><LocalizedText text={"Select at least one sensitive field."} /></p>
+							<p className='text-sm text-muted-foreground'>
+								<LocalizedText text={t('Select at least one sensitive field.')} />
+							</p>
 						)}
 						<DialogActions
 							isPending={update.isPending}
@@ -291,13 +346,17 @@ export function ProjectColumnSecurity({
 						setRemoveTarget(null);
 					}
 				}}
-				title={t("Remove sensitive fields?")}
+				title={t('Remove sensitive fields?')}
 				description={
 					removeTarget
-						? formatLocaleText(translateSettingsText, "Columns in {0}/{1}/{2} will be visible to everyone with access to the table.", [removeTarget.database, removeTarget.schema, removeTarget.table])
+						? formatLocaleText(
+								translateSettingsText,
+								'Columns in {0}/{1}/{2} will be visible to everyone with access to the table.',
+								[removeTarget.database, removeTarget.schema, removeTarget.table],
+							)
 						: ''
 				}
-				confirmLabel={translateSettingsText("Remove")}
+				confirmLabel={translateSettingsText('Remove')}
 				onConfirm={removeTable}
 				isPending={update.isPending}
 				error={update.error?.message}
@@ -335,11 +394,17 @@ function RestrictedColumnSummary({
 					<p className='truncate text-sm font-medium'>
 						{definition.database}/{definition.schema}/{definition.table}
 					</p>
-					{isTableUnavailable && <Badge variant='destructive'><LocalizedText text={"Unavailable"} /></Badge>}
+					{isTableUnavailable && (
+						<Badge variant='destructive'>
+							<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+						</Badge>
+					)}
 				</div>
 				<div className='mt-1.5 flex flex-wrap items-center gap-1.5'>
 					<span className='flex items-center gap-1 text-xs text-muted-foreground'>
-						<LockKeyhole aria-hidden='true' className='size-3.5' /><LocalizedText text={"Hidden"} /></span>
+						<LockKeyhole aria-hidden='true' className='size-3.5' />
+						<LocalizedText text={translateSettingsTemplate('Hidden')} />
+					</span>
 					{definition.restrictedColumns.map((column) => (
 						<Badge
 							key={column}
@@ -347,12 +412,20 @@ function RestrictedColumnSummary({
 							className={cn(missingColumns.has(column) && 'border-destructive/40 text-destructive')}
 						>
 							{column}
-							{missingColumns.has(column) && <span className='sr-only'><LocalizedText text={" unavailable"} /></span>}
+							{missingColumns.has(column) && (
+								<span className='sr-only'>
+									<LocalizedText text={translateSettingsTemplate(' unavailable')} />
+								</span>
+							)}
 						</Badge>
 					))}
 				</div>
 				{unavailable && !isTableUnavailable && (
-					<p className='mt-1.5 text-xs text-destructive'><LocalizedText text={"Some saved fields are unavailable after sync."} /></p>
+					<p className='mt-1.5 text-xs text-destructive'>
+						<LocalizedText
+							text={translateSettingsTemplate('Some saved fields are unavailable after sync.')}
+						/>
+					</p>
 				)}
 			</div>
 			<div className='flex shrink-0 items-center gap-1'>
@@ -361,7 +434,7 @@ function RestrictedColumnSummary({
 					size='icon-sm'
 					variant='ghost'
 					className='rounded-full'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Edit {0}", [definition.table])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Edit {0}', [definition.table])}
 					disabled={editDisabled}
 					onClick={onEdit}
 				>
@@ -372,7 +445,7 @@ function RestrictedColumnSummary({
 					size='icon-sm'
 					variant='ghost'
 					className='rounded-full'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Remove {0}", [definition.table])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Remove {0}', [definition.table])}
 					onClick={onRemove}
 				>
 					<Trash2 />
@@ -493,7 +566,10 @@ function ColumnSecurityDatabaseNode({
 				type='button'
 				className='flex h-8 w-full cursor-pointer items-center gap-1.5 pr-2 text-left text-sm hover:bg-muted/50'
 				style={{ paddingLeft: `${getTreeNodePadding(0)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} database", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), database.database])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} database', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					database.database,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={() => onToggleFolder(database)}
@@ -505,7 +581,9 @@ function ColumnSecurityDatabaseNode({
 				<span className='min-w-0 flex-1 truncate font-medium'>{database.database}</span>
 				{configuredCount > 0 && (
 					<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-						{configuredCount}<LocalizedText text={" configured"} /></Badge>
+						{configuredCount}
+						<LocalizedText text={translateSettingsText(' configured')} />
+					</Badge>
 				)}
 				<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
 					{database.databaseType}
@@ -560,7 +638,10 @@ function ColumnSecuritySchemaNode({
 				type='button'
 				className='flex h-8 w-full cursor-pointer items-center gap-1.5 pr-2 text-left text-sm hover:bg-muted/50'
 				style={{ paddingLeft: `${getTreeNodePadding(depth)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} schema", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), schema.schema])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} schema', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					schema.schema,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={onToggle}
@@ -572,7 +653,9 @@ function ColumnSecuritySchemaNode({
 				<span className='min-w-0 flex-1 truncate'>{schema.schema}</span>
 				{configuredCount > 0 && (
 					<Badge variant='secondary' className='h-5 px-1.5 text-[10px] font-normal'>
-						{configuredCount}<LocalizedText text={" configured"} /></Badge>
+						{configuredCount}
+						<LocalizedText text={translateSettingsText(' configured')} />
+					</Badge>
 				)}
 			</button>
 			{open && (
@@ -625,7 +708,10 @@ function ColumnSecurityTableNode({
 					definition && 'bg-primary/10',
 				)}
 				style={{ paddingLeft: `${getTreeNodePadding(depth)}px` }}
-				aria-label={formatLocaleText(translateSettingsText, "{0} {1} table columns", [open ? translateSettingsText("Collapse") : translateSettingsText("Expand"), object.table])}
+				aria-label={formatLocaleText(translateSettingsText, '{0} {1} table columns', [
+					open ? translateSettingsText('Collapse') : translateSettingsText('Expand'),
+					object.table,
+				])}
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={onToggle}
@@ -633,7 +719,12 @@ function ColumnSecurityTableNode({
 				<ChevronRight className={cn('size-3.5 transition-transform', open && 'rotate-90')} />
 				<FileExplorerIcon name={object.table} type='table' />
 				<span className='min-w-0 flex-1 truncate'>{object.table}</span>
-				{definition && <span className='text-xs text-primary'>{restricted.size}<LocalizedText text={" hidden"} /></span>}
+				{definition && (
+					<span className='text-xs text-primary'>
+						{restricted.size}
+						<LocalizedText text={translateSettingsText(' hidden')} />
+					</span>
+				)}
 			</button>
 			{open && (
 				<ul id={panelId} className='bg-muted/20 py-1'>
@@ -641,7 +732,9 @@ function ColumnSecurityTableNode({
 						<li
 							className='py-2 pr-2 text-xs text-muted-foreground'
 							style={{ paddingLeft: `${getTreeNodePadding(depth + 1) + 22}px` }}
-						><LocalizedText text={"No synced fields available."} /></li>
+						>
+							<LocalizedText text={translateSettingsText('No synced fields available.')} />
+						</li>
 					) : (
 						columns.map((column) => (
 							<li key={column}>
@@ -651,12 +744,17 @@ function ColumnSecurityTableNode({
 								>
 									<Checkbox
 										checked={restricted.has(column)}
-										aria-label={formatLocaleText(translateSettingsText, "Hide {0} on {1}", [column, object.table])}
+										aria-label={formatLocaleText(translateSettingsText, 'Hide {0} on {1}', [
+											column,
+											object.table,
+										])}
 										onCheckedChange={(checked) => onChange(column, checked === true)}
 									/>
 									<span className='min-w-0 flex-1 truncate'>{column}</span>
 									{!syncedColumns.includes(column) && (
-										<Badge variant='outline' className='text-muted-foreground'><LocalizedText text={"Unavailable"} /></Badge>
+										<Badge variant='outline' className='text-muted-foreground'>
+											<LocalizedText text={translateSettingsText('Unavailable')} />
+										</Badge>
 									)}
 								</label>
 							</li>
@@ -695,15 +793,29 @@ function EditTableSelector({
 				<span className='min-w-0 flex-1 truncate text-sm font-medium'>
 					{definition.database}/{definition.schema}/{definition.table}
 				</span>
-				{catalogState === 'ready' && !object && <Badge variant='destructive'><LocalizedText text={"Unavailable"} /></Badge>}
+				{catalogState === 'ready' && !object && (
+					<Badge variant='destructive'>
+						<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+					</Badge>
+				)}
 			</div>
-			{catalogState === 'loading' && <StatusRow status='Loading synced table...' />}
-			{catalogState === 'error' && <StatusRow status='Failed to load synced table.' />}
+			{catalogState === 'loading' && <StatusRow status={translateSettingsTemplate('Loading synced table...')} />}
+			{catalogState === 'error' && (
+				<StatusRow status={translateSettingsTemplate('Failed to load synced table.')} />
+			)}
 			{catalogState === 'ready' && !object && (
-				<p className='border-b px-3 py-2 text-xs text-muted-foreground'><LocalizedText text={"This table was not found in the latest sync. Use Remove outside this dialog to stop hiding its columns."} /></p>
+				<p className='border-b px-3 py-2 text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateSettingsTemplate(
+							'This table was not found in the latest sync. Use Remove outside this dialog to stop hiding its columns.',
+						)}
+					/>
+				</p>
 			)}
 			{columns.length === 0 ? (
-				catalogState === 'ready' && <StatusRow status='No synced fields available.' />
+				catalogState === 'ready' && (
+					<StatusRow status={translateSettingsTemplate('No synced fields available.')} />
+				)
 			) : (
 				<div className='py-1'>
 					{columns.map((column) => {
@@ -715,7 +827,10 @@ function EditTableSelector({
 							>
 								<Checkbox
 									checked={selected.has(column)}
-									aria-label={formatLocaleText(translateSettingsTemplate, "Hide {0} on {1}", [column, definition.table])}
+									aria-label={formatLocaleText(translateSettingsTemplate, 'Hide {0} on {1}', [
+										column,
+										definition.table,
+									])}
 									onCheckedChange={(checked) => {
 										const restrictedColumns =
 											checked === true
@@ -726,7 +841,9 @@ function EditTableSelector({
 								/>
 								<span className='min-w-0 flex-1 truncate'>{column}</span>
 								{unavailable && (
-									<Badge variant='outline' className='text-muted-foreground'><LocalizedText text={"Unavailable"} /></Badge>
+									<Badge variant='outline' className='text-muted-foreground'>
+										<LocalizedText text={translateSettingsTemplate('Unavailable')} />
+									</Badge>
 								)}
 							</label>
 						);
@@ -750,6 +867,7 @@ function DialogActions({
 	onCancel: () => void;
 	onSave: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div>
 			{error && <p className='mb-2 text-sm text-destructive'>{error.message}</p>}
@@ -760,7 +878,9 @@ function DialogActions({
 					className='rounded-full border'
 					disabled={isPending}
 					onClick={onCancel}
-				><LocalizedText text={"Cancel"} /></Button>
+				>
+					<LocalizedText text={translateVisible('Cancel')} />
+				</Button>
 				<Button
 					type='button'
 					variant='primary-gradient'
@@ -768,18 +888,23 @@ function DialogActions({
 					disabled={saveDisabled}
 					isLoading={isPending}
 					onClick={onSave}
-				><LocalizedText text={"Save"} /></Button>
+				>
+					<LocalizedText text={translateVisible('Save')} />
+				</Button>
 			</DialogFooter>
 		</div>
 	);
 }
 
 function StatusRow({ status, onRetry }: { status: string; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-h-16 items-center justify-between gap-2 px-4 py-3 text-sm text-muted-foreground'>
 			<span>{status}</span>
 			{onRetry && (
-				<Button type='button' size='sm' variant='ghost' className='rounded-full' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' size='sm' variant='ghost' className='rounded-full' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);

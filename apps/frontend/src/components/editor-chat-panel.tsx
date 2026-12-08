@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, PanelRightClose, PanelRightOpen, SquarePen } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -283,17 +284,18 @@ function PanelHeader({
 	onNewConversation: () => void;
 	onCollapse: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center gap-2 border-b px-4 py-2.5'>
 			<MessageCircle className='size-4 text-muted-foreground' strokeWidth={2.25} />
 			<span className='text-sm font-medium'>{PANEL_TITLE}</span>
 			<div className='ml-auto flex items-center gap-0.5'>
 				{canStartNewConversation && (
-					<PanelIconButton label='New conversation' onClick={onNewConversation}>
+					<PanelIconButton label={translateVisible('New conversation')} onClick={onNewConversation}>
 						<SquarePen />
 					</PanelIconButton>
 				)}
-				<PanelIconButton label='Hide the chat' onClick={onCollapse}>
+				<PanelIconButton label={translateVisible('Hide the chat')} onClick={onCollapse}>
 					<PanelRightClose />
 				</PanelIconButton>
 			</div>

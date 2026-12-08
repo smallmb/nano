@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ArchiveRestoreIcon } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ interface ArchivedBannerProps {
 }
 
 export function ArchivedBanner({ chatId, storySlug }: ArchivedBannerProps) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 
 	const unarchiveMutation = useMutation(
@@ -18,7 +20,9 @@ export function ArchivedBanner({ chatId, storySlug }: ArchivedBannerProps) {
 
 	return (
 		<div className='flex items-center justify-between gap-3 border-b bg-muted/50 px-4 py-2'>
-			<span className='text-xs text-muted-foreground'>This story has been archived.</span>
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('This story has been archived.')} />
+			</span>
 			<Button
 				variant='outline'
 				size='sm'
@@ -27,7 +31,9 @@ export function ArchivedBanner({ chatId, storySlug }: ArchivedBannerProps) {
 				disabled={unarchiveMutation.isPending}
 			>
 				<ArchiveRestoreIcon className='size-3' />
-				<span>Unarchive</span>
+				<span>
+					<LocalizedText text={translateVisible('Unarchive')} />
+				</span>
 			</Button>
 		</div>
 	);

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { buildChart, labelize } from '@nao/shared/chart-builder';
 import {
 	applyBreakdown,
@@ -115,6 +116,7 @@ interface ChartBodyProps {
 }
 
 function ChartBody({ chartType, xAxisKey, height, showLegend, showGrid, options, ...data }: ChartBodyProps) {
+	const { t: translateVisible } = useLocale();
 	const { rows, series } = applyBreakdown({
 		...data,
 		chartType,
@@ -130,7 +132,11 @@ function ChartBody({ chartType, xAxisKey, height, showLegend, showGrid, options,
 	const pie = isPieChart(chartType) && series[0] ? piePresentation(rows, xAxisKey, series[0]) : null;
 
 	if (isPieChart(chartType) && !pie) {
-		return <div className='nao-block__state'>No numeric column to chart.</div>;
+		return (
+			<div className='nao-block__state'>
+				<LocalizedText text={translateVisible('No numeric column to chart.')} />
+			</div>
+		);
 	}
 
 	const chart = buildChart({

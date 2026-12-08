@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft, Check, Loader2, Mail, MoreHorizontal, Play, Share2, Trash, X } from 'lucide-react';
@@ -39,6 +40,7 @@ export const Route = createFileRoute('/_sidebar-layout/automations/$automationId
 });
 
 function AutomationDetailPage() {
+	const { t: translateVisible } = useLocale();
 	const { automationId } = Route.useParams();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -129,13 +131,14 @@ function AutomationDetailPage() {
 				<Button variant='ghost' size='sm' asChild>
 					<Link to='/automations'>
 						<ArrowLeft className='size-4' />
-						Automations
+						<LocalizedText text={translateVisible('Automations')} />
 					</Link>
 				</Button>
 				<div className='flex items-center gap-2'>
 					{automation && automation.accessRole !== 'owner' && (
 						<Badge variant='secondary' className='rounded-full'>
-							Shared with you · {SHARE_ROLE_LABELS[automation.accessRole]}
+							<LocalizedText text={translateVisible('Shared with you · ')} />
+							{SHARE_ROLE_LABELS[automation.accessRole]}
 						</Badge>
 					)}
 					{automation && hasUnsavedChanges && (
@@ -149,7 +152,9 @@ function AutomationDetailPage() {
 								'Saving...'
 							) : (
 								<>
-									<span>Save changes</span>
+									<span>
+										<LocalizedText text={translateVisible('Save changes')} />
+									</span>
 									<kbd className='text-[10px] opacity-60 font-sans'>{saveShortcutLabel}</kbd>
 								</>
 							)}
@@ -168,7 +173,7 @@ function AutomationDetailPage() {
 								onClick={() => handleSetEnabled(!automation.enabled)}
 								disabled={setAutomationEnabled.isPending}
 							>
-								{automation.enabled ? 'Enabled' : 'Paused'}
+								<LocalizedText text={translateVisible(automation.enabled ? 'Enabled' : 'Paused')} />
 							</button>
 						</div>
 					)}
@@ -178,7 +183,7 @@ function AutomationDetailPage() {
 					{canShare && (
 						<Button variant='outline' onClick={() => setIsShareOpen(true)} className='@max-2xl:hidden'>
 							<Share2 className='size-4' />
-							Share
+							<LocalizedText text={translateVisible('Share')} />
 						</Button>
 					)}
 					{canEdit && (
@@ -186,11 +191,13 @@ function AutomationDetailPage() {
 							variant='secondary'
 							onClick={handleRunNow}
 							disabled={runNow.isPending}
-							title='Run now'
+							title={translateVisible('Run now')}
 							className='@max-2xl:px-2.5'
 						>
 							<Play className='size-4' />
-							<span className='@max-2xl:sr-only'>{runNow.isPending ? 'Starting...' : 'Run now'}</span>
+							<span className='@max-2xl:sr-only'>
+								<LocalizedText text={translateVisible(runNow.isPending ? 'Starting...' : 'Run now')} />
+							</span>
 						</Button>
 					)}
 					{isOwner && (
@@ -201,7 +208,7 @@ function AutomationDetailPage() {
 							className='@max-2xl:hidden'
 						>
 							<Trash className='size-4' />
-							Delete
+							<LocalizedText text={translateVisible('Delete')} />
 						</Button>
 					)}
 					{canShare && (
@@ -222,7 +229,11 @@ function AutomationDetailPage() {
 				/>
 			)}
 
-			{!detail.isLoading && !automation && <p className='text-sm text-muted-foreground'>Automation not found.</p>}
+			{!detail.isLoading && !automation && (
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={translateVisible('Automation not found.')} />
+				</p>
+			)}
 
 			{automation && (
 				<AutomationForm
@@ -254,7 +265,7 @@ function AutomationDetailPage() {
 						nextRunAt: automation.scheduledJob?.runAt,
 						lastRunAt: runs[0]?.startedAt,
 					}}
-					submitLabel='Save changes'
+					submitLabel={translateVisible('Save changes')}
 					isPending={updateAutomation.isPending}
 					aside={
 						<PreviousRuns
@@ -286,22 +297,28 @@ function AutomationActionsMenu({
 	onDelete?: () => void;
 	isDeleting: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant='outline' size='icon' aria-label='More actions' className='hidden @max-2xl:inline-flex'>
+				<Button
+					variant='outline'
+					size='icon'
+					aria-label={translateVisible('More actions')}
+					className='hidden @max-2xl:inline-flex'
+				>
 					<MoreHorizontal className='size-4' />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end'>
 				<DropdownMenuItem onSelect={onShare}>
 					<Share2 />
-					Share
+					<LocalizedText text={translateVisible('Share')} />
 				</DropdownMenuItem>
 				{onDelete && (
 					<DropdownMenuItem variant='destructive' disabled={isDeleting} onSelect={onDelete}>
 						<Trash />
-						Delete
+						<LocalizedText text={translateVisible('Delete')} />
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>
@@ -348,14 +365,21 @@ function PreviousRuns({
 	cancellingRunId: string | null;
 	canOpenChats: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<section className='grid gap-2 rounded-xl border bg-background/60 p-4'>
 			<div className='flex items-center justify-between gap-3'>
-				<h2 className='text-sm font-medium'>Previous runs</h2>
+				<h2 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Previous runs')} />
+				</h2>
 				{runs.length > 0 && <span className='text-xs text-muted-foreground'>{runs.length}</span>}
 			</div>
 			<div className='grid max-h-[18rem] overflow-auto pr-1'>
-				{runs.length === 0 && <p className='text-sm text-muted-foreground'>No runs yet.</p>}
+				{runs.length === 0 && (
+					<p className='text-sm text-muted-foreground'>
+						<LocalizedText text={translateVisible('No runs yet.')} />
+					</p>
+				)}
 				{runs.map((run) => (
 					<PreviousRunRow
 						key={run.id}
@@ -381,6 +405,7 @@ function PreviousRunRow({
 	isCancelling: boolean;
 	canOpenChat: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	const navigate = useNavigate();
 	const isRunning = run.status === 'running';
 
@@ -411,7 +436,9 @@ function PreviousRunRow({
 							}}
 						>
 							{isCancelling ? <Loader2 className='size-3 animate-spin' /> : <X className='size-3' />}
-							<span>{isCancelling ? 'Cancelling…' : 'Cancel'}</span>
+							<span>
+								<LocalizedText text={translateVisible(isCancelling ? 'Cancelling…' : 'Cancel')} />
+							</span>
 						</Button>
 					)}
 					<Badge variant={getRunStatusBadgeVariant(run.status)} className='px-1.5 py-0 text-[10px]'>

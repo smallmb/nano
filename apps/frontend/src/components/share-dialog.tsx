@@ -9,7 +9,7 @@ import type { ShareDraft, ShareSavedState } from '@/lib/share-draft';
 import type { TransferCandidate } from '@/components/transfer-ownership-dialog';
 import type { FolderItem, FolderShareAudience } from '@/lib/stories-page';
 import { ShareAccessPanel } from '@/components/share-access-panel';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { FolderTreeSelect } from '@/components/stories-folder-tree-select';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -116,6 +116,7 @@ function ShareDialogBody({
 	onClose: () => void;
 	onStoryTransferred?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { data: session } = useSession();
 	const audience = useShareAudience();
 	const smtpQuery = useQuery(trpc.authConfig.smtp.isSetup.queryOptions());
@@ -237,12 +238,12 @@ function ShareDialogBody({
 							disabled={actions.isPending}
 							onClick={() => attempt('stopSharing')}
 						>
-							Stop sharing
+							<LocalizedText text={translateVisible('Stop sharing')} />
 						</Button>
 					)}
 					{hasChanges && (
 						<Button variant='outline' className='rounded-full' onClick={onClose}>
-							Cancel
+							<LocalizedText text={translateVisible('Cancel')} />
 						</Button>
 					)}
 					<Button
@@ -344,6 +345,7 @@ function ShareFolderSelect({
 	canSelect: (folder: FolderItem | null) => boolean;
 	onChange: (folderId: string | null) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [isOpen, setIsOpen] = useState(false);
 
 	const select = (folderId: string | null) => {
@@ -354,7 +356,7 @@ function ShareFolderSelect({
 	return (
 		<div className='flex items-center justify-between gap-3'>
 			<label htmlFor='share-folder' className='text-sm font-medium'>
-				Save in
+				<LocalizedText text={translateVisible('Save in')} />
 			</label>
 			<Popover open={isOpen} onOpenChange={setIsOpen}>
 				<PopoverTrigger asChild>
@@ -451,12 +453,15 @@ export function ShareLoadingDialog({
 	title: string;
 	className?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className={className}>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription>Loading sharing settings...</DialogDescription>
+					<DialogDescription>
+						<LocalizedText text={translateVisible('Loading sharing settings...')} />
+					</DialogDescription>
 				</DialogHeader>
 				<div className='flex items-center justify-center py-6'>
 					<Loader2 className='size-4 animate-spin text-muted-foreground' />
@@ -477,20 +482,23 @@ export function ShareErrorDialog({
 	title: string;
 	onRetry: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 					<DialogDescription className='text-destructive'>
-						Failed to load sharing settings. Please try again.
+						<LocalizedText text={translateVisible('Failed to load sharing settings. Please try again.')} />
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<Button variant='outline' onClick={() => onOpenChange(false)}>
-						Close
+						<LocalizedText text={translateVisible('Close')} />
 					</Button>
-					<Button onClick={onRetry}>Retry</Button>
+					<Button onClick={onRetry}>
+						<LocalizedText text={translateVisible('Retry')} />
+					</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
@@ -498,11 +506,14 @@ export function ShareErrorDialog({
 }
 
 export function CopyShareLinkButton({ url }: { url: string }) {
+	const { t: translateVisible } = useLocale();
 	const { isCopied, copy } = useCopyWithFeedback();
 	return (
 		<Button variant='outline' className='gap-1.5 rounded-full' onClick={() => copy(url)}>
 			{isCopied ? <Check className='size-3.5' /> : <LinkIcon className='size-3.5' />}
-			<span>{isCopied ? 'Copied' : 'Copy link'}</span>
+			<span>
+				<LocalizedText text={translateVisible(isCopied ? 'Copied' : 'Copy link')} />
+			</span>
 		</Button>
 	);
 }
@@ -516,17 +527,21 @@ function ShareActionError({
 	onRetry: () => void;
 	onDismiss: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div
 			role='alert'
 			className='flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs'
 		>
 			<CircleAlert className='size-3.5 shrink-0 text-destructive' />
-			<span className='flex-1 text-destructive'>Couldn't update access. {message}</span>
+			<span className='flex-1 text-destructive'>
+				<LocalizedText text={translateVisible("Couldn't update access. ")} />
+				{message}
+			</span>
 			<Button variant='outline' size='sm' className='h-6 rounded-full text-xs' onClick={onRetry}>
-				Retry
+				<LocalizedText text={translateVisible('Retry')} />
 			</Button>
-			<Button variant='ghost-muted' size='icon-xs' aria-label='Dismiss' onClick={onDismiss}>
+			<Button variant='ghost-muted' size='icon-xs' aria-label={translateVisible('Dismiss')} onClick={onDismiss}>
 				<X className='size-3' />
 			</Button>
 		</div>
@@ -548,13 +563,16 @@ function TransferOwnerConfirmation({
 	onCancel: () => void;
 	onConfirm: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<ConfirmationDialog
 			open={newOwner !== null}
 			onOpenChange={(open) => !open && onCancel()}
 			title={`Transfer ownership to ${newOwner?.name ?? ''}?`}
-			description="They get the story with its link, sharing, versions and live settings. You'll keep access only if it stays shared with you, through the project or one of your groups."
-			confirmLabel='Transfer'
+			description={translateVisible(
+				"They get the story with its link, sharing, versions and live settings. You'll keep access only if it stays shared with you, through the project or one of your groups.",
+			)}
+			confirmLabel={translateVisible('Transfer')}
 			confirmVariant='default'
 			onConfirm={onConfirm}
 			isPending={isPending}

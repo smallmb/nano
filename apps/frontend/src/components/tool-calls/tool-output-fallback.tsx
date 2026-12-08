@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { RotateCw } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useToolCallContext } from '@/contexts/tool-call';
@@ -22,6 +23,7 @@ interface Props {
  * `isSettled`; this centralizes the same rule for the tool bodies that did not.
  */
 export const ToolOutputFallback = ({ runningLabel }: Props) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	if (!isSettled) {
@@ -30,10 +32,15 @@ export const ToolOutputFallback = ({ runningLabel }: Props) => {
 
 	return (
 		<div className='p-4 text-center'>
-			<p className='text-sm text-foreground/70'>No result reached this tab.</p>
+			<p className='text-sm text-foreground/70'>
+				<LocalizedText text={translateVisible('No result reached this tab.')} />
+			</p>
 			<p className='mt-1 text-xs text-muted-foreground'>
-				The connection dropped before the result arrived. It may have completed on the server — reload to load
-				the stored result.
+				<LocalizedText
+					text={translateVisible(
+						'The connection dropped before the result arrived. It may have completed on the server — reload to load the stored result.',
+					)}
+				/>
 			</p>
 			<Button
 				variant='outline'
@@ -44,7 +51,7 @@ export const ToolOutputFallback = ({ runningLabel }: Props) => {
 				}}
 			>
 				<RotateCw className='size-3' />
-				Reload page
+				<LocalizedText text={translateVisible('Reload page')} />
 			</Button>
 		</div>
 	);

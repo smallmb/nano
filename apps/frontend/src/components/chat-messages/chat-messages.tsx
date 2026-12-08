@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { memo, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouterState } from '@tanstack/react-router';
@@ -221,10 +222,11 @@ const MessageBlock = memo(
 );
 
 function CatchUpLoader() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center gap-2 px-3 text-xs text-muted-foreground animate-fade-in'>
 			<Spinner className='size-3' />
-			Catching up on the answer…
+			<LocalizedText text={translateVisible('Catching up on the answer…')} />
 		</div>
 	);
 }

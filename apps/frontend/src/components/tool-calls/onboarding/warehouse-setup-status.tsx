@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { OnboardingStatusLine } from './onboarding-status-line';
 import type { waitForWarehouseSetup } from '@nao/shared/tools';
 import type { OnboardingStatusTone } from './onboarding-status-line';
@@ -15,6 +16,7 @@ const OUTCOME_STATUS: Record<waitForWarehouseSetup.Outcome, { tone: OnboardingSt
 };
 
 export function WaitForWarehouseSetupToolCall({ toolPart }: ToolCallComponentProps<'wait_for_warehouse_setup'>) {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	if (toolPart.state === 'output-available') {
@@ -24,36 +26,37 @@ export function WaitForWarehouseSetupToolCall({ toolPart }: ToolCallComponentPro
 		return (
 			<OnboardingStatusLine
 				tone='error'
-				label='Could not check the warehouse setup'
+				label={translateVisible('Could not check the warehouse setup')}
 				detail={toolPart.errorText}
 			/>
 		);
 	}
 	return isSettled ? (
-		<OnboardingStatusLine tone='neutral' label='Stopped following the warehouse setup' />
+		<OnboardingStatusLine tone='neutral' label={translateVisible('Stopped following the warehouse setup')} />
 	) : (
-		<OnboardingStatusLine tone='running' label='Waiting for the warehouse setup' />
+		<OnboardingStatusLine tone='running' label={translateVisible('Waiting for the warehouse setup')} />
 	);
 }
 
 export function RetryWarehouseSetupToolCall({ toolPart }: ToolCallComponentProps<'retry_warehouse_setup'>) {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	if (toolPart.state === 'output-available') {
-		return <OnboardingStatusLine tone='success' label='Warehouse setup restarted' />;
+		return <OnboardingStatusLine tone='success' label={translateVisible('Warehouse setup restarted')} />;
 	}
 	if (toolPart.errorText) {
 		return (
 			<OnboardingStatusLine
 				tone='error'
-				label='Could not restart the warehouse setup'
+				label={translateVisible('Could not restart the warehouse setup')}
 				detail={toolPart.errorText}
 			/>
 		);
 	}
 	return isSettled ? (
-		<OnboardingStatusLine tone='neutral' label='Warehouse setup restart interrupted' />
+		<OnboardingStatusLine tone='neutral' label={translateVisible('Warehouse setup restart interrupted')} />
 	) : (
-		<OnboardingStatusLine tone='running' label='Restarting the warehouse setup' />
+		<OnboardingStatusLine tone='running' label={translateVisible('Restarting the warehouse setup')} />
 	);
 }

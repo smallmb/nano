@@ -65,11 +65,11 @@ export function BranchPicker({
 
 	return (
 		<div className='flex flex-col' onKeyDown={keepTypingInPicker}>
-			<Command shouldFilter={false} label={t("Search branches")} className='bg-transparent'>
+			<Command shouldFilter={false} label={t('Search branches')} className='bg-transparent'>
 				<CommandInput
 					value={search}
 					onValueChange={setSearch}
-					placeholder={t("Search branches or @author")}
+					placeholder={t('Search branches or @author')}
 					className='h-9 text-xs'
 					autoFocus
 				/>
@@ -138,8 +138,10 @@ function MineToggle({
 			disabled={!isAvailable}
 			title={
 				isAvailable
-					? t("Only the branches you last committed to")
-					: t("Connect your own GitHub or GitLab account with access to this repository to find your branches")
+					? t('Only the branches you last committed to')
+					: t(
+							'Connect your own GitHub or GitLab account with access to this repository to find your branches',
+						)
 			}
 			onClick={onToggle}
 			className={cn(
@@ -149,7 +151,9 @@ function MineToggle({
 					: 'text-muted-foreground enabled:hover:text-foreground',
 			)}
 		>
-			<UserRound className='size-3' /><LocalizedText text={"Mine"} /></button>
+			<UserRound className='size-3' />
+			<LocalizedText text={t('Mine')} />
+		</button>
 	);
 }
 
@@ -164,21 +168,30 @@ function BranchPickerStatus({
 	isEmpty: boolean;
 	onRetry: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isLoading) {
 		return (
 			<div className='flex items-center gap-1.5 px-2.5 py-2 text-[11px] text-muted-foreground'>
-				<Spinner className='size-3' /><LocalizedText text={" Loading branches…"} /></div>
+				<Spinner className='size-3' />
+				<LocalizedText text={translateVisible(' Loading branches…')} />
+			</div>
 		);
 	}
 	if (error) {
 		return (
 			<div className='px-2.5 py-2 text-[11px]'>
 				<span className='text-destructive'>{error}</span>{' '}
-				<button type='button' className='cursor-pointer hover:underline' onClick={onRetry}><LocalizedText text={"Retry"} /></button>
+				<button type='button' className='cursor-pointer hover:underline' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</button>
 			</div>
 		);
 	}
-	return isEmpty ? <p className='px-2.5 py-2 text-[11px] text-muted-foreground'><LocalizedText text={"No branch matches"} /></p> : null;
+	return isEmpty ? (
+		<p className='px-2.5 py-2 text-[11px] text-muted-foreground'>
+			<LocalizedText text={translateVisible('No branch matches')} />
+		</p>
+	) : null;
 }
 
 function BranchRow({
@@ -218,7 +231,10 @@ function BranchRow({
 				{details && <span className='truncate text-[10.5px] text-muted-foreground'>{details}</span>}
 			</div>
 			{isPending ? (
-				<Spinner aria-label={formatLocaleText(translateSettingsTemplate, "Switching to {0}", [branch.name])} className='mt-0.5 size-3.5 opacity-100' />
+				<Spinner
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Switching to {0}', [branch.name])}
+					className='mt-0.5 size-3.5 opacity-100'
+				/>
 			) : (
 				<Check className={cn('mt-0.5 size-3.5', !isSelected && 'invisible')} />
 			)}
@@ -235,7 +251,9 @@ function keepTypingInPicker(event: KeyboardEvent) {
 
 function formatBranchDetails(branch: RepoBranch, t: (text: string) => string): string | null {
 	const author = branch.isMine ? t('You') : (branch.author?.login ?? branch.author?.name);
-	const date = branch.committedAt ? formatBranchTimeAgo(getTimeAgo(Date.parse(branch.committedAt)).humanReadable, t) : null;
+	const date = branch.committedAt
+		? formatBranchTimeAgo(getTimeAgo(Date.parse(branch.committedAt)).humanReadable, t)
+		: null;
 	return [author, date].filter(Boolean).join(' · ') || null;
 }
 

@@ -45,10 +45,18 @@ export function ProjectAutomations() {
 	const [deleteTarget, setDeleteTarget] = useState<ProjectAutomation | null>(null);
 
 	if (automations.isLoading) {
-		return <div className='text-sm text-muted-foreground'><LocalizedText text={"Loading automations..."} /></div>;
+		return (
+			<div className='text-sm text-muted-foreground'>
+				<LocalizedText text={t('Loading automations...')} />
+			</div>
+		);
 	}
 	if (automations.isError || !automations.data) {
-		return <div className='text-sm text-destructive'><LocalizedText text={"Failed to load automations."} /></div>;
+		return (
+			<div className='text-sm text-destructive'>
+				<LocalizedText text={t('Failed to load automations.')} />
+			</div>
+		);
 	}
 
 	const orphanedCount = automations.data.filter((automation) => !automation.ownerHasProjectAccess).length;
@@ -57,8 +65,8 @@ export function ProjectAutomations() {
 		<>
 			{orphanedCount > 0 && <OrphanedAutomationsWarning count={orphanedCount} />}
 			<SettingsCard
-				title={t("All automations")}
-				description={t("Automations created by every member of this project.")}
+				title={t('All automations')}
+				description={t('Automations created by every member of this project.')}
 				flush
 			>
 				<AutomationsTable
@@ -77,12 +85,14 @@ function OrphanedAutomationsWarning({ count }: { count: number }) {
 	return (
 		<Callout variant='warning' className='text-sm'>
 			{count === 1
-				? t('1 automation belongs to a user who no longer has access to this project. Their runs will fail until you transfer them to another member or disable them.')
+				? t(
+						'1 automation belongs to a user who no longer has access to this project. Their runs will fail until you transfer them to another member or disable them.',
+					)
 				: formatLocaleText(
-					t,
-					'{0} automations belong to users who no longer have access to this project. Their runs will fail until you transfer them to another member or disable them.',
-					[count],
-				)}
+						t,
+						'{0} automations belong to users who no longer have access to this project. Their runs will fail until you transfer them to another member or disable them.',
+						[count],
+					)}
 		</Callout>
 	);
 }
@@ -94,22 +104,35 @@ function AutomationsTable({
 	automations: ProjectAutomation[];
 	actions: AutomationRowActions;
 }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='overflow-x-auto'>
 			<Table className='min-w-3xl table-fixed'>
 				<TableHeader>
 					<TableRow className='[&_th]:h-12'>
-						<TableHead className='w-[30%]'><LocalizedText text={"Automation"} /></TableHead>
-						<TableHead className='w-[26%]'><LocalizedText text={"Owner"} /></TableHead>
-						<TableHead className='w-[18%]'><LocalizedText text={"Last run"} /></TableHead>
-						<TableHead className='w-[18%]'><LocalizedText text={"Status"} /></TableHead>
+						<TableHead className='w-[30%]'>
+							<LocalizedText text={translateVisible('Automation')} />
+						</TableHead>
+						<TableHead className='w-[26%]'>
+							<LocalizedText text={translateVisible('Owner')} />
+						</TableHead>
+						<TableHead className='w-[18%]'>
+							<LocalizedText text={translateVisible('Last run')} />
+						</TableHead>
+						<TableHead className='w-[18%]'>
+							<LocalizedText text={translateVisible('Status')} />
+						</TableHead>
 						<TableHead className='w-[8%]' />
 					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{automations.length === 0 && (
 						<TableRow>
-							<TableCell colSpan={5} className='h-24 text-center'><LocalizedText text={"No automations have been created in this project."} /></TableCell>
+							<TableCell colSpan={5} className='h-24 text-center'>
+								<LocalizedText
+									text={translateVisible('No automations have been created in this project.')}
+								/>
+							</TableCell>
 						</TableRow>
 					)}
 					{automations.map((automation) => (
@@ -147,17 +170,27 @@ function AutomationRow({ automation, actions }: { automation: ProjectAutomation;
 			<TableCell className='text-right'>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button variant='ghost' size='icon-sm' aria-label={formatLocaleText(translateSettingsTemplate, "Actions for {0}", [automation.title])}>
+						<Button
+							variant='ghost'
+							size='icon-sm'
+							aria-label={formatLocaleText(translateSettingsTemplate, 'Actions for {0}', [
+								automation.title,
+							])}
+						>
 							<EllipsisVertical className='size-4' />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align='end'>
 						<DropdownMenuGroup>
-							<DropdownMenuItem onSelect={() => actions.onTransfer(automation)}><LocalizedText text={"Transfer ownership"} /></DropdownMenuItem>
+							<DropdownMenuItem onSelect={() => actions.onTransfer(automation)}>
+								<LocalizedText text={translateSettingsTemplate('Transfer ownership')} />
+							</DropdownMenuItem>
 							<DropdownMenuItem
 								className='text-destructive'
 								onSelect={() => actions.onDelete(automation)}
-							><LocalizedText text={"Delete"} /></DropdownMenuItem>
+							>
+								<LocalizedText text={translateSettingsTemplate('Delete')} />
+							</DropdownMenuItem>
 						</DropdownMenuGroup>
 					</DropdownMenuContent>
 				</DropdownMenu>
@@ -167,12 +200,13 @@ function AutomationRow({ automation, actions }: { automation: ProjectAutomation;
 }
 
 function AutomationOwner({ automation }: { automation: ProjectAutomation }) {
+	const { t: translateVisible } = useLocale();
 	const { owner, ownerHasProjectAccess } = automation;
 	return (
 		<div className='flex min-w-0 flex-col gap-0.5'>
 			<div className='flex min-w-0 items-center gap-1.5'>
 				<span className='truncate font-medium' title={owner?.name}>
-					{owner?.name ?? <LocalizedText text={"Deleted user"} />}
+					{owner?.name ?? <LocalizedText text={translateVisible('Deleted user')} />}
 				</span>
 				{!ownerHasProjectAccess && <OrphanedOwnerBadge isDeleted={!owner} />}
 			</div>
@@ -186,24 +220,40 @@ function AutomationOwner({ automation }: { automation: ProjectAutomation }) {
 }
 
 function OrphanedOwnerBadge({ isDeleted }: { isDeleted: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
 				<Badge variant='error' className='shrink-0'>
 					<AlertTriangle />
-					{isDeleted ? <LocalizedText text={"Deleted"} /> : <LocalizedText text={"Removed"} />}
+					{isDeleted ? (
+						<LocalizedText text={translateVisible('Deleted')} />
+					) : (
+						<LocalizedText text={translateVisible('Removed')} />
+					)}
 				</Badge>
 			</TooltipTrigger>
 			<TooltipContent>
-				{isDeleted ? <LocalizedText text={"This user no longer exists."} /> : <LocalizedText text={"This user no longer has access to this project."} />}<LocalizedText text={" Runs will fail until the automation is transferred."} /></TooltipContent>
+				{isDeleted ? (
+					<LocalizedText text={translateVisible('This user no longer exists.')} />
+				) : (
+					<LocalizedText text={translateVisible('This user no longer has access to this project.')} />
+				)}
+				<LocalizedText text={translateVisible(' Runs will fail until the automation is transferred.')} />
+			</TooltipContent>
 		</Tooltip>
 	);
 }
 
 function LastRun({ status, startedAt }: { status: ProjectAutomation['lastRunStatus']; startedAt: Date | null }) {
+	const { t: translateVisible } = useLocale();
 	const timeAgo = useTimeAgo(startedAt ? new Date(startedAt).getTime() : 0);
 	if (!status || !startedAt) {
-		return <span className='text-xs text-muted-foreground'><LocalizedText text={"Never run"} /></span>;
+		return (
+			<span className='text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Never run')} />
+			</span>
+		);
 	}
 	return (
 		<div className='flex min-w-0 flex-col items-start gap-0.5'>
@@ -233,10 +283,19 @@ function AutomationEnabledSwitch({ automation }: { automation: ProjectAutomation
 				<Switch
 					checked={isActive}
 					disabled={setEnabled.isPending}
-					aria-label={formatLocaleText(translateSettingsText, "{0} {1}", [isActive ? translateSettingsText("Disable") : translateSettingsText("Enable"), automation.title])}
+					aria-label={formatLocaleText(translateSettingsText, '{0} {1}', [
+						isActive ? translateSettingsText('Disable') : translateSettingsText('Enable'),
+						automation.title,
+					])}
 					onCheckedChange={(enabled) => setEnabled.mutate({ id: automation.id, enabled })}
 				/>
-				<span className='text-sm text-muted-foreground'>{isActive ? <LocalizedText text={"Enabled"} /> : <LocalizedText text={"Disabled"} />}</span>
+				<span className='text-sm text-muted-foreground'>
+					{isActive ? (
+						<LocalizedText text={translateSettingsText('Enabled')} />
+					) : (
+						<LocalizedText text={translateSettingsText('Disabled')} />
+					)}
+				</span>
 			</div>
 			{setEnabled.error && (
 				<p className='text-xs text-destructive' role='alert'>
@@ -289,15 +348,27 @@ function TransferOwnershipDialog({
 		<Dialog open={automation !== null} onOpenChange={handleOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader>
-					<DialogTitle><LocalizedText text={"Transfer ownership"} /></DialogTitle>
-					<DialogDescription><LocalizedText text={"Choose who will own “"} />{automation?.title}<LocalizedText text={"”. Future runs will use the new owner's access and integrations, and they will see the past runs."} /></DialogDescription>
+					<DialogTitle>
+						<LocalizedText text={t('Transfer ownership')} />
+					</DialogTitle>
+					<DialogDescription>
+						<LocalizedText text={t('Choose who will own “')} />
+						{automation?.title}
+						<LocalizedText
+							text={t(
+								"”. Future runs will use the new owner's access and integrations, and they will see the past runs.",
+							)}
+						/>
+					</DialogDescription>
 				</DialogHeader>
 				<div className='grid gap-2'>
-					<label htmlFor='transfer-automation-owner' className='text-sm font-medium'><LocalizedText text={"New owner"} /></label>
+					<label htmlFor='transfer-automation-owner' className='text-sm font-medium'>
+						<LocalizedText text={t('New owner')} />
+					</label>
 					<Select value={newOwnerId} onValueChange={setNewOwnerId}>
 						<SelectTrigger id='transfer-automation-owner' size='input' disabled={recipients.isLoading}>
 							<SelectValue
-								placeholder={recipients.isLoading ? t("Loading members...") : t("Select a member")}
+								placeholder={recipients.isLoading ? t('Loading members...') : t('Select a member')}
 							/>
 						</SelectTrigger>
 						<SelectContent>
@@ -318,13 +389,17 @@ function TransferOwnershipDialog({
 					</p>
 				)}
 				<div className='flex justify-end gap-2'>
-					<Button variant='ghost' size='sm' disabled={transfer.isPending} onClick={onClose}><LocalizedText text={"Cancel"} /></Button>
+					<Button variant='ghost' size='sm' disabled={transfer.isPending} onClick={onClose}>
+						<LocalizedText text={t('Cancel')} />
+					</Button>
 					<Button
 						size='sm'
 						disabled={!newOwnerId || transfer.isPending}
 						isLoading={transfer.isPending}
 						onClick={handleTransfer}
-					><LocalizedText text={"Transfer"} /></Button>
+					>
+						<LocalizedText text={t('Transfer')} />
+					</Button>
 				</div>
 			</DialogContent>
 		</Dialog>
@@ -360,9 +435,11 @@ function DeleteAutomationDialog({
 		<ConfirmationDialog
 			open={automation !== null}
 			onOpenChange={(open) => !open && onClose()}
-			title={formatLocaleText(translateSettingsText, "Delete “{0}”?", [automation?.title ?? ''])}
-			description={t("This permanently deletes the automation and all of its past runs for its owner. This cannot be undone.")}
-			confirmLabel={translateSettingsText("Delete")}
+			title={formatLocaleText(translateSettingsText, 'Delete “{0}”?', [automation?.title ?? ''])}
+			description={t(
+				'This permanently deletes the automation and all of its past runs for its owner. This cannot be undone.',
+			)}
+			confirmLabel={translateSettingsText('Delete')}
 			onConfirm={handleDelete}
 			isPending={deleteAutomation.isPending}
 			preventCloseWhilePending

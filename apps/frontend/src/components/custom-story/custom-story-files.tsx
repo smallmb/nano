@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { isHtmlStoryEntry, STORY_APP_ENTRY_CANDIDATES } from '@nao/shared/story-app';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, File, Lock } from 'lucide-react';
@@ -163,11 +164,14 @@ function StoryFileContent({
 	onChange,
 	onAskAboutCode,
 }: StoryFileContentProps) {
+	const { t: translateVisible } = useLocale();
 	if (!path) {
 		return (
 			<div className='flex h-full flex-col items-center justify-center gap-2 text-muted-foreground'>
 				<File className='size-10 opacity-20' />
-				<p className='text-sm'>Select a file to view its contents</p>
+				<p className='text-sm'>
+					<LocalizedText text={translateVisible('Select a file to view its contents')} />
+				</p>
 			</div>
 		);
 	}
@@ -205,8 +209,11 @@ function StoryFileContent({
 			</div>
 			{isKitFile && (
 				<p className='shrink-0 border-b bg-muted/20 px-4 py-2 text-xs text-muted-foreground'>
-					The story kit is shared by every custom story, so its files can't be edited here. To change how a
-					block looks or behaves, ask the agent, or build your own component in the story's files.
+					<LocalizedText
+						text={translateVisible(
+							"The story kit is shared by every custom story, so its files can't be edited here. To change how a block looks or behaves, ask the agent, or build your own component in the story's files.",
+						)}
+					/>
 				</p>
 			)}
 			<div className='min-h-0 flex-1'>
@@ -226,10 +233,11 @@ function StoryFileContent({
 }
 
 function ReadOnlyBadge() {
+	const { t: translateVisible } = useLocale();
 	return (
 		<span className='flex shrink-0 items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium'>
 			<Lock className='size-2.5' />
-			Read-only
+			<LocalizedText text={translateVisible('Read-only')} />
 		</span>
 	);
 }
@@ -251,13 +259,15 @@ function formatFileSize(bytes: number): string {
 function noopDraftChange(_path: string, _content: string, _original: string) {}
 
 export function StoryBuildErrors({ errors, fixMessage }: { errors: string[]; fixMessage: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200'>
 			<div className='flex items-center justify-between gap-3'>
 				<div className='flex min-w-0 items-center gap-1.5 font-medium'>
 					<AlertTriangle className='size-3.5 shrink-0' />
 					<span className='truncate'>
-						{errors.length} build {errors.length === 1 ? 'error' : 'errors'}
+						{errors.length} <LocalizedText text={translateVisible(' build ')} />
+						<LocalizedText text={translateVisible(errors.length === 1 ? 'error' : 'errors')} />
 					</span>
 				</div>
 				<FixInChatButton message={fixMessage} className='h-7 shrink-0 gap-1.5 rounded-full' />

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { Link } from '@tanstack/react-router';
@@ -68,6 +69,7 @@ export function FolderCard({
 	selectionActive?: boolean;
 	onToggleSelect?: (folderId: string) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const { isViewer, isAdmin } = usePermissions();
 	const { data: session } = useSession();
 	const isFolderFavorited = useToggleFavorite('folder').isFavorited(folder.id);
@@ -252,14 +254,14 @@ export function FolderCard({
 						/>
 						<div className='flex items-center gap-2 shrink-0 mb-0.5'>
 							{folder.visibility === 'private' && (
-								<SimpleTooltip content='Private folder'>
+								<SimpleTooltip content={translateVisible('Private folder')}>
 									<span className='inline-flex items-center text-muted-foreground shrink-0'>
 										<Lock className='size-3' />
 									</span>
 								</SimpleTooltip>
 							)}
 							{isTeamFolder(folder) && (
-								<SimpleTooltip content='Group folder'>
+								<SimpleTooltip content={translateVisible('Group folder')}>
 									<span className='inline-flex items-center text-muted-foreground shrink-0'>
 										<Users className='size-3' />
 									</span>
@@ -511,6 +513,7 @@ function FolderKebab({
 	onArchive: (folder: FolderItem) => void;
 	onRestore: (folder: FolderItem) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const isArchived = folder.archivedAt !== null;
 	const isTeam = isTeamFolder(folder);
 	const favorite = useToggleFavorite('folder');
@@ -531,7 +534,7 @@ function FolderKebab({
 					type='button'
 					onPointerDown={(e) => e.stopPropagation()}
 					onClick={stop}
-					aria-label='Folder options'
+					aria-label={translateVisible('Folder options')}
 					className='inline-flex items-center justify-center size-5 rounded transition-opacity duration-150 cursor-pointer opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto'
 				>
 					<MoreHorizontal className='size-3' />
@@ -540,36 +543,40 @@ function FolderKebab({
 			<DropdownMenuContent align='end' onClick={stop}>
 				<DropdownMenuItem onClick={() => favorite.toggle(folder.id)} disabled={favorite.isPending}>
 					<Star />
-					{favorite.isFavorited(folder.id) ? 'Remove from favorites' : 'Add to favorites'}
+					<LocalizedText
+						text={translateVisible(
+							favorite.isFavorited(folder.id) ? 'Remove from favorites' : 'Add to favorites',
+						)}
+					/>
 				</DropdownMenuItem>
 				{isTeam && !isArchived && (
 					<DropdownMenuItem onClick={() => onShowAccess(folder)}>
 						<Users />
-						See who has access
+						<LocalizedText text={translateVisible('See who has access')} />
 					</DropdownMenuItem>
 				)}
 				{!canManage ? null : isArchived ? (
 					<DropdownMenuItem onClick={() => onRestore(folder)}>
 						<ArchiveRestore />
-						Restore folder
+						<LocalizedText text={translateVisible('Restore folder')} />
 					</DropdownMenuItem>
 				) : (
 					<>
 						<DropdownMenuItem onClick={() => onModify(folder)}>
 							<Pencil />
-							Modify
+							<LocalizedText text={translateVisible('Modify')} />
 						</DropdownMenuItem>
 						<DropdownMenuItem onClick={() => onMove(folder)}>
 							<FolderInput />
-							Move to…
+							<LocalizedText text={translateVisible('Move to…')} />
 						</DropdownMenuItem>
 						<DropdownMenuItem onClick={() => onArchive(folder)}>
 							<Archive />
-							Archive
+							<LocalizedText text={translateVisible('Archive')} />
 						</DropdownMenuItem>
 						<DropdownMenuItem variant='destructive' onClick={() => onDelete(folder)}>
 							<Trash2 />
-							Delete
+							<LocalizedText text={translateVisible('Delete')} />
 						</DropdownMenuItem>
 					</>
 				)}

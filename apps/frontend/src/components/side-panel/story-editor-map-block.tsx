@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { parseMapBlock, TAG_ATTRS } from '@nao/shared/story-segments';
 import { mergeAttributes, Node } from '@tiptap/core';
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
@@ -10,6 +11,7 @@ import { mapBlockReference, StoryMapFrame } from '@/components/story-block';
 import { EditorStoryMapEditProvider } from '@/contexts/story-map-edit';
 
 function MapBlockView({ node, editor, getPos, updateAttributes }: ReactNodeViewProps) {
+	const { t: translateVisible } = useLocale();
 	const rawTag = node.attrs.rawTag as string;
 
 	const map = useMemo(() => {
@@ -30,7 +32,7 @@ function MapBlockView({ node, editor, getPos, updateAttributes }: ReactNodeViewP
 		return (
 			<NodeViewWrapper draggable data-type='map-block'>
 				<div className='my-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground'>
-					Invalid map block
+					<LocalizedText text={translateVisible('Invalid map block')} />
 				</div>
 			</NodeViewWrapper>
 		);

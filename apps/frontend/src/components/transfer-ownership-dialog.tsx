@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -51,6 +52,7 @@ export function TransferOwnershipDialog({
 	error,
 	onTransfer,
 }: TransferOwnershipDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const [recipientId, setRecipientId] = useState('');
 	const hasEligibleRecipient = recipients?.some((recipient) => recipient.hasTableAccess) ?? false;
 
@@ -82,7 +84,7 @@ export function TransferOwnershipDialog({
 							className='rounded-full border'
 							onClick={() => handleOpenChange(false)}
 						>
-							Close
+							<LocalizedText text={translateVisible('Close')} />
 						</Button>
 					</DialogFooter>
 				) : (
@@ -97,7 +99,7 @@ export function TransferOwnershipDialog({
 					>
 						<div className='grid gap-2'>
 							<label htmlFor='transfer-ownership-recipient' className='text-sm font-medium'>
-								New owner
+								<LocalizedText text={translateVisible('New owner')} />
 							</label>
 							<Select value={recipientId} onValueChange={setRecipientId} disabled={!hasEligibleRecipient}>
 								<SelectTrigger id='transfer-ownership-recipient' size='input'>
@@ -122,7 +124,9 @@ export function TransferOwnershipDialog({
 							</Select>
 							{recipients?.length === 0 && (
 								<p className='text-xs text-muted-foreground'>
-									No other member who can edit is available.
+									<LocalizedText
+										text={translateVisible('No other member who can edit is available.')}
+									/>
 								</p>
 							)}
 							{!!recipients?.length && !hasEligibleRecipient && (
@@ -142,7 +146,7 @@ export function TransferOwnershipDialog({
 								disabled={isPending}
 								onClick={() => handleOpenChange(false)}
 							>
-								Cancel
+								<LocalizedText text={translateVisible('Cancel')} />
 							</Button>
 							<Button
 								type='submit'
@@ -151,7 +155,7 @@ export function TransferOwnershipDialog({
 								disabled={!recipientId || !canTransfer || isPending}
 								isLoading={isPending}
 							>
-								Transfer
+								<LocalizedText text={translateVisible('Transfer')} />
 							</Button>
 						</DialogFooter>
 					</form>

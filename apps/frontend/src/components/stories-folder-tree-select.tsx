@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronRight, Folder, FolderLock, FolderUsers, Globe, Home, Lock, Users } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -22,12 +23,13 @@ export function FolderTreeSelect({
 	isDisabled,
 	isRootDisabled = false,
 }: FolderTreeSelectProps) {
+	const { t: translateVisible } = useLocale();
 	const rootSelected = selectedId === null;
 
 	return (
 		<div className='flex flex-col gap-0.5 max-h-64 overflow-y-auto rounded-md border p-1'>
 			<FolderTreeItem
-				label='Home'
+				label={translateVisible('Home')}
 				icon={<Home className='size-3.5' />}
 				visibility='public'
 				selected={rootSelected}
@@ -143,6 +145,7 @@ function FolderTreeItem({
 	depth: number;
 	onSelect: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const ref = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
@@ -168,7 +171,11 @@ function FolderTreeItem({
 			{depth > 1 && <ChevronRight className='size-3 text-muted-foreground/50 shrink-0' />}
 			<span className='text-muted-foreground shrink-0'>{icon}</span>
 			<span className='truncate flex-1'>{label}</span>
-			{current && <span className='shrink-0 text-xs text-muted-foreground'>Current</span>}
+			{current && (
+				<span className='shrink-0 text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Current')} />
+				</span>
+			)}
 			{visibility === 'private' ? (
 				<Lock className='size-3 shrink-0 text-muted-foreground/60' />
 			) : isTeam ? (

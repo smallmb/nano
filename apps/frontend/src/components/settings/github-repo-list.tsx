@@ -23,8 +23,8 @@ export function GithubRepoList({ useSharedToken = false, ...props }: GithubRepoL
 	return (
 		<RepoList<GithubRepo>
 			{...props}
-			searchPlaceholder={t("Search repositories...")}
-			resourceNounPlural='repositories'
+			searchPlaceholder={t('Search repositories...')}
+			resourceNounPlural={t('repositories')}
 			useItems={({ page, search }) => {
 				const repos = useQuery({
 					...(useSharedToken

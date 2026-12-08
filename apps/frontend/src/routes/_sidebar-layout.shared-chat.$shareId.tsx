@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useRef } from 'react';
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_sidebar-layout/shared-chat/$shareId')({
 });
 
 function SharedChatPage() {
+	const { t: translateVisible } = useLocale();
 	const { shareId } = Route.useParams();
 	const { data: session } = useSession();
 	const navigate = useNavigate();
@@ -57,7 +59,9 @@ function SharedChatPage() {
 	if (!chatQuery.data) {
 		return (
 			<div className='flex flex-1 items-center justify-center'>
-				<p className='text-sm text-muted-foreground'>Chat not found.</p>
+				<p className='text-sm text-muted-foreground'>
+					<LocalizedText text={translateVisible('Chat not found.')} />
+				</p>
 			</div>
 		);
 	}
@@ -81,18 +85,21 @@ function SharedChatPage() {
 				<div className='flex flex-col flex-1 min-w-0 bg-background' ref={containerRef}>
 					<header className='flex shrink-0 items-center gap-2 border-b bg-background px-4 py-2.5 md:px-6'>
 						<h1 className='text-base font-medium truncate'>{share.title}</h1>
-						<span className='text-sm text-muted-foreground shrink-0'>by {share.authorName}</span>
+						<span className='text-sm text-muted-foreground shrink-0'>
+							<LocalizedText text={translateVisible('by ')} />
+							{share.authorName}
+						</span>
 						{isOwner && (
 							<SharedChatButton
 								shareId={shareId}
-								label='Open chat'
+								label={translateVisible('Open chat')}
 								onClick={() => navigate({ to: '/$chatId', params: { chatId: share.chatId } })}
 							/>
 						)}
 						{!isOwner && !isViewer && (
 							<SharedChatButton
 								shareId={shareId}
-								label='Continue chat'
+								label={translateVisible('Continue chat')}
 								isPending={forkMutation.isPending}
 								onClick={() => forkMutation.mutate({ source: shareSource })}
 							/>

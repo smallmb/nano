@@ -50,7 +50,7 @@ export function RunFilterMenu({ filters, onChange }: { filters: RunFilters; onCh
 				<Button
 					variant='ghost'
 					size='icon-xs'
-					aria-label={translateSettingsText("Filter the runs")}
+					aria-label={translateSettingsText('Filter the runs')}
 					className={cn(
 						'-mr-1.5 ml-auto text-muted-foreground hover:text-foreground',
 						isFiltered && 'bg-accent text-foreground',
@@ -60,7 +60,9 @@ export function RunFilterMenu({ filters, onChange }: { filters: RunFilters; onCh
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='w-40'>
-				<DropdownMenuLabel className='text-xs'><LocalizedText text={"Type"} /></DropdownMenuLabel>
+				<DropdownMenuLabel className='text-xs'>
+					<LocalizedText text={translateSettingsText('Type')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={filters.kind}
 					onValueChange={(kind) => onChange({ ...filters, kind: kind as RunKindFilter })}
@@ -72,7 +74,9 @@ export function RunFilterMenu({ filters, onChange }: { filters: RunFilters; onCh
 					))}
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel className='text-xs'><LocalizedText text={"Outcome"} /></DropdownMenuLabel>
+				<DropdownMenuLabel className='text-xs'>
+					<LocalizedText text={translateSettingsText('Outcome')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={filters.outcome}
 					onValueChange={(outcome) => onChange({ ...filters, outcome: outcome as RunOutcomeFilter })}

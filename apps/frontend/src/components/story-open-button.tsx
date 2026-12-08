@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useParams } from '@tanstack/react-router';
 import { Button } from './ui/button';
 import StoryIcon from './ui/story-icon';
@@ -10,6 +11,7 @@ import { getShortcutLabel } from '@/lib/keyboard-shortcuts';
 import { areStoriesEqual, findStories } from '@/lib/story.utils';
 
 export function StoryOpenButton({ variant = 'outline' }: { variant?: 'outline' | 'ghost' }) {
+	const { t: translateVisible } = useLocale();
 	const agent = useOptionalAgentContext();
 	const { chatId } = useParams({ strict: false });
 	const { isVisible, open: openSidePanel } = useSidePanel();
@@ -34,10 +36,12 @@ export function StoryOpenButton({ variant = 'outline' }: { variant?: 'outline' |
 						onClick={() => openStory(stories[0].id)}
 					>
 						<StoryIcon className='size-3 text-foreground' strokeWidth={2.25} />
-						<span className='text-xs'>Open Story</span>
+						<span className='text-xs'>
+							<LocalizedText text={translateVisible('Open Story')} />
+						</span>
 					</Button>
 				</TooltipTrigger>
-				<StoryShortcutTooltip label='Open Story' />
+				<StoryShortcutTooltip label={translateVisible('Open Story')} />
 			</Tooltip>
 		);
 	}
@@ -53,11 +57,13 @@ export function StoryOpenButton({ variant = 'outline' }: { variant?: 'outline' |
 							className='rounded-full hover:rounded-full border w-auto px-2'
 						>
 							<StoryIcon className='size-3 text-foreground' strokeWidth={2.25} />
-							<span className='text-xs'>Open Stories</span>
+							<span className='text-xs'>
+								<LocalizedText text={translateVisible('Open Stories')} />
+							</span>
 						</Button>
 					</DropdownMenuTrigger>
 				</TooltipTrigger>
-				<StoryShortcutTooltip label='Open Stories' />
+				<StoryShortcutTooltip label={translateVisible('Open Stories')} />
 			</Tooltip>
 
 			<DropdownMenuContent align='end'>

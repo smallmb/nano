@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { VenetianMask } from 'lucide-react';
@@ -11,6 +12,7 @@ import { useIsCloud } from '@/hooks/use-nao-mode';
 import { trpc } from '@/main';
 
 export function GroupImpersonationBanner() {
+	const { t: translateVisible } = useLocale();
 	const impersonation = useQuery(trpc.userGroup.impersonation.queryOptions());
 	const refreshPermissions = useRefreshPermissions();
 	const navigate = useNavigate();
@@ -38,15 +40,19 @@ export function GroupImpersonationBanner() {
 			<div className='flex min-h-8 flex-wrap items-center gap-3'>
 				<div className='min-w-0 flex-1'>
 					<span className='font-medium text-foreground'>
-						You are impersonating {groupNames.length > 0 ? groupNames.join(', ') : 'the default group only'}
-						.
+						<LocalizedText text={translateVisible('You are impersonating ')} />
+						{groupNames.length > 0 ? groupNames.join(', ') : 'the default group only'}.
 					</span>{' '}
 					<span className='text-muted-foreground'>
-						You see the app with the permissions of a member of these groups, without admin rights.
+						<LocalizedText
+							text={translateVisible(
+								'You see the app with the permissions of a member of these groups, without admin rights.',
+							)}
+						/>
 					</span>
 				</div>
 				<Button size='sm' onClick={() => stop.mutate()} disabled={stop.isPending}>
-					Stop impersonating
+					<LocalizedText text={translateVisible('Stop impersonating')} />
 				</Button>
 			</div>
 		</Callout>
@@ -54,6 +60,7 @@ export function GroupImpersonationBanner() {
 }
 
 export function ImpersonateGroupsButton({ groups }: { groups: Array<{ id: string; name: string }> }) {
+	const { t: translateVisible } = useLocale();
 	const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([]);
 	const refreshPermissions = useRefreshPermissions();
 	const navigate = useNavigate();
@@ -76,14 +83,20 @@ export function ImpersonateGroupsButton({ groups }: { groups: Array<{ id: string
 			<PopoverTrigger asChild>
 				<Button variant='secondary'>
 					<VenetianMask />
-					Impersonate
+					<LocalizedText text={translateVisible('Impersonate')} />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align='end' className='flex flex-col gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'>Impersonate groups</h3>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Impersonate groups')} />
+					</h3>
 					<p className='mt-1 text-xs text-muted-foreground'>
-						Use the app as a member of the selected groups. The default group always applies.
+						<LocalizedText
+							text={translateVisible(
+								'Use the app as a member of the selected groups. The default group always applies.',
+							)}
+						/>
 					</p>
 				</div>
 				<div className='flex max-h-60 flex-col gap-2 overflow-y-auto'>
@@ -107,7 +120,7 @@ export function ImpersonateGroupsButton({ groups }: { groups: Array<{ id: string
 					onClick={() => start.mutate({ groupIds: selectedGroupIds })}
 					disabled={start.isPending}
 				>
-					Start impersonating
+					<LocalizedText text={translateVisible('Start impersonating')} />
 				</Button>
 			</PopoverContent>
 		</Popover>

@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -24,17 +25,22 @@ export function TablePagination({
 	onPageChange,
 	onPageSizeChange,
 }: TablePaginationProps) {
+	const { t: translateVisible } = useLocale();
 	const canPrevious = pageIndex > 0;
 	const canNext = pageIndex < pageCount - 1;
 
 	return (
 		<div className='shrink-0 border-t border-border px-4 py-2'>
 			<div className='flex shrink-0 items-center justify-between'>
-				<span className='text-sm text-muted-foreground'>{totalRows} rows</span>
+				<span className='text-sm text-muted-foreground'>
+					{totalRows} <LocalizedText text={translateVisible(' rows')} />
+				</span>
 
 				<div className='flex flex-wrap items-center gap-2 justify-end'>
 					<div className='flex items-center gap-2'>
-						<span className='text-sm text-muted-foreground'>Rows per page</span>
+						<span className='text-sm text-muted-foreground'>
+							<LocalizedText text={translateVisible('Rows per page')} />
+						</span>
 						<Select value={`${pageSize}`} onValueChange={(v) => onPageSizeChange(Number(v))}>
 							<SelectTrigger size='sm' variant='default'>
 								<SelectValue />
@@ -50,7 +56,9 @@ export function TablePagination({
 					</div>
 
 					<span className='text-sm text-muted-foreground'>
-						Page {pageCount === 0 ? 0 : pageIndex + 1} of {pageCount}
+						<LocalizedText text={translateVisible('Page ')} />
+						{pageCount === 0 ? 0 : pageIndex + 1} <LocalizedText text={translateVisible(' of ')} />
+						{pageCount}
 					</span>
 
 					<div className='flex items-center gap-1'>
@@ -60,7 +68,7 @@ export function TablePagination({
 							size='icon-sm'
 							onClick={() => onPageChange(0)}
 							disabled={!canPrevious}
-							aria-label='Go to first page'
+							aria-label={translateVisible('Go to first page')}
 						>
 							<ChevronsLeft />
 						</Button>
@@ -70,7 +78,7 @@ export function TablePagination({
 							size='icon-sm'
 							onClick={() => onPageChange(pageIndex - 1)}
 							disabled={!canPrevious}
-							aria-label='Go to previous page'
+							aria-label={translateVisible('Go to previous page')}
 						>
 							<ChevronLeft />
 						</Button>
@@ -80,7 +88,7 @@ export function TablePagination({
 							size='icon-sm'
 							onClick={() => onPageChange(pageIndex + 1)}
 							disabled={!canNext}
-							aria-label='Go to next page'
+							aria-label={translateVisible('Go to next page')}
 						>
 							<ChevronRight />
 						</Button>
@@ -90,7 +98,7 @@ export function TablePagination({
 							size='icon-sm'
 							onClick={() => onPageChange(pageCount - 1)}
 							disabled={!canNext}
-							aria-label='Go to last page'
+							aria-label={translateVisible('Go to last page')}
 						>
 							<ChevronsRight />
 						</Button>

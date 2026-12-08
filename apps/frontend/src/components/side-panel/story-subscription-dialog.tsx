@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellOff, Loader2, Mail } from 'lucide-react';
 import type { NotificationChannel } from '@nao/shared/types';
@@ -33,6 +34,7 @@ const CHANNELS: { id: SubscriptionChannel; label: string; description: string; i
 ];
 
 export function StorySubscriptionDialog({ open, onOpenChange, storyId }: StorySubscriptionDialogProps) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const subscription = useQuery({
 		...trpc.notification.getStorySubscription.queryOptions({ storyId }),
@@ -57,10 +59,15 @@ export function StorySubscriptionDialog({ open, onOpenChange, storyId }: StorySu
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-md'>
 				<DialogHeader className='gap-4'>
-					<DialogTitle>Notifications for this story</DialogTitle>
+					<DialogTitle>
+						<LocalizedText text={translateVisible('Notifications for this story')} />
+					</DialogTitle>
 					<DialogDescription className='text-sm text-muted-foreground font-medium'>
-						Choose how you want to be notified when this story is refreshed. You can unsubscribe or
-						re-subscribe at any time.
+						<LocalizedText
+							text={translateVisible(
+								'Choose how you want to be notified when this story is refreshed. You can unsubscribe or re-subscribe at any time.',
+							)}
+						/>
 					</DialogDescription>
 				</DialogHeader>
 
@@ -68,18 +75,22 @@ export function StorySubscriptionDialog({ open, onOpenChange, storyId }: StorySu
 					{subscription.isLoading ? (
 						<div className='flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground'>
 							<Loader2 className='size-4 animate-spin' />
-							<span>Loading notification settings…</span>
+							<span>
+								<LocalizedText text={translateVisible('Loading notification settings…')} />
+							</span>
 						</div>
 					) : subscription.isError ? (
 						<div className='flex flex-col items-center gap-3 py-6 text-center'>
-							<p className='text-sm text-muted-foreground'>Couldn't load notification settings.</p>
+							<p className='text-sm text-muted-foreground'>
+								<LocalizedText text={translateVisible("Couldn't load notification settings.")} />
+							</p>
 							<Button
 								variant='outline'
 								size='sm'
 								className='rounded-full'
 								onClick={() => void subscription.refetch()}
 							>
-								Try again
+								<LocalizedText text={translateVisible('Try again')} />
 							</Button>
 						</div>
 					) : (
@@ -115,7 +126,13 @@ export function StorySubscriptionDialog({ open, onOpenChange, storyId }: StorySu
 
 				<div className='flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>
 					<BellOff className='size-3.5 shrink-0' />
-					<span>Turning a channel off stops future refresh notifications for you only.</span>
+					<span>
+						<LocalizedText
+							text={translateVisible(
+								'Turning a channel off stops future refresh notifications for you only.',
+							)}
+						/>
+					</span>
 				</div>
 			</DialogContent>
 		</Dialog>

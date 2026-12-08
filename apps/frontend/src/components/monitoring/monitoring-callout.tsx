@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ export function MonitoringCallout({
 	detail: ReactNode;
 	onShow?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const classes = TONE_CLASSES[tone];
 	return (
 		<div className={cn('flex items-center gap-3 rounded-xl border px-4 py-3 text-sm', classes.box)}>
@@ -34,7 +36,7 @@ export function MonitoringCallout({
 			</span>
 			{onShow && (
 				<Button variant='outline' size='sm' onClick={onShow}>
-					Show them
+					<LocalizedText text={translateVisible('Show them')} />
 				</Button>
 			)}
 		</div>

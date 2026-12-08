@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ExternalLink } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
@@ -8,11 +9,14 @@ interface OpenInNaoButtonProps {
 }
 
 export function OpenInNaoButton({ url }: OpenInNaoButtonProps) {
+	const { t: translateVisible } = useLocale();
 	return (
-		<Button variant='outline' size='sm' className='gap-1.5' asChild title='Open in nao'>
+		<Button variant='outline' size='sm' className='gap-1.5' asChild title={translateVisible('Open in nao')}>
 			<a href={url} target='_blank' rel='noopener noreferrer' onClick={(e) => openLinkViaHost(e, url)}>
 				<ExternalLink className='size-3.5' />
-				<span className='hidden sm:inline'>Open in nao</span>
+				<span className='hidden sm:inline'>
+					<LocalizedText text={translateVisible('Open in nao')} />
+				</span>
 			</a>
 		</Button>
 	);

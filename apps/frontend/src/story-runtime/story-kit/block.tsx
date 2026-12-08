@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { joinClassNames } from '@nao/shared/class-names';
 import { partAttributes } from '@nao/shared/story-parts';
 import { STORY_QUERY_ACCESS_DENIED_MESSAGE } from '@nao/shared/story-app';
@@ -28,6 +29,7 @@ const ASK_AGENT_LABEL =
 	'Edit with the agent: describe in the chat everything you want changed in this block, the agent rewrites it for you.';
 
 export function Block({ kind, queryId, title, description, className, style, edit, children }: BlockFrameProps) {
+	const { t: translateVisible } = useLocale();
 	const editingEnabled = useStoryEditing();
 	const canViewQuery = queryId !== undefined && !isStoryExport() && !isPrintMode();
 	const [showQuery, setShowQuery] = useState(false);
@@ -67,7 +69,10 @@ export function Block({ kind, queryId, title, description, className, style, edi
 							{editingEnabled &&
 								kind !== 'data-table' &&
 								(edit ? (
-									<BlockAction label='Edit chart' onClick={() => requestBlockEdit(edit)}>
+									<BlockAction
+										label={translateVisible('Edit chart')}
+										onClick={() => requestBlockEdit(edit)}
+									>
 										<PencilIcon />
 									</BlockAction>
 								) : (
@@ -119,18 +124,23 @@ interface BlockStateProps {
 }
 
 export function BlockState({ data, emptyMessage = 'No rows.', children }: BlockStateProps) {
+	const { t: translateVisible } = useLocale();
 	if (data.status === 'loading') {
 		return <div className='nao-skeleton' aria-busy='true' />;
 	}
 	if (data.status === 'error') {
 		if (data.error === STORY_QUERY_ACCESS_DENIED_MESSAGE) {
-			return <div className='nao-block__state'>Data unavailable with your current access.</div>;
+			return (
+				<div className='nao-block__state'>
+					<LocalizedText text={translateVisible('Data unavailable with your current access.')} />
+				</div>
+			);
 		}
 		return (
 			<div className='nao-block__state nao-block__state--error' role='alert'>
 				{data.error}
 				<button type='button' onClick={data.refetch}>
-					Retry
+					<LocalizedText text={translateVisible('Retry')} />
 				</button>
 			</div>
 		);

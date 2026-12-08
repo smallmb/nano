@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 
@@ -14,6 +15,7 @@ export function ChatMonitoringDialog({
 	onOpenChange: (open: boolean) => void;
 	chatId: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const audience = useQuery({
 		...trpc.analyticsEvent.getChatAudience.queryOptions({ chatId }),
 		enabled: open,
@@ -23,7 +25,7 @@ export function ChatMonitoringDialog({
 		<MonitoringPanel
 			open={open}
 			onOpenChange={onOpenChange}
-			title='Monitoring'
+			title={translateVisible('Monitoring')}
 			layout='dialog'
 			tabs={
 				<MonitoringTabBar

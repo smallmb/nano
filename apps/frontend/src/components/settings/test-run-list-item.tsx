@@ -121,7 +121,10 @@ export function RunListItem({
 					{view.queuePosition === null ? (
 						<ToneIcon tone={view.tone} isLabelled />
 					) : (
-						<Clock className='size-3.5 shrink-0 text-muted-foreground' aria-label={translateSettingsText("Queued")} />
+						<Clock
+							className='size-3.5 shrink-0 text-muted-foreground'
+							aria-label={translateSettingsText('Queued')}
+						/>
 					)}
 				</span>
 			</SimpleTooltip>
@@ -143,7 +146,10 @@ export function RunListItem({
 				</span>
 				<span className='flex min-w-0 gap-1 overflow-hidden'>
 					{view.chips.map((chip) => (
-						<RunChip key={chip.label} chip={{ ...chip, label: chip.isBranch ? chip.label : translateRunText(chip.label) }} />
+						<RunChip
+							key={chip.label}
+							chip={{ ...chip, label: chip.isBranch ? chip.label : translateRunText(chip.label) }}
+						/>
 					))}
 					{view.activeStarter && (
 						<span className='truncate text-[11px] leading-4 text-muted-foreground'>
@@ -154,7 +160,8 @@ export function RunListItem({
 						<SimpleTooltip content={translateSettingsText('This run tested an older version of the test')}>
 							<span className='inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 text-[10.5px] leading-4 text-muted-foreground'>
 								<History className='size-2.5' />
-								<LocalizedText text={"older version "} /></span>
+								<LocalizedText text={translateSettingsText('older version ')} />
+							</span>
 						</SimpleTooltip>
 					)}
 				</span>
@@ -216,9 +223,10 @@ export function getRunListTone(run: RunListSource): Tone {
 }
 
 function RunChip({ chip }: { chip: RunListChip }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<span className='inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 text-[10.5px] leading-4 text-muted-foreground'>
-			{chip.isComparedBranch && <LocalizedText text={"vs"} />}
+			{chip.isComparedBranch && <LocalizedText text={translateVisible('vs')} />}
 			{chip.isBranch && <GitBranch className='size-2.5' />}
 			{chip.isSchedule && <CalendarClock className='size-2.5' />}
 			<span className={cn(chip.isBranch && 'font-mono text-[10px] text-foreground')}>{chip.label}</span>

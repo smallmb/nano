@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useState } from 'react';
 import { formatDate } from 'date-fns';
 import { Clock, Timer } from 'lucide-react';
@@ -15,6 +16,7 @@ export function MessageDateTime({ timestamp, className }: { timestamp: number; c
 
 /** How long an answer took, switching to the time it finished at on click. */
 export function AnswerDuration({ startedAt, finishedAt }: { startedAt: number | undefined; finishedAt: number }) {
+	const { t: translateVisible } = useLocale();
 	const [showFinishedAt, setShowFinishedAt] = useState(false);
 	const durationMs = startedAt == null ? null : finishedAt - startedAt;
 
@@ -27,12 +29,20 @@ export function AnswerDuration({ startedAt, finishedAt }: { startedAt: number | 
 		<SimpleTooltip
 			content={
 				<div className='flex flex-col gap-0.5'>
-					<span>Answered in {duration}</span>
+					<span>
+						<LocalizedText text={translateVisible('Answered in ')} />
+						{duration}
+					</span>
 					<span className='tabular-nums'>
-						Finished at <MessageDateTime timestamp={finishedAt} />
+						<LocalizedText text={translateVisible('Finished at ')} />
+						<MessageDateTime timestamp={finishedAt} />
 					</span>
 					<span className='opacity-70'>
-						{showFinishedAt ? 'Click to show the duration' : 'Click to show the time'}
+						<LocalizedText
+							text={translateVisible(
+								showFinishedAt ? 'Click to show the duration' : 'Click to show the time',
+							)}
+						/>
 					</span>
 				</div>
 			}

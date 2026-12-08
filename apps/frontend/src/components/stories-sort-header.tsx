@@ -1,22 +1,24 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { ChevronDown } from 'lucide-react';
 import type { SortField, SortState } from '@/lib/stories-page';
 import { defaultSortDirection } from '@/lib/stories-page';
 import { cn } from '@/lib/utils';
 
 export function SortHeader({ value, onChange }: { value: SortState; onChange: (next: SortState) => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex items-center gap-3 px-3 pb-2 mb-1'>
 			<div className='flex-1 min-w-0 flex items-center'>
-				<SortPill label='Name' field='name' value={value} onChange={onChange} />
+				<SortPill label={translateVisible('Name')} field='name' value={value} onChange={onChange} />
 			</div>
 			<div className='hidden md:flex w-32 shrink-0 items-center'>
-				<SortPill label='Owner' field='owner' value={value} onChange={onChange} />
+				<SortPill label={translateVisible('Owner')} field='owner' value={value} onChange={onChange} />
 			</div>
 			<div className='hidden lg:flex w-16 shrink-0 items-center'>
-				<SortPill label='Views' field='views' value={value} onChange={onChange} />
+				<SortPill label={translateVisible('Views')} field='views' value={value} onChange={onChange} />
 			</div>
 			<div className='hidden sm:flex w-24 shrink-0 items-center'>
-				<SortPill label='Updated' field='updated' value={value} onChange={onChange} />
+				<SortPill label={translateVisible('Updated')} field='updated' value={value} onChange={onChange} />
 			</div>
 			<div className='w-26 shrink-0' />
 		</div>

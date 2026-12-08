@@ -76,6 +76,7 @@ export function SkillsLibrary({
 	onOpenSharedSkill?: (skill: ListedSkill) => void;
 	onOpenShareRequest?: (request: ShareRequest) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [tab, setTab] = useState<SkillsTab>('all');
 	const [search, setSearch] = useState('');
 	const skills = useQuery(trpc.skill.list.queryOptions());
@@ -87,9 +88,15 @@ export function SkillsLibrary({
 		<div className='flex flex-col gap-6'>
 			<header className='flex flex-wrap items-center justify-between gap-3'>
 				<div>
-					<h1 className='text-xl font-semibold tracking-tight'>Skills</h1>
+					<h1 className='text-xl font-semibold tracking-tight'>
+						<LocalizedText text={translateVisible('Skills')} />
+					</h1>
 					<p className='text-sm text-muted-foreground'>
-						A skill teaches nao how to handle one kind of request. Type / in any chat to use one.
+						<LocalizedText
+							text={translateVisible(
+								'A skill teaches nao how to handle one kind of request. Type / in any chat to use one.',
+							)}
+						/>
 					</p>
 				</div>
 				{actions}
@@ -98,7 +105,7 @@ export function SkillsLibrary({
 			<div className='flex flex-wrap items-end justify-between gap-3 border-b'>
 				<TabBar
 					idBase='skills'
-					label='Skills'
+					label={translateVisible('Skills')}
 					activeTab={tab}
 					onTabChange={setTab}
 					className='border-b-0'
@@ -111,7 +118,7 @@ export function SkillsLibrary({
 				<div className='relative mb-2 w-64'>
 					<Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
 					<Input
-						placeholder='Search skills'
+						placeholder={translateVisible('Search skills')}
 						className='h-8 pl-8 text-sm'
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
@@ -120,14 +127,22 @@ export function SkillsLibrary({
 			</div>
 
 			{shareRequests.length > 0 && onOpenShareRequest && (
-				<SkillSection title='Share requests' subtitle='Personal skills people asked to share with everyone'>
+				<SkillSection
+					title={translateVisible('Share requests')}
+					subtitle={translateVisible('Personal skills people asked to share with everyone')}
+				>
 					{shareRequests.map((request) => (
 						<SkillCard
 							key={request.id}
 							name={request.name}
 							description={request.description}
 							scope='personal'
-							badge={<Badge variant='context_admin'>From {request.authorName}</Badge>}
+							badge={
+								<Badge variant='context_admin'>
+									<LocalizedText text={translateVisible('From ')} />
+									{request.authorName}
+								</Badge>
+							}
 							onOpen={() => onOpenShareRequest(request)}
 						/>
 					))}
@@ -135,9 +150,11 @@ export function SkillsLibrary({
 			)}
 			{tab !== 'shared' && (
 				<SkillSection
-					title='Mine'
-					subtitle='Only you can see and use these'
-					emptyMessage='No personal skills yet. Create one to teach nao how you like a recurring request answered.'
+					title={translateVisible('Mine')}
+					subtitle={translateVisible('Only you can see and use these')}
+					emptyMessage={translateVisible(
+						'No personal skills yet. Create one to teach nao how you like a recurring request answered.',
+					)}
 				>
 					{personalSkills.map((skill) => (
 						<SkillCard
@@ -153,9 +170,9 @@ export function SkillsLibrary({
 			)}
 			{tab !== 'mine' && (
 				<SkillSection
-					title='Shared with everyone'
-					subtitle='Maintained by the context admins'
-					emptyMessage='No shared skills yet.'
+					title={translateVisible('Shared with everyone')}
+					subtitle={translateVisible('Maintained by the context admins')}
+					emptyMessage={translateVisible('No shared skills yet.')}
 				>
 					{sharedSkills.map((skill) => (
 						<SkillCard
@@ -182,6 +199,7 @@ export function PersonalSkillEditor({
 	/** Told whether there are unsaved edits, so the page around it can ask before leaving them. */
 	onDirtyChange?: (isDirty: boolean) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [description, setDescription] = useState(skill.description);
 	const [body, setBody] = useState(skill.body);
 	const [loaded, setLoaded] = useState({ description: skill.description, body: skill.body });
@@ -232,7 +250,7 @@ export function PersonalSkillEditor({
 					<Button
 						variant='outline'
 						size='icon'
-						aria-label='Delete skill'
+						aria-label={translateVisible('Delete skill')}
 						onClick={() => setIsDeleteOpen(true)}
 					>
 						<Trash2 className='size-4' />
@@ -242,7 +260,7 @@ export function PersonalSkillEditor({
 						isLoading={update.isPending}
 						onClick={() => save({ name: skill.name, description, body })}
 					>
-						Save
+						<LocalizedText text={translateVisible('Save')} />
 					</Button>
 				</div>
 			</header>
@@ -266,8 +284,8 @@ export function PersonalSkillEditor({
 				open={isDeleteOpen}
 				onOpenChange={setIsDeleteOpen}
 				title={`Delete ${skill.name}?`}
-				description='nao stops using this skill in your chats. This cannot be undone.'
-				confirmLabel='Delete skill'
+				description={translateVisible('nao stops using this skill in your chats. This cannot be undone.')}
+				confirmLabel={translateVisible('Delete skill')}
 				isPending={remove.isPending}
 				error={remove.error?.message}
 				onConfirm={() => remove.mutateAsync({ name: skill.name })}
@@ -303,7 +321,7 @@ export function NewSkillButton({
 		return (
 			<Button variant='primary-gradient' onClick={onCreate}>
 				<Plus className='size-4' />
-				<LocalizedText text='New personal skill' />
+				<LocalizedText text={t('New personal skill')} />
 			</Button>
 		);
 	}
@@ -312,7 +330,7 @@ export function NewSkillButton({
 		<div className='flex items-center'>
 			<Button variant='primary-gradient' className='rounded-r-none' onClick={onCreate}>
 				<Plus className='size-4' />
-				<LocalizedText text='New {0} skill' values={[t(getScopeOption(scope).word)]} />
+				<LocalizedText text={t('New {0} skill')} values={[t(getScopeOption(scope).word)]} />
 			</Button>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
@@ -409,7 +427,7 @@ export function NewSkillDialog({
 					<DialogHeader>
 						<DialogTitle className='flex items-center gap-1.5'>
 							<LocalizedText
-								text='New {0} skill'
+								text={t('New {0} skill')}
 								values={[
 									canCreateTeamSkill ? (
 										<DropdownMenu>
@@ -433,7 +451,7 @@ export function NewSkillDialog({
 						<DialogDescription>{t(selected.description)}</DialogDescription>
 					</DialogHeader>
 					<label className='flex flex-col gap-1.5 text-sm font-medium'>
-						<LocalizedText text='Skill name' />
+						<LocalizedText text={t('Skill name')} />
 						<Input
 							ref={nameInputRef}
 							value={title}
@@ -443,10 +461,12 @@ export function NewSkillDialog({
 						{name && (
 							<span className='text-xs font-normal text-muted-foreground'>
 								<LocalizedText
-									text='Use it with /{0}'
+									text={t('Use it with /{0}')}
 									values={[<span className='font-mono'>/{name}</span>]}
 								/>
-								{scope === 'project' && <LocalizedText text=' · saved as agent/skills/{0}.md' values={[name]} />}
+								{scope === 'project' && (
+									<LocalizedText text={t(' · saved as agent/skills/{0}.md')} values={[name]} />
+								)}
 							</span>
 						)}
 					</label>
@@ -544,6 +564,7 @@ export function ShareRequestReview({
 	onAccepted: (path: string) => void;
 	onDeclined: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const invalidateRequests = () =>
 		queryClient.invalidateQueries({ queryKey: trpc.skill.listShareRequests.queryKey() });
@@ -569,7 +590,9 @@ export function ShareRequestReview({
 		<div className='mx-auto flex w-full max-w-3xl flex-col gap-5 px-8 py-8'>
 			<header className='flex flex-wrap items-center gap-3'>
 				<div className='flex min-w-0 flex-1 flex-col gap-1'>
-					<p className='text-xs text-muted-foreground'>Share request</p>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Share request')} />
+					</p>
 					<h1 className='truncate font-mono text-lg font-medium'>{request.name}</h1>
 				</div>
 				<Button
@@ -579,7 +602,7 @@ export function ShareRequestReview({
 					disabled={accept.isPending}
 					onClick={() => decline.mutate({ id: request.id })}
 				>
-					Decline
+					<LocalizedText text={translateVisible('Decline')} />
 				</Button>
 				<Button
 					size='sm'
@@ -588,7 +611,7 @@ export function ShareRequestReview({
 					onClick={() => accept.mutate({ id: request.id })}
 				>
 					<Check />
-					Add to my changes
+					<LocalizedText text={translateVisible('Add to my changes')} />
 				</Button>
 			</header>
 
@@ -597,7 +620,9 @@ export function ShareRequestReview({
 				<div className='flex flex-col gap-1 text-sm'>
 					<span>
 						<span className='font-medium'>{request.authorName}</span>{' '}
-						<span className='text-muted-foreground'>asks to share it with everyone</span>
+						<span className='text-muted-foreground'>
+							<LocalizedText text={translateVisible('asks to share it with everyone')} />
+						</span>
 					</span>
 					{request.note && <span className='text-muted-foreground'>{request.note}</span>}
 				</div>
@@ -608,9 +633,13 @@ export function ShareRequestReview({
 			<section className='overflow-hidden rounded-xl border'>
 				<div className='flex items-center gap-2 border-b bg-muted/40 px-4 py-2 text-xs text-muted-foreground'>
 					<FileText className='size-3.5' />
-					<span className='font-mono'>agent/skills/{request.name}.md</span>
+					<span className='font-mono'>
+						<LocalizedText text={translateVisible('agent/skills/')} />
+						{request.name}
+						<LocalizedText text={translateVisible('.md')} />
+					</span>
 					<Badge variant='success' className='ml-auto'>
-						New file
+						<LocalizedText text={translateVisible('New file')} />
 					</Badge>
 				</div>
 				<div className='flex flex-col gap-3 p-4'>
@@ -622,8 +651,13 @@ export function ShareRequestReview({
 			</section>
 
 			<p className='text-sm text-muted-foreground'>
-				The file joins your changes like any edit in the Context Hub. Once you publish, the skill is shared with
-				everyone and replaces {request.authorName}’s personal copy.
+				<LocalizedText
+					text={translateVisible(
+						'The file joins your changes like any edit in the Context Hub. Once you publish, the skill is shared with everyone and replaces ',
+					)}
+				/>
+				{request.authorName}
+				<LocalizedText text={translateVisible('’s personal copy.')} />
 			</p>
 		</div>
 	);
@@ -638,6 +672,7 @@ const SHARE_CARD_TEXT: Record<Exclude<PersonalSkill['shareStatus'], 'requested'>
 };
 
 function ShareSkillCard({ skill }: { skill: PersonalSkill }) {
+	const { t: translateVisible } = useLocale();
 	const [note, setNote] = useState('');
 	const invalidateSkills = useInvalidateSkills();
 	const requestShare = useMutation(trpc.skill.requestShare.mutationOptions({ onSuccess: invalidateSkills }));
@@ -645,9 +680,15 @@ function ShareSkillCard({ skill }: { skill: PersonalSkill }) {
 	if (skill.shareStatus === 'requested') {
 		return (
 			<section className='flex flex-col gap-2 rounded-xl border p-4'>
-				<h2 className='text-sm font-semibold'>Share with everyone</h2>
+				<h2 className='text-sm font-semibold'>
+					<LocalizedText text={translateVisible('Share with everyone')} />
+				</h2>
 				<p className='text-sm text-muted-foreground'>
-					Waiting for a context admin to review it. You can keep using and editing it meanwhile.
+					<LocalizedText
+						text={translateVisible(
+							'Waiting for a context admin to review it. You can keep using and editing it meanwhile.',
+						)}
+					/>
 				</p>
 			</section>
 		);
@@ -655,10 +696,12 @@ function ShareSkillCard({ skill }: { skill: PersonalSkill }) {
 
 	return (
 		<section className='flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4'>
-			<h2 className='text-sm font-semibold'>Share with everyone</h2>
+			<h2 className='text-sm font-semibold'>
+				<LocalizedText text={translateVisible('Share with everyone')} />
+			</h2>
 			<p className='text-sm text-muted-foreground'>{SHARE_CARD_TEXT[skill.shareStatus]}</p>
 			<Input
-				placeholder='Note for the reviewer (optional)'
+				placeholder={translateVisible('Note for the reviewer (optional)')}
 				className='bg-background'
 				value={note}
 				onChange={(event) => setNote(event.target.value)}
@@ -669,7 +712,7 @@ function ShareSkillCard({ skill }: { skill: PersonalSkill }) {
 				onClick={() => requestShare.mutate({ name: skill.name, note: note.trim() || null })}
 			>
 				<Users />
-				Request to share
+				<LocalizedText text={translateVisible('Request to share')} />
 			</Button>
 		</section>
 	);
@@ -690,7 +733,7 @@ function SkillContentFields({
 	return (
 		<>
 			<label className='flex flex-col gap-1.5 text-sm font-medium'>
-				<LocalizedText text='When should nao use it?' />
+				<LocalizedText text={t('When should nao use it?')} />
 				<Textarea
 					className='min-h-16 font-normal'
 					value={description}
@@ -698,11 +741,11 @@ function SkillContentFields({
 					onChange={(event) => onDescriptionChange(event.target.value)}
 				/>
 				<span className='text-xs font-normal text-muted-foreground'>
-					<LocalizedText text='nao reads this to pick the skill on its own, without the / command.' />
+					<LocalizedText text={t('nao reads this to pick the skill on its own, without the / command.')} />
 				</span>
 			</label>
 			<label className='flex flex-col gap-1.5 text-sm font-medium'>
-				<LocalizedText text='Skill instructions' />
+				<LocalizedText text={t('Skill instructions')} />
 				<Textarea
 					className='min-h-56 font-mono text-xs leading-relaxed font-normal'
 					value={body}
@@ -715,16 +758,25 @@ function SkillContentFields({
 }
 
 function ShareStatusBadge({ status }: { status: ListedSkill['shareStatus'] }) {
+	const { t: translateVisible } = useLocale();
 	if (status === 'requested') {
-		return <Badge variant='context_admin'>Sharing requested</Badge>;
+		return (
+			<Badge variant='context_admin'>
+				<LocalizedText text={translateVisible('Sharing requested')} />
+			</Badge>
+		);
 	}
 	if (status === 'accepted') {
-		return <Badge variant='success'>Being shared</Badge>;
+		return (
+			<Badge variant='success'>
+				<LocalizedText text={translateVisible('Being shared')} />
+			</Badge>
+		);
 	}
 	return (
 		<Badge className='bg-teal-500/10 text-teal-700 dark:text-teal-400'>
 			<User />
-			Personal
+			<LocalizedText text={translateVisible('Personal')} />
 		</Badge>
 	);
 }

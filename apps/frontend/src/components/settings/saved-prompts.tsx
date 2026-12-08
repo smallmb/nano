@@ -92,12 +92,14 @@ export function SavedPrompts({ isAdmin }: SavedPromptsSectionProps) {
 	return (
 		<>
 			<SettingsCard
-				title={t("Saved Prompts")}
-				description={t("Save repeatable, customizable prompts for the agent to follow.")}
+				title={t('Saved Prompts')}
+				description={t('Save repeatable, customizable prompts for the agent to follow.')}
 				action={
 					isAdmin && (
 						<Button variant='secondary' size='sm' className='ml-auto' onClick={handleNewPrompt}>
-							<Plus className='size-4' /><LocalizedText text={"New Prompt"} /></Button>
+							<Plus className='size-4' />
+							<LocalizedText text={t('New Prompt')} />
+						</Button>
 					)
 				}
 				divide
@@ -109,7 +111,9 @@ export function SavedPrompts({ isAdmin }: SavedPromptsSectionProps) {
 						<SavedPromptSkeleton className='pb-0' />
 					</>
 				) : savedPrompts.length === 0 ? (
-					<Empty><LocalizedText text={"No saved prompts yet."} /></Empty>
+					<Empty>
+						<LocalizedText text={t('No saved prompts yet.')} />
+					</Empty>
 				) : (
 					<>
 						{savedPrompts.map((prompt) => (
@@ -218,7 +222,7 @@ const PromptDialog = ({
 										autoFocus={true}
 										value={field.state.value}
 										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder={t("Prompt title (used for UI display)")}
+										placeholder={t('Prompt title (used for UI display)')}
 										className='w-full '
 									/>
 								)}
@@ -231,7 +235,7 @@ const PromptDialog = ({
 							<Textarea
 								value={field.state.value}
 								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder={t("Describe what the agent should do...")}
+								placeholder={t('Describe what the agent should do...')}
 								className='w-full border-none bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 p-0 rounded-none placeholder:font-normal field-sizing-fixed pt-4'
 								rows={5}
 							/>
@@ -249,7 +253,9 @@ const PromptDialog = ({
 									size='sm'
 									onClick={onClose}
 									disabled={isSubmitting}
-								><LocalizedText text={"Cancel"} /></Button>
+								>
+									<LocalizedText text={t('Cancel')} />
+								</Button>
 
 								<Button
 									type='submit'
@@ -257,7 +263,9 @@ const PromptDialog = ({
 									size='sm'
 									disabled={!canSubmit || isDefaultValue || isSubmitting}
 									isLoading={isSubmitting}
-								><LocalizedText text={"Save"} /></Button>
+								>
+									<LocalizedText text={t('Save')} />
+								</Button>
 							</DialogFooter>
 						)}
 					</form.Subscribe>
@@ -282,18 +290,28 @@ const DeletePromptDialog = ({
 	isLoading: boolean;
 	error?: string;
 }) => {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent size='sm' closeOnOutsideClick onCloseOnOutsideClick={() => onOpenChange(false)}>
 				<AlertDialogHeader className='p-2'>
-					<AlertDialogTitle className='text-md'><LocalizedText text={"Delete \""} />{promptToDelete?.title}"?</AlertDialogTitle>
-					<AlertDialogDescription><LocalizedText text={"This will be permanently deleted."} /></AlertDialogDescription>
+					<AlertDialogTitle className='text-md'>
+						<LocalizedText text={translateVisible('Delete "')} />
+						{promptToDelete?.title}"?
+					</AlertDialogTitle>
+					<AlertDialogDescription>
+						<LocalizedText text={translateVisible('This will be permanently deleted.')} />
+					</AlertDialogDescription>
 					{error && <ErrorMessage message={error} />}
 				</AlertDialogHeader>
 
 				<AlertDialogFooter>
-					<AlertDialogCancel variant='outline' size='sm'><LocalizedText text={"Cancel"} /></AlertDialogCancel>
-					<AlertDialogAction variant='destructive' size='sm' onClick={onDelete} isLoading={isLoading}><LocalizedText text={"Delete"} /></AlertDialogAction>
+					<AlertDialogCancel variant='outline' size='sm'>
+						<LocalizedText text={translateVisible('Cancel')} />
+					</AlertDialogCancel>
+					<AlertDialogAction variant='destructive' size='sm' onClick={onDelete} isLoading={isLoading}>
+						<LocalizedText text={translateVisible('Delete')} />
+					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>

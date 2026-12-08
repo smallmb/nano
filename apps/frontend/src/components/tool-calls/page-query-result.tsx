@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import { TableDisplay } from './display-table';
 import type { pageQueryResult } from '@nao/shared/tools';
@@ -7,6 +8,7 @@ import { useToolCallContext } from '@/contexts/tool-call';
 export const PageQueryResultToolCall = ({
 	toolPart: { output, input },
 }: ToolCallComponentProps<'page_query_result'>) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 
 	const queryId = input?.query_id;
@@ -16,7 +18,7 @@ export const PageQueryResultToolCall = ({
 			<ToolCallWrapper
 				title={
 					<>
-						Reading rows from{' '}
+						<LocalizedText text={translateVisible('Reading rows from')} />{' '}
 						<code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{queryId}</code>...
 					</>
 				}
@@ -30,7 +32,8 @@ export const PageQueryResultToolCall = ({
 		<ToolCallWrapper
 			title={
 				<>
-					Read rows from <code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{queryId}</code>
+					<LocalizedText text={translateVisible('Read rows from ')} />
+					<code className='text-xs bg-background/50 px-1 py-0.5 rounded'>{queryId}</code>
 				</>
 			}
 			badge={rangeLabel}

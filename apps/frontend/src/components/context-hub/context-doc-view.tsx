@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { TESTS_FOLDER } from '@nao/shared/test-paths';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBlocker, useNavigate } from '@tanstack/react-router';
@@ -74,6 +75,7 @@ export function ContextDocView({
 	/** Absent for people who only get the doc view. */
 	onSwitchView?: (view: ContextHubView, openPath: string | null) => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const testsPage = getDocViewTestsPage(contextSearch);
 	const isGraphEnabled = useContextGraphEnabled();
 	const isGraphOpen = isGraphEnabled && contextSearch.graph === 'open' && !testsPage;
@@ -200,7 +202,7 @@ export function ContextDocView({
 				>
 					<ResizablePanel id='tree' minSize={180}>
 						<ContextSidebar
-							filesLabel='Context'
+							filesLabel={translateVisible('Context')}
 							onSelectFiles={() => requestTarget({ type: 'file', path: null })}
 							changeCount={changedFileCount}
 							sync={isCloud ? <CloudSyncPanel isAdmin={isAdmin} /> : undefined}
@@ -227,9 +229,11 @@ export function ContextDocView({
 									</div>
 								) : fileTree.isError ? (
 									<div className='flex h-32 flex-col items-center justify-center gap-2 text-sm text-muted-foreground'>
-										<p>Failed to load the context</p>
+										<p>
+											<LocalizedText text={translateVisible('Failed to load the context')} />
+										</p>
 										<Button variant='outline' size='sm' onClick={() => fileTree.refetch()}>
-											Retry
+											<LocalizedText text={translateVisible('Retry')} />
 										</Button>
 									</div>
 								) : (

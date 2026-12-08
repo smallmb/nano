@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { FileText } from 'lucide-react';
 import { ToolCallWrapper } from './tool-call-wrapper';
 import type { ContextRecommendationApplyResult } from '@nao/shared/context-editor';
@@ -42,12 +43,13 @@ export const ListRecommendationsToolCall = ({ toolPart }: ToolCallComponentProps
 };
 
 export const GetRecommendationToolCall = ({ toolPart }: ToolCallComponentProps) => {
+	const { t: translateVisible } = useLocale();
 	const { isSettled } = useToolCallContext();
 	const output = toolPart.output as RecommendationOutput | undefined;
 	if (!isSettled) {
-		return <ToolCallWrapper title='Reading the recommendation...' />;
+		return <ToolCallWrapper title={translateVisible('Reading the recommendation...')} />;
 	}
-	return <ToolCallWrapper title={<RecommendationTitle action='Read' title={output?.title} />} />;
+	return <ToolCallWrapper title={<RecommendationTitle action={translateVisible('Read')} title={output?.title} />} />;
 };
 
 export const SetRecommendationStatusToolCall = ({ toolPart }: ToolCallComponentProps) => {

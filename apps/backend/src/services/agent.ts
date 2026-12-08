@@ -101,7 +101,7 @@ import {
 } from '../utils/llm';
 import { logger } from '../utils/logger';
 import { pruneReasoningBeforeCurrentTurn, sanitizeToolCalls } from '../utils/model-message';
-import { extractConfiguredDatabases, readProjectContext } from '../utils/nao-config';
+import { extractConfiguredDatabases, extractConfiguredSemanticLayer, readProjectContext } from '../utils/nao-config';
 import { getAssistantMessageTrackingProperties } from '../utils/posthog.utils';
 import { addPromptCache, cachedSystemInstructions } from '../utils/prompt-cache';
 import { type QueryResultSummary, summarizeQueryResults } from '../utils/query-results-summary';
@@ -943,6 +943,7 @@ export class AgentManager {
 			: getUserRules(this._toolContext.projectFolder, this._toolContext.userRulesGroupAccess);
 		const connections = getConnections(this._toolContext.projectFolder);
 		const configuredDatabases = extractConfiguredDatabases(this._toolContext.projectFolder);
+		const semanticLayerDatabase = extractConfiguredSemanticLayer(this._toolContext.projectFolder)?.database ?? null;
 		const { repos, templates, presence: contextPresence } = readProjectContext(this._toolContext.projectFolder);
 		const repoNames = repos.map((repo) => repo.name);
 		const skills = skillService
@@ -979,6 +980,7 @@ export class AgentManager {
 				userRules,
 				connections,
 				configuredDatabases,
+				semanticLayerDatabase,
 				skills,
 				preloadedSkills,
 				personalSkills: this._toolContext.personalSkills,

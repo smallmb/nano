@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { Check, ChevronDown, Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { StoryFilterSelection } from '@nao/shared/sql-template';
@@ -26,6 +27,7 @@ export function StoryFilterOptionsSelect({
 	onOptionError: (filterId: string, error: string | null) => void;
 	api?: StoryFilterApi | null;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const [search, setSearch] = useState('');
 	const isMulti = filter.filterType === 'multi_select';
@@ -103,7 +105,7 @@ export function StoryFilterOptionsSelect({
 					<CommandList className='max-h-64 p-1'>
 						{!isMulti && !search && (
 							<CommandItem value='__all__' className='cursor-pointer' onSelect={() => selectValue('')}>
-								All
+								<LocalizedText text={translateVisible('All')} />
 								<Check className={cn('ml-auto size-3.5', selectedValues.length > 0 && 'opacity-0')} />
 							</CommandItem>
 						)}
@@ -123,7 +125,8 @@ export function StoryFilterOptionsSelect({
 								className='cursor-pointer'
 								onSelect={() => selectValue(typedValue)}
 							>
-								Use “{typedValue}”
+								<LocalizedText text={translateVisible('Use “')} />
+								{typedValue}”
 							</CommandItem>
 						)}
 						<CommandEmpty>
@@ -185,11 +188,12 @@ function OptionsFooter({
 	isSearching: boolean;
 	hasSearch: boolean;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isSearching) {
 		return (
 			<div className='flex items-center gap-1.5 border-t px-3 py-1.5 text-xs text-muted-foreground'>
 				<Loader2 className='size-3 animate-spin' />
-				Searching…
+				<LocalizedText text={translateVisible('Searching…')} />
 			</div>
 		);
 	}
@@ -198,7 +202,7 @@ function OptionsFooter({
 	}
 	return (
 		<div className='border-t px-3 py-1.5 text-xs text-muted-foreground'>
-			Showing the first values. Type to search all of them.
+			<LocalizedText text={translateVisible('Showing the first values. Type to search all of them.')} />
 		</div>
 	);
 }

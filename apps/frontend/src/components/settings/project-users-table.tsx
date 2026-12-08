@@ -125,13 +125,22 @@ export function ProjectUsersTable(props: ProjectUsersTableProps) {
 }
 
 export function ReadOnlyProjectUsers() {
+	const { t: translateVisible } = useLocale();
 	const users = useQuery(trpc.project.listUsersWithAccess.queryOptions());
 
 	if (users.isLoading) {
-		return <div className='text-sm text-muted-foreground'><LocalizedText text={"Loading users..."} /></div>;
+		return (
+			<div className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('Loading users...')} />
+			</div>
+		);
 	}
 	if (users.isError || !users.data) {
-		return <div className='text-sm text-destructive'><LocalizedText text={"Failed to load users."} /></div>;
+		return (
+			<div className='text-sm text-destructive'>
+				<LocalizedText text={translateVisible('Failed to load users.')} />
+			</div>
+		);
 	}
 
 	return (
@@ -150,7 +159,7 @@ function ReadOnlyProjectUsersTable({ projectUsers, organizationUsers }: ProjectU
 	const { page, pagination } = usePaginatedUserSections(users, countUsers(users));
 
 	return (
-		<SettingsCard title={t("Members")} description={t("People who have access to this project.")} flush>
+		<SettingsCard title={t('Members')} description={t('People who have access to this project.')} flush>
 			<UserAccessTable
 				projectUsers={page.projectUsers}
 				organizationUsers={page.organizationUsers}
@@ -289,13 +298,15 @@ function ManagedProjectUsersTable({
 	return (
 		<>
 			<SettingsCard
-				title={t("Members")}
-				description={t("Add members to the project and assign them to groups.")}
+				title={t('Members')}
+				description={t('Add members to the project and assign them to groups.')}
 				flush
 				className='gap-0'
 				action={
 					<Button onClick={() => setIsAddOpen(true)}>
-						<Plus /><LocalizedText text={"Add member"} /></Button>
+						<Plus />
+						<LocalizedText text={t('Add member')} />
+					</Button>
 				}
 			>
 				<ProjectUsersToolbar
@@ -322,14 +333,14 @@ function ManagedProjectUsersTable({
 					currentUserId={session?.user?.id}
 					management={management}
 					pagination={paginatedUsers.pagination}
-					emptyMessage={hasActiveProjectUserFilters(filters) ? t("No users match your filters.") : undefined}
+					emptyMessage={hasActiveProjectUserFilters(filters) ? t('No users match your filters.') : undefined}
 				/>
 			</SettingsCard>
 
 			<AddMemberDialog
 				open={isAddOpen}
 				onOpenChange={setIsAddOpen}
-				title={t("Add Users to Project")}
+				title={t('Add Users to Project')}
 				onSubmit={handleAdd}
 				groupOptions={groupsReadOnly ? undefined : groups}
 			/>
@@ -348,7 +359,7 @@ function ManagedProjectUsersTable({
 				open={!!removeMember}
 				onOpenChange={(open) => !open && setRemoveMember(null)}
 				memberName={removeMember?.name ?? ''}
-				description={t("Are you sure you want to remove this user from the project?")}
+				description={t('Are you sure you want to remove this user from the project?')}
 				onConfirm={handleRemove}
 			/>
 
@@ -365,9 +376,11 @@ function ManagedProjectUsersTable({
 			<ConfirmationDialog
 				open={!!resetPasswordMember}
 				onOpenChange={(open) => !open && closeResetPasswordDialog()}
-				title={formatLocaleText(translateSettingsText, "Reset {0}'s password?", [resetPasswordMember?.name ?? ''])}
-				description={t("Are you sure you want to do this?")}
-				confirmLabel={translateSettingsText("Reset password")}
+				title={formatLocaleText(translateSettingsText, "Reset {0}'s password?", [
+					resetPasswordMember?.name ?? '',
+				])}
+				description={t('Are you sure you want to do this?')}
+				confirmLabel={translateSettingsText('Reset password')}
 				onConfirm={handleResetPassword}
 				isPending={resetPassword.isPending}
 				preventCloseWhilePending
@@ -492,15 +505,25 @@ function UserAccessTableContent({
 										<SelectAllUsersCheckbox selection={management.selection} />
 									</TableHead>
 								)}
-								<TableHead className='w-[32%]'><LocalizedText text={"User"} /></TableHead>
-								<TableHead className='w-1/5'><LocalizedText text={"Role"} /></TableHead>
-								<TableHead className='w-[38%]'><LocalizedText text={"Groups"} /></TableHead>
+								<TableHead className='w-[32%]'>
+									<LocalizedText text={t('User')} />
+								</TableHead>
+								<TableHead className='w-1/5'>
+									<LocalizedText text={t('Role')} />
+								</TableHead>
+								<TableHead className='w-[38%]'>
+									<LocalizedText text={t('Groups')} />
+								</TableHead>
 								<TableHead className='w-[6%]' />
 							</>
 						) : (
 							<>
-								<TableHead className='w-3/5'><LocalizedText text={"User"} /></TableHead>
-								<TableHead><LocalizedText text={"Role"} /></TableHead>
+								<TableHead className='w-3/5'>
+									<LocalizedText text={t('User')} />
+								</TableHead>
+								<TableHead>
+									<LocalizedText text={t('Role')} />
+								</TableHead>
 							</>
 						)}
 					</TableRow>
@@ -515,7 +538,7 @@ function UserAccessTableContent({
 					)}
 					{projectUsers.length > 0 && (
 						<UserAccessSection
-							label={t("Project Team")}
+							label={t('Project Team')}
 							users={projectUsers}
 							columnCount={columnCount}
 							currentUserId={currentUserId}
@@ -525,7 +548,7 @@ function UserAccessTableContent({
 					)}
 					{organizationUsers.length > 0 && (
 						<UserAccessSection
-							label={t("Organisation Members")}
+							label={t('Organisation Members')}
 							users={organizationUsers}
 							columnCount={columnCount}
 							currentUserId={currentUserId}
@@ -611,7 +634,7 @@ function ManagedUserAccessRow({
 					<Checkbox
 						checked={isSelected}
 						onCheckedChange={(checked) => selection.onToggleUser(user.id, checked === true)}
-						aria-label={formatLocaleText(translateSettingsTemplate, "Select {0}", [user.name])}
+						aria-label={formatLocaleText(translateSettingsTemplate, 'Select {0}', [user.name])}
 					/>
 				</TableCell>
 			)}
@@ -658,13 +681,14 @@ function SelectAllUsersCheckbox({ selection }: { selection: UserSelection }) {
 			checked={checked}
 			disabled={selectableCount === 0}
 			onCheckedChange={() => selection.onToggleAll(checked !== true)}
-			aria-label={t("Select all users")}
+			aria-label={t('Select all users')}
 			className='data-[state=indeterminate]:bg-primary/15 data-[state=indeterminate]:text-primary/70 data-[state=indeterminate]:shadow-none'
 		/>
 	);
 }
 
 function UserIdentity({ user, isCurrentUser, name }: { user: ProjectUser; isCurrentUser: boolean; name?: ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-w-0 flex-col'>
 			<div className='flex min-w-0 items-center gap-1'>
@@ -673,7 +697,11 @@ function UserIdentity({ user, isCurrentUser, name }: { user: ProjectUser; isCurr
 						{user.name}
 					</span>
 				)}
-				{isCurrentUser && <span className='shrink-0 text-xs text-muted-foreground'><LocalizedText text={"(you)"} /></span>}
+				{isCurrentUser && (
+					<span className='shrink-0 text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('(you)')} />
+					</span>
+				)}
 			</div>
 			<span className='truncate text-xs text-muted-foreground' title={user.email}>
 				{user.email}
@@ -695,7 +723,7 @@ function MemberRowActions({ user, actions }: { user: ProjectUser; actions: Proje
 				<Button
 					variant='ghost'
 					size='icon-sm'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Actions for {0}", [user.name])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Actions for {0}', [user.name])}
 					onClick={(event) => event.stopPropagation()}
 				>
 					<EllipsisVertical className='size-4' />
@@ -703,16 +731,28 @@ function MemberRowActions({ user, actions }: { user: ProjectUser; actions: Proje
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' onClick={(event) => event.stopPropagation()}>
 				<DropdownMenuGroup>
-					{isProjectMember && <DropdownMenuItem onSelect={() => onEdit(user)}><LocalizedText text={"Edit user"} /></DropdownMenuItem>}
-					{isProjectMember && user.hasPassword && onResetPassword && (
-						<DropdownMenuItem onSelect={() => onResetPassword(user)}><LocalizedText text={"Reset password"} /></DropdownMenuItem>
+					{isProjectMember && (
+						<DropdownMenuItem onSelect={() => onEdit(user)}>
+							<LocalizedText text={translateSettingsTemplate('Edit user')} />
+						</DropdownMenuItem>
 					)}
-					<DropdownMenuItem onSelect={() => onTransferStories(user)}><LocalizedText text={"Transfer stories"} /></DropdownMenuItem>
+					{isProjectMember && user.hasPassword && onResetPassword && (
+						<DropdownMenuItem onSelect={() => onResetPassword(user)}>
+							<LocalizedText text={translateSettingsTemplate('Reset password')} />
+						</DropdownMenuItem>
+					)}
+					<DropdownMenuItem onSelect={() => onTransferStories(user)}>
+						<LocalizedText text={translateSettingsTemplate('Transfer stories')} />
+					</DropdownMenuItem>
 					{onTransferAutomations && (
-						<DropdownMenuItem onSelect={() => onTransferAutomations(user)}><LocalizedText text={"Transfer automations"} /></DropdownMenuItem>
+						<DropdownMenuItem onSelect={() => onTransferAutomations(user)}>
+							<LocalizedText text={translateSettingsTemplate('Transfer automations')} />
+						</DropdownMenuItem>
 					)}
 					{isProjectMember && (
-						<DropdownMenuItem className='text-destructive' onSelect={() => onRemove(user)}><LocalizedText text={"Remove"} /></DropdownMenuItem>
+						<DropdownMenuItem className='text-destructive' onSelect={() => onRemove(user)}>
+							<LocalizedText text={translateSettingsTemplate('Remove')} />
+						</DropdownMenuItem>
 					)}
 				</DropdownMenuGroup>
 			</DropdownMenuContent>
@@ -745,7 +785,7 @@ function UserGroupsCell({ user, groupAccess }: { user: ProjectUser; groupAccess:
 		<UserGroupTokenField
 			tokens={tokens}
 			triggerLabel={`Manage groups for ${user.name}. Current groups: ${selectedGroupLabel}`}
-			placeholder={hasGroupsToAdd ? t("Add groups") : ''}
+			placeholder={hasGroupsToAdd ? t('Add groups') : ''}
 			isRemoveDisabled={setMembership.isPending}
 		>
 			<DropdownMenuContent
@@ -761,13 +801,19 @@ function UserGroupsCell({ user, groupAccess }: { user: ProjectUser; groupAccess:
 							key={group.id}
 							checked={group.isDefault || membershipKeys.has(membershipKey)}
 							disabled={group.isDefault || isManagedBySso || groupsReadOnly || setMembership.isPending}
-							aria-label={isManagedBySso ? formatLocaleText(translateSettingsTemplate, "{0}, managed by SSO", [group.name]) : group.name}
+							aria-label={
+								isManagedBySso
+									? formatLocaleText(translateSettingsTemplate, '{0}, managed by SSO', [group.name])
+									: group.name
+							}
 							onSelect={(event) => event.preventDefault()}
 							onCheckedChange={(checked) => setGroupMembership(group.id, checked === true)}
 						>
 							<span className='min-w-0 flex-1 truncate'>{group.name}</span>
 							{isManagedBySso && (
-								<Badge variant='secondary' className='ml-2 h-5 px-1.5 py-0 text-[10px] font-normal'><LocalizedText text={"Managed by SSO"} /></Badge>
+								<Badge variant='secondary' className='ml-2 h-5 px-1.5 py-0 text-[10px] font-normal'>
+									<LocalizedText text={t('Managed by SSO')} />
+								</Badge>
 							)}
 						</DropdownMenuCheckboxItem>
 					);

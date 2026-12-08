@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { SortDirection, SortField, SortState } from '@/lib/stories-page';
@@ -31,6 +32,7 @@ const DIRECTION_ICONS: Record<SortDirection, LucideIcon> = {
 };
 
 export function StoriesSortMenu({ value, onChange }: { value: SortState; onChange: (next: SortState) => void }) {
+	const { t: translateVisible } = useLocale();
 	const DirectionIcon = DIRECTION_ICONS[value.direction];
 	const directionLabel = getDirectionOptions(value.field).find(
 		(option) => option.direction === value.direction,
@@ -51,14 +53,18 @@ export function StoriesSortMenu({ value, onChange }: { value: SortState; onChang
 						aria-label={`Sort: ${SORT_FIELD_LABELS[value.field]}, ${directionLabel?.toLowerCase()}`}
 					>
 						<DirectionIcon />
-						<span className='hidden md:inline text-muted-foreground'>Sort:</span>
+						<span className='hidden md:inline text-muted-foreground'>
+							<LocalizedText text={translateVisible('Sort:')} />
+						</span>
 						{SORT_FIELD_LABELS[value.field]}
 						<ChevronDown className='size-3.5 text-muted-foreground' />
 					</Button>
 				</DropdownMenuTrigger>
 			</SimpleTooltip>
 			<DropdownMenuContent align='end' className='w-48'>
-				<DropdownMenuLabel>Sort by</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Sort by')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={value.field}
 					onValueChange={(field) => handleFieldChange(field as SortField)}
@@ -70,7 +76,9 @@ export function StoriesSortMenu({ value, onChange }: { value: SortState; onChang
 					))}
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>Order</DropdownMenuLabel>
+				<DropdownMenuLabel>
+					<LocalizedText text={translateVisible('Order')} />
+				</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					value={value.direction}
 					onValueChange={(direction) => onChange({ ...value, direction: direction as SortDirection })}

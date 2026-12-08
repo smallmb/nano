@@ -1,15 +1,19 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { BookOpenText, ChevronDown, ShieldCheck } from 'lucide-react';
 
 import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export function ExampleProjectInfoCard({ compact = false }: { compact?: boolean }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
 				<Button variant='outline' size='icon-sm' className='rounded-full hover:rounded-full border w-auto px-2'>
 					<BookOpenText aria-hidden className='size-3' />
-					<span className='text-xs font-medium'>{compact ? 'About Jaffle Shop' : 'Jaffle Shop'}</span>
+					<span className='text-xs font-medium'>
+						<LocalizedText text={translateVisible(compact ? 'About Jaffle Shop' : 'Jaffle Shop')} />
+					</span>
 					{!compact && (
 						<ChevronDown
 							aria-hidden
@@ -34,17 +38,22 @@ export function ExampleProjectInfoCard({ compact = false }: { compact?: boolean 
 						}}
 					/>
 					<h2 className='font-borna relative text-lg font-medium tracking-tight text-foreground'>
-						Jaffle Shop
+						<LocalizedText text={translateVisible('Jaffle Shop')} />
 					</h2>
 				</div>
 				<div className='p-4'>
 					<p className='text-sm leading-relaxed text-muted-foreground'>
-						A fictional retail dataset with customers, orders, and payments. Use it to explore nao before
-						connecting your own data.
+						<LocalizedText
+							text={translateVisible(
+								'A fictional retail dataset with customers, orders, and payments. Use it to explore nao before connecting your own data.',
+							)}
+						/>
 					</p>
 					<div className='mt-4 flex items-center gap-2 border-t pt-3 text-xs text-muted-foreground'>
 						<ShieldCheck aria-hidden className='size-3.5 shrink-0 text-primary' />
-						<span>Your own data isn't connected to this chat.</span>
+						<span>
+							<LocalizedText text={translateVisible("Your own data isn't connected to this chat.")} />
+						</span>
 					</div>
 				</div>
 			</PopoverContent>

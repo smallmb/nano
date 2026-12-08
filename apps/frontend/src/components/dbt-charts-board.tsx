@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import type { CustomRendererProps } from 'streamdown';
@@ -47,6 +48,7 @@ export function LiveBoard({
 	isSettled?: boolean;
 	written?: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	const [variables, setVariables] = useState<BoardVariables>({});
 	const [height, setHeight] = useState(INITIAL_HEIGHT);
 	const frameRef = useRef<HTMLIFrameElement>(null);
@@ -89,7 +91,7 @@ export function LiveBoard({
 	return (
 		<iframe
 			ref={frameRef}
-			title='dbt Charts board'
+			title={translateVisible('dbt Charts board')}
 			sandbox='allow-scripts'
 			srcDoc={rendered.data.output.replace('<head>', `<head>${FRAME_HEAD}`)}
 			style={{ height }}

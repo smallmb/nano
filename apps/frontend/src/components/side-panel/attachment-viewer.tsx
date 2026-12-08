@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Loader2 } from 'lucide-react';
@@ -27,6 +28,7 @@ interface AttachmentViewerProps {
 
 /** A file in permanent storage, shown as its own side panel. */
 export function AttachmentViewer({ path, fileName }: AttachmentViewerProps) {
+	const { t: translateVisible } = useLocale();
 	const preview = useQuery({
 		queryKey: ['attachment-preview', path],
 		queryFn: () => loadAttachmentPreview(path),
@@ -41,12 +43,12 @@ export function AttachmentViewer({ path, fileName }: AttachmentViewerProps) {
 				title={fileName}
 				label={path}
 				actions={
-					<SimpleTooltip content='Download'>
+					<SimpleTooltip content={translateVisible('Download')}>
 						<Button
 							variant='ghost-muted'
 							size='icon-sm'
 							className='hover:rounded-full'
-							aria-label='Download'
+							aria-label={translateVisible('Download')}
 							disabled={download.isPending}
 							onClick={() => download.mutate()}
 						>
@@ -72,6 +74,7 @@ export function AttachmentViewer({ path, fileName }: AttachmentViewerProps) {
 }
 
 function PreviewBody({ preview, fileName }: { preview: AttachmentPreview; fileName: string }) {
+	const { t: translateVisible } = useLocale();
 	switch (preview.kind) {
 		case 'table':
 			return <SheetsPreview sheets={preview.sheets} />;
@@ -94,17 +97,21 @@ function PreviewBody({ preview, fileName }: { preview: AttachmentPreview; fileNa
 			);
 		case 'unsupported':
 			return (
-				<Notice fileName={fileName} message='nao cannot preview this kind of file. Download it to open it.' />
+				<Notice
+					fileName={fileName}
+					message={translateVisible('nao cannot preview this kind of file. Download it to open it.')}
+				/>
 			);
 	}
 }
 
 function SheetsPreview({ sheets }: { sheets: AttachmentSheet[] }) {
+	const { t: translateVisible } = useLocale();
 	const [activeName, setActiveName] = useState(sheets[0]?.name ?? '');
 	const sheet = sheets.find((candidate) => candidate.name === activeName) ?? sheets[0];
 
 	if (!sheet) {
-		return <Notice message='This file holds no sheet to show.' />;
+		return <Notice message={translateVisible('This file holds no sheet to show.')} />;
 	}
 
 	return (
@@ -120,7 +127,9 @@ function SheetsPreview({ sheets }: { sheets: AttachmentSheet[] }) {
 			)}
 			{sheet.truncated && (
 				<div className='shrink-0 border-b bg-muted/30 px-4 py-1.5 text-xs text-muted-foreground'>
-					Showing the first {MAX_PREVIEW_ROWS.toLocaleString()} rows. Download the file to see the rest.
+					<LocalizedText text={translateVisible('Showing the first ')} />
+					{MAX_PREVIEW_ROWS.toLocaleString()}{' '}
+					<LocalizedText text={translateVisible(' rows. Download the file to see the rest.')} />
 				</div>
 			)}
 			<TableDisplay
@@ -128,7 +137,7 @@ function SheetsPreview({ sheets }: { sheets: AttachmentSheet[] }) {
 				columns={sheet.columns}
 				className='min-h-0 flex-1'
 				tableContainerClassName='flex-1 rounded-none border-0'
-				emptyLabel='This sheet is empty'
+				emptyLabel={translateVisible('This sheet is empty')}
 				compactFooter
 			/>
 		</div>

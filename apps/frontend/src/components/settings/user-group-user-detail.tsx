@@ -1,4 +1,4 @@
-import { LocalizedText } from '@/contexts/locale.provider';
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import {
 	EMPTY_PROJECT_COLUMN_SECURITY,
 	EMPTY_PROJECT_ROW_SECURITY,
@@ -131,6 +131,7 @@ export function UserGroupUserDetail({
 	activeTab,
 	onTabChange,
 }: UserGroupUserDetailProps) {
+	const { t: translateVisible } = useLocale();
 	const license = useLicenseFeatures();
 	const hasMemberBudget = license.data?.['user-budget'] === true;
 	const memberBudgetTabUnavailable = !license.isLoading && !hasMemberBudget;
@@ -153,7 +154,9 @@ export function UserGroupUserDetail({
 			? {
 					...tab,
 					label: memberBudgetTabUnavailable ? (
-						<span className='flex items-center gap-1.5'><LocalizedText text={"Budget"} /><span
+						<span className='flex items-center gap-1.5'>
+							<LocalizedText text={translateVisible('Budget')} />
+							<span
 								aria-hidden='true'
 								className='inline-flex size-5 items-center justify-center rounded-full bg-primary/10 text-primary'
 							>
@@ -174,7 +177,11 @@ export function UserGroupUserDetail({
 				<div className='flex flex-wrap items-center gap-2'>
 					<span className='text-sm text-muted-foreground'>{user.email}</span>
 					<Badge variant={user.status === 'active' ? 'success' : 'secondary'}>
-						{user.status === 'active' ? <LocalizedText text={"Active"} /> : <LocalizedText text={"Invited"} />}
+						{user.status === 'active' ? (
+							<LocalizedText text={translateVisible('Active')} />
+						) : (
+							<LocalizedText text={translateVisible('Invited')} />
+						)}
 					</Badge>
 					<Badge variant={user.role}>{USER_ROLE_LABELS[user.role]}</Badge>
 				</div>
@@ -182,8 +189,12 @@ export function UserGroupUserDetail({
 
 			<section className='flex min-w-0 flex-col gap-3'>
 				<div>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Groups"} /></h3>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Groups that contribute to this user's access."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Groups')} />
+					</h3>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible("Groups that contribute to this user's access.")} />
+					</p>
 				</div>
 				<div className='flex min-w-0 flex-col gap-2'>
 					<ResponsiveGroupChips names={applicableGroupNames} />
@@ -193,8 +204,12 @@ export function UserGroupUserDetail({
 
 			<section>
 				<div className='mb-3'>
-					<h3 className='text-sm font-medium'><LocalizedText text={"Combined access"} /></h3>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Effective access from all applicable groups."} /></p>
+					<h3 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Combined access')} />
+					</h3>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible('Effective access from all applicable groups.')} />
+					</p>
 				</div>
 				<TabBar
 					tabs={detailTabs}
@@ -262,11 +277,16 @@ export function UserGroupUserDetail({
 }
 
 function EffectiveSemanticLayerAccess({ mode }: { mode: SemanticLayerMode | null }) {
+	const { t: translateVisible } = useLocale();
 	if (mode === null) {
 		return (
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Effective semantic access"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"No semantic layer is configured for this project."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Effective semantic access')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('No semantic layer is configured for this project.')} />
+				</p>
 			</div>
 		);
 	}
@@ -275,8 +295,14 @@ function EffectiveSemanticLayerAccess({ mode }: { mode: SemanticLayerMode | null
 	return (
 		<div className='flex flex-col gap-3'>
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Effective semantic access"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Combined from All Users and every other applicable group."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Effective semantic access')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible('Combined from All Users and every other applicable group.')}
+					/>
+				</p>
 			</div>
 			<div className='flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between'>
 				<div className='min-w-0'>
@@ -284,9 +310,21 @@ function EffectiveSemanticLayerAccess({ mode }: { mode: SemanticLayerMode | null
 					<p className='text-xs text-muted-foreground'>{SEMANTIC_LAYER_MODE_DETAILS[mode].description}</p>
 				</div>
 				<div className='flex shrink-0 flex-wrap gap-2'>
-					<Badge variant={capabilities.semanticQueries ? 'success' : 'error'}><LocalizedText text={"Semantic queries "} />{capabilities.semanticQueries ? <LocalizedText text={"allowed"} /> : <LocalizedText text={"blocked"} />}
+					<Badge variant={capabilities.semanticQueries ? 'success' : 'error'}>
+						<LocalizedText text={translateVisible('Semantic queries ')} />
+						{capabilities.semanticQueries ? (
+							<LocalizedText text={translateVisible('allowed')} />
+						) : (
+							<LocalizedText text={translateVisible('blocked')} />
+						)}
 					</Badge>
-					<Badge variant={capabilities.warehouseSql ? 'success' : 'error'}><LocalizedText text={"Warehouse SQL "} />{capabilities.warehouseSql ? <LocalizedText text={"allowed"} /> : <LocalizedText text={"blocked"} />}
+					<Badge variant={capabilities.warehouseSql ? 'success' : 'error'}>
+						<LocalizedText text={translateVisible('Warehouse SQL ')} />
+						{capabilities.warehouseSql ? (
+							<LocalizedText text={translateVisible('allowed')} />
+						) : (
+							<LocalizedText text={translateVisible('blocked')} />
+						)}
 					</Badge>
 				</div>
 			</div>
@@ -295,13 +333,20 @@ function EffectiveSemanticLayerAccess({ mode }: { mode: SemanticLayerMode | null
 }
 
 function EffectiveFeatures({ access }: { access: EffectiveUserGroupAccess }) {
+	const { t: translateVisible } = useLocale();
 	const offeredFeatures = useOfferedUserGroupFeatures();
 	return (
 		<div className='flex flex-col gap-5'>
 			<div className='flex flex-col gap-3'>
 				<div>
-					<h4 className='text-sm font-medium'><LocalizedText text={"Allowed features"} /></h4>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Effective feature access from all applicable groups."} /></p>
+					<h4 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Allowed features')} />
+					</h4>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText
+							text={translateVisible('Effective feature access from all applicable groups.')}
+						/>
+					</p>
 				</div>
 				<div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
 					{offeredFeatures.map((feature) => (
@@ -316,12 +361,18 @@ function EffectiveFeatures({ access }: { access: EffectiveUserGroupAccess }) {
 
 			<div className='flex flex-col gap-3 border-t pt-5'>
 				<div>
-					<h4 className='text-sm font-medium'><LocalizedText text={"Tool call density"} /></h4>
-					<p className='text-xs text-muted-foreground'><LocalizedText text={"Resolved from this user's applicable groups."} /></p>
+					<h4 className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Tool call density')} />
+					</h4>
+					<p className='text-xs text-muted-foreground'>
+						<LocalizedText text={translateVisible("Resolved from this user's applicable groups.")} />
+					</p>
 				</div>
 				<dl className='rounded-lg border'>
 					<div className='flex min-h-11 items-center justify-between gap-4 border-b px-3 py-2 last:border-b-0'>
-						<dt className='text-sm text-muted-foreground'><LocalizedText text={"Default density"} /></dt>
+						<dt className='text-sm text-muted-foreground'>
+							<LocalizedText text={translateVisible('Default density')} />
+						</dt>
 						<dd>
 							<Badge variant='secondary'>
 								{TOOL_CALL_DENSITY_LABELS[access.toolCallDensityPolicy.defaultDensity]}
@@ -329,9 +380,17 @@ function EffectiveFeatures({ access }: { access: EffectiveUserGroupAccess }) {
 						</dd>
 					</div>
 					<div className='flex min-h-11 items-center justify-between gap-4 px-3 py-2'>
-						<dt className='text-sm text-muted-foreground'><LocalizedText text={"Member may change it"} /></dt>
+						<dt className='text-sm text-muted-foreground'>
+							<LocalizedText text={translateVisible('Member may change it')} />
+						</dt>
 						<dd>
-							<Badge variant='secondary'>{access.toolCallDensityPolicy.canChange ? <LocalizedText text={"Yes"} /> : <LocalizedText text={"No"} />}</Badge>
+							<Badge variant='secondary'>
+								{access.toolCallDensityPolicy.canChange ? (
+									<LocalizedText text={translateVisible('Yes')} />
+								) : (
+									<LocalizedText text={translateVisible('No')} />
+								)}
+							</Badge>
 						</dd>
 					</div>
 				</dl>
@@ -353,6 +412,7 @@ function EffectiveRowSecurity({
 	state: 'loading' | 'error' | 'ready';
 	onRetry?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const license = useLicenseFeatures();
 	const isLicensed = license.data?.['row-level-security'] === true;
 	const accessibleProjectRowSecurity = filterProjectRowSecurityByDatabaseContext(projectRowSecurity, databaseAccess);
@@ -360,27 +420,41 @@ function EffectiveRowSecurity({
 	return (
 		<div className='flex min-w-0 flex-col gap-4'>
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Records this user can access"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Combined from all applicable groups. Matching-record rules are joined with OR."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Records this user can access')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText
+						text={translateVisible(
+							'Combined from all applicable groups. Matching-record rules are joined with OR.',
+						)}
+					/>
+				</p>
 			</div>
 			{license.isLoading ? (
-				<SecurityStatus message='Checking record access license...' />
+				<SecurityStatus message={translateVisible('Checking record access license...')} />
 			) : license.isError || !license.data ? (
-				<SecurityStatus message='Unable to verify record access rules.' />
+				<SecurityStatus message={translateVisible('Unable to verify record access rules.')} />
 			) : !isLicensed ? (
 				<div className='flex items-start justify-between gap-4 rounded-lg border px-3 py-3'>
 					<div className='min-w-0'>
-						<p className='text-sm font-medium'><LocalizedText text={"Enterprise feature inactive"} /></p>
-						<p className='text-xs text-muted-foreground'><LocalizedText text={"Record access rules are not currently enforced."} /></p>
+						<p className='text-sm font-medium'>
+							<LocalizedText text={translateVisible('Enterprise feature inactive')} />
+						</p>
+						<p className='text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Record access rules are not currently enforced.')} />
+						</p>
 					</div>
 					<UpgradeToEnterprise />
 				</div>
 			) : state === 'loading' ? (
-				<SecurityStatus message='Loading record access rules...' />
+				<SecurityStatus message={translateVisible('Loading record access rules...')} />
 			) : state === 'error' ? (
-				<SecurityStatus message='Failed to load record access rules' onRetry={onRetry} />
+				<SecurityStatus message={translateVisible('Failed to load record access rules')} onRetry={onRetry} />
 			) : projectRowSecurity.tables.length > 0 && accessibleProjectRowSecurity.tables.length === 0 ? (
-				<RowSecurityEmptyState message='No tables with record rules are available to this user.' />
+				<RowSecurityEmptyState
+					message={translateVisible('No tables with record rules are available to this user.')}
+				/>
 			) : (
 				<ResolvedRowSecurity
 					security={resolveWarehouseRowSecurity(accessibleProjectRowSecurity, groupPolicies)}
@@ -403,6 +477,7 @@ function EffectiveColumnSecurity({
 	state: 'loading' | 'error' | 'ready';
 	onRetry?: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const license = useLicenseFeatures();
 	const isLicensed = license.data?.['row-level-security'] === true;
 	const accessible = filterProjectColumnSecurityByDatabaseContext(projectColumnSecurity, databaseAccess);
@@ -410,24 +485,32 @@ function EffectiveColumnSecurity({
 	return (
 		<div className='flex min-w-0 flex-col gap-4'>
 			<div>
-				<h4 className='text-sm font-medium'><LocalizedText text={"Sensitive fields this user can access"} /></h4>
-				<p className='text-xs text-muted-foreground'><LocalizedText text={"Visible fields are combined from all applicable groups."} /></p>
+				<h4 className='text-sm font-medium'>
+					<LocalizedText text={translateVisible('Sensitive fields this user can access')} />
+				</h4>
+				<p className='text-xs text-muted-foreground'>
+					<LocalizedText text={translateVisible('Visible fields are combined from all applicable groups.')} />
+				</p>
 			</div>
 			{license.isLoading ? (
-				<SecurityStatus message='Checking sensitive-field access license...' />
+				<SecurityStatus message={translateVisible('Checking sensitive-field access license...')} />
 			) : license.isError || !license.data ? (
-				<SecurityStatus message='Unable to verify sensitive-field access.' />
+				<SecurityStatus message={translateVisible('Unable to verify sensitive-field access.')} />
 			) : !isLicensed ? (
 				<div className='flex items-start justify-between gap-4 rounded-lg border px-3 py-3'>
-					<p className='text-sm font-medium'><LocalizedText text={"Enterprise feature inactive"} /></p>
+					<p className='text-sm font-medium'>
+						<LocalizedText text={translateVisible('Enterprise feature inactive')} />
+					</p>
 					<UpgradeToEnterprise />
 				</div>
 			) : state === 'loading' ? (
-				<SecurityStatus message='Loading sensitive fields...' />
+				<SecurityStatus message={translateVisible('Loading sensitive fields...')} />
 			) : state === 'error' ? (
-				<SecurityStatus message='Failed to load sensitive fields' onRetry={onRetry} />
+				<SecurityStatus message={translateVisible('Failed to load sensitive fields')} onRetry={onRetry} />
 			) : projectColumnSecurity.tables.length > 0 && accessible.tables.length === 0 ? (
-				<RowSecurityEmptyState message='No tables with sensitive fields are available to this user.' />
+				<RowSecurityEmptyState
+					message={translateVisible('No tables with sensitive fields are available to this user.')}
+				/>
 			) : (
 				<ResolvedColumnSecurity security={resolveWarehouseColumnSecurity(accessible, groupPolicies)} />
 			)}
@@ -436,8 +519,9 @@ function EffectiveColumnSecurity({
 }
 
 function ResolvedColumnSecurity({ security }: { security: WarehouseColumnSecurity }) {
+	const { t: translateVisible } = useLocale();
 	if (!security.enforced) {
-		return <RowSecurityEmptyState message='No sensitive fields configured.' />;
+		return <RowSecurityEmptyState message={translateVisible('No sensitive fields configured.')} />;
 	}
 	return (
 		<div className='min-w-0 divide-y rounded-lg border'>
@@ -451,11 +535,18 @@ function ResolvedColumnSecurity({ security }: { security: WarehouseColumnSecurit
 							{table.database}/{table.schema}/{table.table}
 						</p>
 						<Badge variant={table.access === 'full' ? 'success' : 'secondary'}>
-							{table.access === 'full' ? <LocalizedText text={"All sensitive fields visible"} /> : <LocalizedText text={"Some fields hidden"} />}
+							{table.access === 'full' ? (
+								<LocalizedText text={translateVisible('All sensitive fields visible')} />
+							) : (
+								<LocalizedText text={translateVisible('Some fields hidden')} />
+							)}
 						</Badge>
 					</div>
 					{table.access === 'restricted' && (
-						<p className='text-xs text-muted-foreground'><LocalizedText text={"Hidden: "} />{table.deniedColumns.join(', ')}</p>
+						<p className='text-xs text-muted-foreground'>
+							<LocalizedText text={translateVisible('Hidden: ')} />
+							{table.deniedColumns.join(', ')}
+						</p>
 					)}
 				</div>
 			))}
@@ -464,19 +555,23 @@ function ResolvedColumnSecurity({ security }: { security: WarehouseColumnSecurit
 }
 
 function SecurityStatus({ message, onRetry }: { message: string; onRetry?: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2'>
 			<p className='text-sm text-muted-foreground'>{message}</p>
 			{onRetry && (
-				<Button type='button' size='sm' variant='outline' className='rounded-full' onClick={onRetry}><LocalizedText text={"Retry"} /></Button>
+				<Button type='button' size='sm' variant='outline' className='rounded-full' onClick={onRetry}>
+					<LocalizedText text={translateVisible('Retry')} />
+				</Button>
 			)}
 		</div>
 	);
 }
 
 function ResolvedRowSecurity({ security }: { security: WarehouseRowSecurity }) {
+	const { t: translateVisible } = useLocale();
 	if (!security.enforced) {
-		return <RowSecurityEmptyState message='No record access rules configured.' />;
+		return <RowSecurityEmptyState message={translateVisible('No record access rules configured.')} />;
 	}
 
 	return (
@@ -493,7 +588,9 @@ function ResolvedRowSecurity({ security }: { security: WarehouseRowSecurity }) {
 						<RowSecurityStatusBadge access={table.access} />
 					</div>
 					{table.access === 'predicate' && (
-						<pre className='max-w-full overflow-x-auto whitespace-pre-wrap rounded-md bg-muted px-3 py-2 font-mono text-xs text-foreground'><LocalizedText text={"WHERE "} />{table.predicate}
+						<pre className='max-w-full overflow-x-auto whitespace-pre-wrap rounded-md bg-muted px-3 py-2 font-mono text-xs text-foreground'>
+							<LocalizedText text={'WHERE '} />
+							{table.predicate}
 						</pre>
 					)}
 				</div>
@@ -511,11 +608,24 @@ function RowSecurityStatusBadge({
 }: {
 	access: Extract<WarehouseRowSecurity, { enforced: true }>['tables'][number]['access'];
 }) {
+	const { t: translateVisible } = useLocale();
 	if (access === 'predicate') {
-		return <Badge variant='success'><LocalizedText text={"Only matching records"} /></Badge>;
+		return (
+			<Badge variant='success'>
+				<LocalizedText text={translateVisible('Only matching records')} />
+			</Badge>
+		);
 	}
 	if (access === 'full') {
-		return <Badge variant='secondary'><LocalizedText text={"All records"} /></Badge>;
+		return (
+			<Badge variant='secondary'>
+				<LocalizedText text={translateVisible('All records')} />
+			</Badge>
+		);
 	}
-	return <Badge className='bg-accent text-accent-foreground'><LocalizedText text={"No records"} /></Badge>;
+	return (
+		<Badge className='bg-accent text-accent-foreground'>
+			<LocalizedText text={translateVisible('No records')} />
+		</Badge>
+	);
 }

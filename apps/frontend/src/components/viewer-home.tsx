@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
 import type { StoryPanelDisplayMode } from '@nao/shared/types';
@@ -14,6 +15,7 @@ import { VIEWER_DISPLAY_KEY, VIEWER_GROUP_KEY, filterItems, getStoredSetting, gr
 import { trpc } from '@/main';
 
 export function ViewerHome() {
+	const { t: translateVisible } = useLocale();
 	const project = useQuery(trpc.project.getCurrent.queryOptions());
 	const projects = useQuery(trpc.project.listForCurrentUser.queryOptions());
 	const projectId = project.data?.id;
@@ -120,7 +122,9 @@ export function ViewerHome() {
 			<MobileHeader />
 			<div className='w-full px-4 py-6 md:px-8 md:py-10'>
 				<div className='flex items-center justify-between mb-6 md:mb-8 gap-3 flex-wrap'>
-					<h1 className='text-xl font-semibold tracking-tight'>Shared with me</h1>
+					<h1 className='text-xl font-semibold tracking-tight'>
+						<LocalizedText text={translateVisible('Shared with me')} />
+					</h1>
 					<div className='flex items-center gap-3 min-w-0'>
 						{projectSelector}
 						<ViewerToolbarControls

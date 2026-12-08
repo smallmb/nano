@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -32,6 +33,7 @@ export function FolderDeleteDialog({
 	hasChildren: boolean;
 	teamGroupNames: string[];
 }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 
 	const deleteMutation = useMutation(
@@ -47,7 +49,10 @@ export function FolderDeleteDialog({
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Delete &ldquo;{folderName}&rdquo;?</AlertDialogTitle>
+					<AlertDialogTitle>
+						<LocalizedText text={translateVisible('Delete “')} />
+						{folderName}&rdquo;?
+					</AlertDialogTitle>
 					<AlertDialogDescription>
 						{describeDeletion({ parentName, hasChildren, teamGroupNames })}
 					</AlertDialogDescription>
@@ -56,7 +61,9 @@ export function FolderDeleteDialog({
 				{deleteMutation.error?.message && <ErrorMessage message={deleteMutation.error.message} />}
 
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={deleteMutation.isPending}>
+						<LocalizedText text={translateVisible('Cancel')} />
+					</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						isLoading={deleteMutation.isPending}
@@ -66,7 +73,7 @@ export function FolderDeleteDialog({
 						}}
 						disabled={deleteMutation.isPending}
 					>
-						Delete folder
+						<LocalizedText text={translateVisible('Delete folder')} />
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

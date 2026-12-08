@@ -78,6 +78,7 @@ function describeMatch(rowCount: number, isTruncated: boolean, t: (text: string)
 }
 
 function DiffGrid({ diff, rows, sides }: { diff: TestDataDiff; rows: GridRow[]; sides: DiffSides }) {
+	const { t: translateVisible } = useLocale();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const { removed, added } = sides;
 	const columns = useMemo(() => buildColumns(diff, { removed, added }), [diff, removed, added]);
@@ -124,7 +125,8 @@ function DiffGrid({ diff, rows, sides }: { diff: TestDataDiff; rows: GridRow[]; 
 								colSpan={columns.length + 1}
 								className='px-2 py-3 text-center font-sans text-muted-foreground'
 							>
-								<LocalizedText text={"No rows on either side. "} /></td>
+								<LocalizedText text={translateVisible('No rows on either side. ')} />
+							</td>
 						</tr>
 					)}
 				</tbody>
@@ -159,7 +161,11 @@ function DiffGridHeader({
 					type='button'
 					onClick={column.getToggleSortingHandler()}
 					className='flex h-7 w-full cursor-pointer items-center gap-1 px-2 text-left hover:text-foreground'
-					title={isMissing ? formatLocaleText(translateSettingsTemplate, "Missing from {0}", [sides.added]) : formatLocaleText(translateSettingsTemplate, "Sort by {0}", [column.id])}
+					title={
+						isMissing
+							? formatLocaleText(translateSettingsTemplate, 'Missing from {0}', [sides.added])
+							: formatLocaleText(translateSettingsTemplate, 'Sort by {0}', [column.id])
+					}
 				>
 					<span className='min-w-0 flex-1 truncate'>
 						{isMissing && MISSING_COLUMN_PREFIX}
@@ -176,7 +182,7 @@ function DiffGridHeader({
 			{column.getCanResize() && (
 				<div
 					role='separator'
-					aria-label={formatLocaleText(translateSettingsTemplate, "Resize {0}", [column.id])}
+					aria-label={formatLocaleText(translateSettingsTemplate, 'Resize {0}', [column.id])}
 					onMouseDown={header.getResizeHandler()}
 					onTouchStart={header.getResizeHandler()}
 					onDoubleClick={() => column.resetSize()}
@@ -322,7 +328,7 @@ function DiffCell({
 		return (
 			<span
 				className={cn('-mx-2 block bg-amber-500/10 px-2 leading-[26px]', alignment)}
-				title={translateSettingsText("Close enough to pass")}
+				title={translateSettingsText('Close enough to pass')}
 			>
 				<CellValue value={actual} />
 				<sup className='ml-1 text-[10px] text-amber-700 dark:text-amber-400'>
@@ -349,7 +355,12 @@ function ChangedCell({
 	return (
 		<span
 			className={cn('-mx-2 block bg-destructive/[0.08] px-2 leading-[26px]', className)}
-			title={formatLocaleText(translateSettingsTemplate, "{0}: {1}, {2}: {3}", [sides.added, formatCell(actual), sides.removed, formatCell(expected)])}
+			title={formatLocaleText(translateSettingsTemplate, '{0}: {1}, {2}: {3}', [
+				sides.added,
+				formatCell(actual),
+				sides.removed,
+				formatCell(expected),
+			])}
 		>
 			<CellValue value={actual} className='font-medium text-destructive' />
 			<span className='ml-2 font-sans text-muted-foreground'>
@@ -423,8 +434,7 @@ function summarizeDifferences(
 	const extraRowCount = rows.filter((row) => row.kind === 'extra').length;
 	const missingColumnCount = diff.missingColumns.length;
 	return [
-		changedCellCount > 0 &&
-			formatLocaleText(t, '{0} values differ', [changedCellCount]),
+		changedCellCount > 0 && formatLocaleText(t, '{0} values differ', [changedCellCount]),
 		missingRowCount > 0 && formatLocaleText(t, '{0} rows missing from {1}', [missingRowCount, t(sides.added)]),
 		extraRowCount > 0 && formatLocaleText(t, '{0} rows not in {1}', [extraRowCount, t(sides.removed)]),
 		missingColumnCount > 0 &&

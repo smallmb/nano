@@ -43,8 +43,10 @@ export function SsoSettingsSection() {
 
 	return (
 		<SettingsCard
-			title={t("Company sign-in (SSO)")}
-			description={t("Let people sign in with their existing work account. Configured with environment variables on the server.")}
+			title={t('Company sign-in (SSO)')}
+			description={t(
+				'Let people sign in with their existing work account. Configured with environment variables on the server.',
+			)}
 			action={!isSsoEnabled ? <UpgradeToEnterprise /> : undefined}
 		>
 			<LockedFieldset disabled={!isSsoEnabled}>
@@ -57,13 +59,15 @@ export function SsoSettingsSection() {
 								oidcConfig.data ? (
 									<div className='flex items-center gap-2'>
 										<span className='text-sm text-foreground'>{oidcConfig.data.providerName}</span>
-										<Badge variant='success'><LocalizedText text={"Active"} /></Badge>
+										<Badge variant='success'>
+											<LocalizedText text={t('Active')} />
+										</Badge>
 									</div>
 								) : (
 									<QueryStatusBadge
 										isLoading={oidcConfig.isLoading}
 										isError={oidcConfig.isError}
-										inactiveLabel='Not configured'
+										inactiveLabel={t('Not configured')}
 									/>
 								)
 							}
@@ -76,7 +80,7 @@ export function SsoSettingsSection() {
 									active={microsoftSetup.data === true}
 									isLoading={microsoftSetup.isLoading}
 									isError={microsoftSetup.isError}
-									inactiveLabel='Not configured'
+									inactiveLabel={t('Not configured')}
 								/>
 							}
 						/>
@@ -121,13 +125,26 @@ function QueryStatusBadge({
 	isError: boolean;
 	inactiveLabel: string;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isLoading) {
-		return <Badge variant='secondary'><LocalizedText text={"Checking…"} /></Badge>;
+		return (
+			<Badge variant='secondary'>
+				<LocalizedText text={translateVisible('Checking…')} />
+			</Badge>
+		);
 	}
 
 	if (isError) {
-		return <Badge variant='secondary'><LocalizedText text={"Unavailable"} /></Badge>;
+		return (
+			<Badge variant='secondary'>
+				<LocalizedText text={translateVisible('Unavailable')} />
+			</Badge>
+		);
 	}
 
-	return <Badge variant={active ? 'success' : 'secondary'}>{active ? <LocalizedText text={"Active"} /> : inactiveLabel}</Badge>;
+	return (
+		<Badge variant={active ? 'success' : 'secondary'}>
+			{active ? <LocalizedText text={translateVisible('Active')} /> : inactiveLabel}
+		</Badge>
+	);
 }

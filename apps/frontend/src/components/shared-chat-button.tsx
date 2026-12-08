@@ -1,3 +1,4 @@
+import { useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, MessageCircle } from 'lucide-react';
 
@@ -21,6 +22,7 @@ export function SharedChatButton({
 	isPending?: boolean;
 	onClick: () => void;
 }) {
+	const { t: translateVisible } = useLocale();
 	const quickQuestions = useQuery(trpc.chatFork.listSharedChatQuickQuestions.queryOptions({ shareId }));
 	const chats = quickQuestions.data ?? [];
 	const hasQuickQuestions = quickQuestions.isError || chats.length > 0;
@@ -51,14 +53,14 @@ export function SharedChatButton({
 							variant='ghost'
 							size='sm'
 							className='h-full rounded-l-none rounded-r-full border-l px-1.5'
-							aria-label='Quick questions about this chat'
+							aria-label={translateVisible('Quick questions about this chat')}
 						>
 							<ChevronDown className='size-3' strokeWidth={2.25} />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align='end' className='w-72'>
 						<ChatListSection
-							title='Quick questions'
+							title={translateVisible('Quick questions')}
 							query={quickQuestions}
 							chats={chats}
 							hasSeparator={false}

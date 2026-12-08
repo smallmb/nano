@@ -1,5 +1,6 @@
 /* @license Enterprise */
 
+import { useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 
 import MicrosoftIcon from '@/components/icons/microsoft-icon.svg';
@@ -23,10 +24,11 @@ interface MicrosoftSignInButtonProps {
 }
 
 export function MicrosoftSignInButton({ callbackUrl, lastUsed, className }: MicrosoftSignInButtonProps = {}) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<AuthSocialButton
 			icon={MicrosoftIcon}
-			label='Continue with Microsoft'
+			label={translateVisible('Continue with Microsoft')}
 			onClick={() => {
 				rememberSignInMethod('microsoft');
 				void handleMicrosoftSignIn(callbackUrl);

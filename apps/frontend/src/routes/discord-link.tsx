@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Link2 } from 'lucide-react';
@@ -18,12 +19,17 @@ export const Route = createFileRoute('/discord-link')({
 });
 
 function DiscordLink() {
+	const { t: translateVisible } = useLocale();
 	const { token } = Route.useSearch();
 
 	if (!token) {
 		return (
 			<CenteredCard>
-				<ErrorMessage message='Invalid link: the token is missing. Mention the bot again to get a new one.' />
+				<ErrorMessage
+					message={translateVisible(
+						'Invalid link: the token is missing. Mention the bot again to get a new one.',
+					)}
+				/>
 			</CenteredCard>
 		);
 	}
@@ -32,6 +38,7 @@ function DiscordLink() {
 }
 
 function DiscordLinkConfirmation({ token }: { token: string }) {
+	const { t: translateVisible } = useLocale();
 	const { data: session } = useSession();
 	const linkRequest = useQuery({ ...trpc.user.getDiscordLinkRequest.queryOptions({ token }), retry: false });
 	const linkAccount = useMutation(trpc.user.linkDiscordAccount.mutationOptions());
@@ -60,9 +67,15 @@ function DiscordLinkConfirmation({ token }: { token: string }) {
 				<div className='flex flex-col items-center gap-4 text-center'>
 					<CheckCircle2 className='size-10 text-violet' />
 					<div className='space-y-2'>
-						<h2 className='text-lg font-semibold'>Discord account connected</h2>
+						<h2 className='text-lg font-semibold'>
+							<LocalizedText text={translateVisible('Discord account connected')} />
+						</h2>
 						<p className='text-sm text-muted-foreground'>
-							You can close this window and ask your question again in Discord.
+							<LocalizedText
+								text={translateVisible(
+									'You can close this window and ask your question again in Discord.',
+								)}
+							/>
 						</p>
 					</div>
 				</div>
@@ -76,19 +89,22 @@ function DiscordLinkConfirmation({ token }: { token: string }) {
 				<CardHeader>
 					<CardTitle className='flex items-center gap-2'>
 						<Link2 className='size-5' />
-						Connect your Discord account
+						<LocalizedText text={translateVisible('Connect your Discord account')} />
 					</CardTitle>
 					<CardDescription>
-						Messages from{' '}
-						<span className='font-medium text-foreground'>@{linkRequest.data.discordUserName}</span> on
-						Discord will be answered as{' '}
+						<LocalizedText text={translateVisible('Messages from')} />{' '}
+						<span className='font-medium text-foreground'>@{linkRequest.data.discordUserName}</span>{' '}
+						<LocalizedText text={translateVisible(' on Discord will be answered as')} />{' '}
 						<span className='font-medium text-foreground'>{session?.user.email}</span>.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<p className='text-xs text-muted-foreground'>
-						Only continue if this is your Discord account and you opened this link from a direct message the
-						bot sent you.
+						<LocalizedText
+							text={translateVisible(
+								'Only continue if this is your Discord account and you opened this link from a direct message the bot sent you.',
+							)}
+						/>
 					</p>
 					{linkAccount.isError && (
 						<div className='mt-3'>
@@ -102,7 +118,7 @@ function DiscordLinkConfirmation({ token }: { token: string }) {
 						onClick={() => linkAccount.mutate({ token })}
 						isLoading={linkAccount.isPending}
 					>
-						Connect
+						<LocalizedText text={translateVisible('Connect')} />
 					</Button>
 				</CardFooter>
 			</Card>
@@ -111,11 +127,14 @@ function DiscordLinkConfirmation({ token }: { token: string }) {
 }
 
 function CenteredCard({ children }: { children: React.ReactNode }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='mx-auto w-full max-w-md p-8 my-auto'>
 			<div className='flex flex-col items-center gap-8 mb-10 pb-2'>
 				<NaoLogo className='w-20 h-auto text-foreground' />
-				<h1 className='font-borna text-2xl font-medium text-center'>Connect Discord</h1>
+				<h1 className='font-borna text-2xl font-medium text-center'>
+					<LocalizedText text={translateVisible('Connect Discord')} />
+				</h1>
 			</div>
 			{children}
 		</div>

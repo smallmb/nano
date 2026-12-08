@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import StoryIcon from '@/components/ui/story-icon';
 import { SimpleTooltip } from '@/components/ui/tooltip';
-import { useLocale } from '@/contexts/locale.provider';
+import { useLocale, LocalizedText } from '@/contexts/locale.provider';
 import { useToggleFavorite } from '@/hooks/use-toggle-favorite';
 import { useToggleStoryCertification } from '@/hooks/use-toggle-story-certification';
 import { useActiveStoryTheme } from '@/hooks/use-active-story-theme';
@@ -59,38 +59,60 @@ import { trpc } from '@/main';
 const VIEW_COUNT_FORMAT = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
 
 export function StoriesNoResults({ query }: { query: string }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<p className='text-muted-foreground text-sm py-12 text-center'>
-			{query.trim() ? <>No stories matching &ldquo;{query.trim()}&rdquo;</> : 'No stories match these filters'}
+			{query.trim() ? (
+				<>
+					<LocalizedText text={translateVisible('No stories matching “')} />
+					{query.trim()}&rdquo;
+				</>
+			) : (
+				'No stories match these filters'
+			)}
 		</p>
 	);
 }
 
 export function CertifiedStoriesEmptyState() {
+	const { t: translateVisible } = useLocale();
 	const { isAdmin } = usePermissions();
 	return (
 		<div className='flex flex-col items-center justify-center py-24 text-center'>
 			<ShieldCheck className='size-10 text-muted-foreground/40 mb-4' />
-			<p className='text-muted-foreground text-sm'>No certified stories yet.</p>
+			<p className='text-muted-foreground text-sm'>
+				<LocalizedText text={translateVisible('No certified stories yet.')} />
+			</p>
 			<p className='text-muted-foreground/60 text-sm mt-1'>
-				{isAdmin
-					? 'Certify a story from its card to highlight it as a trusted source.'
-					: 'Admins can certify stories to mark them as trusted sources.'}
+				<LocalizedText
+					text={translateVisible(
+						isAdmin
+							? 'Certify a story from its card to highlight it as a trusted source.'
+							: 'Admins can certify stories to mark them as trusted sources.',
+					)}
+				/>
 			</p>
 		</div>
 	);
 }
 
 export function StoriesEmptyState() {
+	const { t: translateVisible } = useLocale();
 	const { isViewer } = usePermissions();
 	return (
 		<div className='flex flex-col items-center justify-center py-24 text-center'>
 			<StoryIcon className='size-10 text-muted-foreground/40 mb-4' />
-			<p className='text-muted-foreground text-sm'>No stories yet.</p>
+			<p className='text-muted-foreground text-sm'>
+				<LocalizedText text={translateVisible('No stories yet.')} />
+			</p>
 			<p className='text-muted-foreground/60 text-sm mt-1'>
-				{isViewer
-					? 'Wait for someone to share a story with you.'
-					: 'Stories will appear here as they are created in your chats.'}
+				<LocalizedText
+					text={translateVisible(
+						isViewer
+							? 'Wait for someone to share a story with you.'
+							: 'Stories will appear here as they are created in your chats.',
+					)}
+				/>
 			</p>
 		</div>
 	);
@@ -428,7 +450,7 @@ function StoryActionsMenu({
 						openedWithPointer.current = false;
 					}}
 					onClick={stop}
-					aria-label='Story options'
+					aria-label={t('Story options')}
 					className='inline-flex items-center justify-center h-5 rounded overflow-hidden transition-all duration-150 cursor-pointer text-muted-foreground hover:text-foreground w-0 opacity-0 group-hover:w-5 group-hover:opacity-100 data-[state=open]:w-5 data-[state=open]:opacity-100 data-[state=open]:text-foreground'
 				>
 					<MoreHorizontal className='size-3' />
@@ -446,7 +468,7 @@ function StoryActionsMenu({
 						}
 					>
 						<ShieldCheck />
-						{item.isCertified ? 'Remove certification' : 'Certify'}
+						<LocalizedText text={t(item.isCertified ? 'Remove certification' : 'Certify')} />
 					</DropdownMenuItem>
 				)}
 				{pin.canToggle && (
@@ -457,7 +479,7 @@ function StoryActionsMenu({
 				)}
 				<DropdownMenuItem onSelect={() => favorite.toggle(item.storyId)} disabled={favorite.isPending}>
 					<Star />
-					{item.isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+					<LocalizedText text={t(item.isFavorited ? 'Remove from favorites' : 'Add to favorites')} />
 				</DropdownMenuItem>
 				{!showArchived && onMoveToFolder && (
 					<DropdownMenuItem onSelect={() => onMoveToFolder(item)}>
@@ -469,7 +491,7 @@ function StoryActionsMenu({
 				{archive.canToggle && (
 					<DropdownMenuItem onSelect={archive.toggle} disabled={archive.isPending}>
 						{showArchived ? <ArchiveRestoreIcon /> : <ArchiveIcon />}
-						{showArchived ? 'Unarchive' : 'Archive'}
+						<LocalizedText text={t(showArchived ? 'Unarchive' : 'Archive')} />
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>

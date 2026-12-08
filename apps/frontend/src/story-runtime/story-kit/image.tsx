@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { joinClassNames } from '@nao/shared/class-names';
 import { useMemo } from 'react';
 import { requestImage } from '../story-host';
@@ -13,6 +14,7 @@ export interface ImageProps {
 
 /** An image from a `gs://`, `s3://` or `https://` source, which nao reads and hands to the story. */
 export function Image({ src, alt, className, style }: ImageProps) {
+	const { t: translateVisible } = useLocale();
 	const request = useMemo(() => ({ source: src, key: `image:${src}`, fetch: () => requestImage(src) }), [src]);
 	const image = useHostRequest(request, true);
 
@@ -28,7 +30,8 @@ export function Image({ src, alt, className, style }: ImageProps) {
 				className={joinClassNames('nao-block__state nao-block__state--error nao-image--error', className)}
 				style={style}
 			>
-				Image unavailable: {image.error}
+				<LocalizedText text={translateVisible('Image unavailable: ')} />
+				{image.error}
 			</span>
 		);
 	}

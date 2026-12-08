@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useForm } from '@tanstack/react-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -19,17 +20,21 @@ interface SaveAsTestDialogProps {
 }
 
 export function SaveAsTestDialog({ draft, open, onOpenChange }: SaveAsTestDialogProps) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent showCloseButton className='sm:max-w-2xl'>
 				<DialogHeader>
 					<DialogTitle className='flex items-center gap-2'>
 						<FlaskConical className='size-4' />
-						Save as test
+						<LocalizedText text={translateVisible('Save as test')} />
 					</DialogTitle>
 					<DialogDescription>
-						The test asks the question again and checks the agent gets the same data as the reference SQL.
-						It is created as a change of your context, to commit or review like any other.
+						<LocalizedText
+							text={translateVisible(
+								'The test asks the question again and checks the agent gets the same data as the reference SQL. It is created as a change of your context, to commit or review like any other.',
+							)}
+						/>
 					</DialogDescription>
 				</DialogHeader>
 				{open && <SaveAsTestForm draft={draft} onClose={() => onOpenChange(false)} />}
@@ -39,6 +44,7 @@ export function SaveAsTestDialog({ draft, open, onOpenChange }: SaveAsTestDialog
 }
 
 function SaveAsTestForm({ draft, onClose }: { draft: TestDraft; onClose: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
 	const createTestFile = useMutation(
@@ -76,42 +82,62 @@ function SaveAsTestForm({ draft, onClose }: { draft: TestDraft; onClose: () => v
 				void form.handleSubmit();
 			}}
 		>
-			<TextField form={form} name='name' label='Name' required />
-			<TextareaField form={form} name='prompt' label='Question' rows={3} required />
-			<TextareaField form={form} name='sql' label='Reference SQL' hint='(expected data)' rows={8} />
+			<TextField form={form} name='name' label={translateVisible('Name')} required />
+			<TextareaField form={form} name='prompt' label={translateVisible('Question')} rows={3} required />
+			<TextareaField
+				form={form}
+				name='sql'
+				label={translateVisible('Reference SQL')}
+				hint={translateVisible('(expected data)')}
+				rows={8}
+			/>
 			<div className='grid grid-cols-2 gap-4'>
 				<TextField
 					form={form}
 					name='tags'
-					label='Tags'
-					hint='(comma-separated)'
-					placeholder='finance, weekly'
+					label={translateVisible('Tags')}
+					hint={translateVisible('(comma-separated)')}
+					placeholder={translateVisible('finance, weekly')}
 				/>
-				<TextField form={form} name='owner' label='Owner' placeholder='data-team@company.com' />
+				<TextField
+					form={form}
+					name='owner'
+					label={translateVisible('Owner')}
+					placeholder='data-team@company.com'
+				/>
 			</div>
 			{createTestFile.error && <ErrorMessage message={createTestFile.error.message} />}
-			<FormActions form={form} submitText='Save test' onCancel={onClose} isPending={createTestFile.isPending} />
+			<FormActions
+				form={form}
+				submitText={translateVisible('Save test')}
+				onCancel={onClose}
+				isPending={createTestFile.isPending}
+			/>
 		</form>
 	);
 }
 
 function SavedTest({ path, onClose }: { path: string; onClose: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col gap-4'>
 			<p className='flex items-center gap-2 text-sm'>
 				<CircleCheck className='size-4 text-emerald-600 dark:text-emerald-400' />
-				Test saved to <span className='font-mono'>{path}</span>
+				<LocalizedText text={translateVisible('Test saved to ')} />
+				<span className='font-mono'>{path}</span>
 			</p>
 			<p className='text-sm text-muted-foreground'>
-				Run it from the file, then commit it to add it to the production tests.
+				<LocalizedText
+					text={translateVisible('Run it from the file, then commit it to add it to the production tests.')}
+				/>
 			</p>
 			<div className='flex justify-end gap-2'>
 				<Button variant='ghost' size='sm' onClick={onClose}>
-					Close
+					<LocalizedText text={translateVisible('Close')} />
 				</Button>
 				<Button size='sm' asChild>
 					<Link to='/settings/context-explorer' search={{ path }}>
-						Open test
+						<LocalizedText text={translateVisible('Open test')} />
 					</Link>
 				</Button>
 			</div>

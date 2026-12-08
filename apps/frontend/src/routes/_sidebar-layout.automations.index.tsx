@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/_sidebar-layout/automations/')({
 });
 
 function AutomationsPage() {
+	const { t: translateVisible } = useLocale();
 	const { isViewer } = usePermissions();
 	const { automationCreationEnabled } = useEffectiveUserGroupFeatures();
 	const canCreateAutomation = automationCreationEnabled && !isViewer;
@@ -29,16 +31,20 @@ function AutomationsPage() {
 			<div className='mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10'>
 				<header className='flex items-center justify-between gap-3 flex-wrap'>
 					<div>
-						<h1 className='text-xl font-semibold tracking-tight'>Automations</h1>
+						<h1 className='text-xl font-semibold tracking-tight'>
+							<LocalizedText text={translateVisible('Automations')} />
+						</h1>
 						<p className='text-sm text-muted-foreground'>
-							Scheduled and event-triggered agent runs for this project.
+							<LocalizedText
+								text={translateVisible('Scheduled and event-triggered agent runs for this project.')}
+							/>
 						</p>
 					</div>
 					{canCreateAutomation && (
 						<Button variant='primary-gradient' asChild>
 							<Link to='/automations/new'>
 								<Plus className='size-4' />
-								New automation
+								<LocalizedText text={translateVisible('New automation')} />
 							</Link>
 						</Button>
 					)}
@@ -58,11 +64,15 @@ function AutomationsPage() {
 }
 
 function AutomationsLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+	const { t: translateVisible } = useLocale();
 	return (
 		<div className='flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-background/40 p-10 text-center'>
-			<p className='text-sm text-muted-foreground'>The automations could not be loaded: {message}</p>
+			<p className='text-sm text-muted-foreground'>
+				<LocalizedText text={translateVisible('The automations could not be loaded: ')} />
+				{message}
+			</p>
 			<Button variant='outline' size='sm' onClick={onRetry}>
-				Try again
+				<LocalizedText text={translateVisible('Try again')} />
 			</Button>
 		</div>
 	);

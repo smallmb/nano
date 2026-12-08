@@ -1,3 +1,4 @@
+import { LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { BULK_ITEMS_LIMIT } from '@nao/shared';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -39,6 +40,7 @@ const NOT_LIVE: LiveSettings = {
 
 /** Lets an admin open a story from Monitoring, change or stop its refresh schedule, and archive it. */
 export function StoryAdminActions({ story }: { story: StoryMonitoringRow }) {
+	const { t: translateVisible } = useLocale();
 	const storyId = story.id;
 	const [isScheduleOpen, setIsScheduleOpen] = useState(false);
 	const settings = useQuery(trpc.monitoring.getStoryLiveSettings.queryOptions({ storyId }));
@@ -59,7 +61,7 @@ export function StoryAdminActions({ story }: { story: StoryMonitoringRow }) {
 					}
 				>
 					{isArchived ? <ArchiveRestore className='size-3.5' /> : <Archive className='size-3.5' />}
-					{isArchived ? 'Restore' : 'Archive'}
+					<LocalizedText text={translateVisible(isArchived ? 'Restore' : 'Archive')} />
 					{problem && ' failed, retry'}
 				</Button>
 			</span>
@@ -70,7 +72,7 @@ export function StoryAdminActions({ story }: { story: StoryMonitoringRow }) {
 					) : (
 						<CalendarClock className='size-3.5' />
 					)}
-					Schedule
+					<LocalizedText text={translateVisible('Schedule')} />
 				</Button>
 			</span>
 			{settings.data && (
@@ -87,6 +89,7 @@ export function StoryAdminActions({ story }: { story: StoryMonitoringRow }) {
 
 /** Floating bar that applies one change to every checked story of the Monitoring grid. */
 export function StoriesBulkActions({ stories, onClear }: { stories: StoryMonitoringRow[]; onClear: () => void }) {
+	const { t: translateVisible } = useLocale();
 	const centeredStyle = useContentCenteredStyle();
 	const [isScheduleOpen, setIsScheduleOpen] = useState(false);
 	const update = useUpdateStories();
@@ -109,40 +112,42 @@ export function StoriesBulkActions({ stories, onClear }: { stories: StoryMonitor
 				'flex items-center gap-1 whitespace-nowrap rounded-full border bg-background px-4 py-2 shadow-lg',
 			)}
 		>
-			<span className='pr-2 text-sm font-medium tabular-nums'>{stories.length} selected</span>
+			<span className='pr-2 text-sm font-medium tabular-nums'>
+				{stories.length} <LocalizedText text={translateVisible(' selected')} />
+			</span>
 			<BulkStatus isOverLimit={isOverLimit} isUpdating={isUpdating} update={update} />
 			<BulkButton icon={CalendarClock} disabled={isDisabled} onClick={() => setIsScheduleOpen(true)}>
-				Schedule
+				<LocalizedText text={translateVisible('Schedule')} />
 			</BulkButton>
 			<BulkButton
 				icon={CalendarOff}
 				disabled={isDisabled || stories.every((story) => story.status !== 'live')}
 				onClick={() => apply({ type: 'set_schedule', settings: NOT_LIVE })}
 			>
-				Stop refresh
+				<LocalizedText text={translateVisible('Stop refresh')} />
 			</BulkButton>
 			<CostLimitPopover
 				title={`Alert the owners when one of these ${stories.length} stories costs more than`}
 				onSave={(limitUsd) => applyAndWait({ type: 'set_cost_limit', limitUsd })}
 			>
 				<BulkButton icon={CircleDollarSign} disabled={isDisabled}>
-					Cost limit
+					<LocalizedText text={translateVisible('Cost limit')} />
 				</BulkButton>
 			</CostLimitPopover>
 			{hasUnarchived && (
 				<BulkButton icon={Archive} disabled={isDisabled} onClick={() => apply({ type: 'archive' })}>
-					Archive
+					<LocalizedText text={translateVisible('Archive')} />
 				</BulkButton>
 			)}
 			{hasArchived && (
 				<BulkButton icon={ArchiveRestore} disabled={isDisabled} onClick={() => apply({ type: 'restore' })}>
-					Restore
+					<LocalizedText text={translateVisible('Restore')} />
 				</BulkButton>
 			)}
 			<Button
 				size='icon-xs'
 				variant='ghost'
-				aria-label='Clear selection'
+				aria-label={translateVisible('Clear selection')}
 				className='rounded-full hover:rounded-full'
 				onClick={onClear}
 			>
@@ -173,8 +178,14 @@ function BulkStatus({
 	isUpdating: boolean;
 	update: StoriesUpdate;
 }) {
+	const { t: translateVisible } = useLocale();
 	if (isOverLimit) {
-		return <span className='pr-2 text-xs text-muted-foreground'>Select at most {BULK_ITEMS_LIMIT} stories</span>;
+		return (
+			<span className='pr-2 text-xs text-muted-foreground'>
+				<LocalizedText text={translateVisible('Select at most ')} />
+				{BULK_ITEMS_LIMIT} <LocalizedText text={translateVisible(' stories')} />
+			</span>
+		);
 	}
 	if (isUpdating) {
 		return <Loader2 className='mr-2 size-3.5 animate-spin text-muted-foreground' />;
@@ -182,7 +193,7 @@ function BulkStatus({
 	if (update.error) {
 		return (
 			<span className='pr-2 text-xs text-destructive' title={update.error.message}>
-				Nothing changed, try again
+				<LocalizedText text={translateVisible('Nothing changed, try again')} />
 			</span>
 		);
 	}
@@ -191,9 +202,12 @@ function BulkStatus({
 	}
 	return (
 		<span className='pr-2 text-xs text-muted-foreground' title={describeProblem(update)}>
-			{update.data.updated.length} updated
+			{update.data.updated.length} <LocalizedText text={translateVisible(' updated')} />
 			{update.data.failed.length > 0 && (
-				<span className='text-destructive'> · {update.data.failed.length} failed</span>
+				<span className='text-destructive'>
+					{' '}
+					· {update.data.failed.length} <LocalizedText text={translateVisible(' failed')} />
+				</span>
 			)}
 		</span>
 	);
@@ -248,6 +262,7 @@ function invalidateStoryQueries(queryClient: ReturnType<typeof useQueryClient>) 
  * which admins can already see. A private standalone story has no chat to replay.
  */
 function OpenStoryButton({ story }: { story: StoryMonitoringRow }) {
+	const { t: translateVisible } = useLocale();
 	const access = useQuery({
 		...trpc.story.resolve.queryOptions({ storyId: story.id }),
 		retry: (failureCount, error) => error.data?.code !== 'NOT_FOUND' && failureCount < 2,
@@ -258,7 +273,7 @@ function OpenStoryButton({ story }: { story: StoryMonitoringRow }) {
 			<OpenLink>
 				<Link to='/stories/$storyId' params={{ storyId: story.id }}>
 					<ExternalLink className='size-3.5' />
-					Open
+					<LocalizedText text={translateVisible('Open')} />
 				</Link>
 			</OpenLink>
 		);
@@ -272,7 +287,7 @@ function OpenStoryButton({ story }: { story: StoryMonitoringRow }) {
 					search={{ ...DEFAULT_USAGE_SEARCH, origin: 'stories', storySlug: story.slug }}
 				>
 					<ExternalLink className='size-3.5' />
-					Open
+					<LocalizedText text={translateVisible('Open')} />
 				</Link>
 			</OpenLink>
 		);
@@ -281,7 +296,7 @@ function OpenStoryButton({ story }: { story: StoryMonitoringRow }) {
 		<span title={describeOpenError(access.isError, isPrivate)}>
 			<Button variant='outline' size='sm' disabled>
 				<ExternalLink className='size-3.5' />
-				Open
+				<LocalizedText text={translateVisible('Open')} />
 			</Button>
 		</span>
 	);
