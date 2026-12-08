@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useStoryQuerySql } from '@/contexts/story-query-sql';
 import { isSemanticSourceQuery } from '@/lib/execute-sql-messages';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/contexts/locale.provider';
 
 type QueryPaneMode = 'saved' | 'run';
 
@@ -29,6 +30,7 @@ interface ChartEditorQueryPaneProps {
 
 /** Chart space of the chart editor while the source query is being edited. */
 export function ChartEditorQueryPane({ sourceQuery, onOutputChange, onClose, className }: ChartEditorQueryPaneProps) {
+	const { t } = useLocale();
 	const isSemantic = isSemanticSourceQuery(sourceQuery);
 	const storyQuerySql = useStoryQuerySql();
 	const filteredSource = storyQuerySql?.filterSummary ? storyQuerySql : null;
@@ -42,10 +44,10 @@ export function ChartEditorQueryPane({ sourceQuery, onOutputChange, onClose, cla
 		<div className={cn('flex min-h-0 flex-1 flex-col', className)}>
 			<div className='flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4 select-none'>
 				<span className='text-sm font-semibold text-foreground'>
-					{isSemantic ? 'Semantic query' : 'Query editor'}
+					{t(isSemantic ? 'Semantic query' : 'Query editor')}
 				</span>
 				<Button type='button' variant='ghost' size='sm' className='h-7 rounded-full text-xs' onClick={onClose}>
-					<ArrowLeft className='size-3.5' /> Back to chart
+					<ArrowLeft className='size-3.5' /> {t('Back to chart')}
 				</Button>
 			</div>
 			{filteredSource && queryId && (
@@ -78,13 +80,19 @@ function StoryFiltersBar({
 	mode: QueryPaneMode;
 	onModeChange: (mode: QueryPaneMode) => void;
 }) {
+	const { t } = useLocale();
 	return (
 		<div className='flex shrink-0 items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2 text-xs text-muted-foreground'>
 			<span className='min-w-0 truncate'>
-				Story filters <span className='font-medium text-foreground'>{summary}</span> are added when the story
-				runs. They are not saved in the query.
+				{t('Story filters')} <span className='font-medium text-foreground'>{summary}</span>{' '}
+				{t('are added when the story runs. They are not saved in the query.')}
 			</span>
-			<SegmentedControl label='Query version' options={QUERY_PANE_MODES} value={mode} onChange={onModeChange} />
+			<SegmentedControl
+				label={t('Query version')}
+				options={QUERY_PANE_MODES.map((option) => ({ ...option, label: t(option.label) }))}
+				value={mode}
+				onChange={onModeChange}
+			/>
 		</div>
 	);
 }

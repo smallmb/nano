@@ -10,6 +10,7 @@ import {
 	DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
 import { trpcClient } from '@/main';
+import { useLocale } from '@/contexts/locale.provider';
 
 export interface StoryDownloadFile {
 	data: string;
@@ -67,6 +68,7 @@ interface StoryDownloadMenuProps extends StoryDownloadOptions {
 }
 
 export function StoryDownloadMenu({ isAgentRunning, isSaving, ...downloadOptions }: StoryDownloadMenuProps) {
+	const { t } = useLocale();
 	const { isDownloading, canDownload, handleDownload, handleCopyMarkdown } = useStoryDownload(downloadOptions);
 
 	if (!canDownload) {
@@ -84,22 +86,22 @@ export function StoryDownloadMenu({ isAgentRunning, isSaving, ...downloadOptions
 				) : (
 					<Download className='size-3.5' strokeWidth={2.25} />
 				)}
-				<span>Download</span>
+				<span>{t('Download')}</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent>
 				<DropdownMenuItem onSelect={() => handleDownload('pdf')}>
-					<FileText /> <span>PDF</span>
+					<FileText /> <span>{t('Download PDF')}</span>
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={() => handleDownload('html')}>
-					<FileCode /> <span>HTML</span>
+					<FileCode /> <span>{t('Download HTML')}</span>
 				</DropdownMenuItem>
 				{supportsMarkdown && (
 					<>
 						<DropdownMenuItem onSelect={() => handleDownload('markdown')}>
-							<FileDown /> <span>Markdown</span>
+							<FileDown /> <span>{t('Download Markdown')}</span>
 						</DropdownMenuItem>
 						<DropdownMenuItem onSelect={handleCopyMarkdown}>
-							<Copy /> <span>Copy as Markdown</span>
+							<Copy /> <span>{t('Copy as Markdown')}</span>
 						</DropdownMenuItem>
 					</>
 				)}

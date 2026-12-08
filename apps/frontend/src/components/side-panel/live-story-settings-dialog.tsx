@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { trpc } from '@/main';
+import { useLocale } from '@/contexts/locale.provider';
 
 interface LiveStorySettingsDialogProps {
 	open: boolean;
@@ -74,6 +75,7 @@ export function LiveStorySettingsDialog({
 	withDelivery = true,
 	onSaveSettings,
 }: LiveStorySettingsDialogProps) {
+	const { t } = useLocale();
 	const fallbackPreset = proposeLive ? PROPOSED_SCHEDULE_PRESET : 'manual';
 	const [localIsLive, setLocalIsLive] = useState(proposeLive || isLive);
 	const [localPreset, setLocalPreset] = useState(() => resolvePresetValue(cacheSchedule, fallbackPreset));
@@ -153,7 +155,7 @@ export function LiveStorySettingsDialog({
 			}
 			onOpenChange(false);
 		} catch (error) {
-			setSaveError(error instanceof Error ? error.message : 'The settings could not be saved.');
+			setSaveError(error instanceof Error ? error.message : t('The settings could not be saved.'));
 		} finally {
 			setIsSaving(false);
 		}
@@ -166,6 +168,7 @@ export function LiveStorySettingsDialog({
 		deliveryStatus.dirty,
 		onSaveSettings,
 		onOpenChange,
+		t,
 	]);
 
 	const cronNlpMutation = useMutation(
@@ -197,9 +200,11 @@ export function LiveStorySettingsDialog({
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent className='sm:max-w-md max-h-[85vh] overflow-y-auto'>
 				<DialogHeader className='gap-4'>
-					<DialogTitle>Live Story Settings</DialogTitle>
+					<DialogTitle>{t('Live Story Settings')}</DialogTitle>
 					<DialogDescription className='text-sm text-muted-foreground font-medium'>
-						Automatically keep this story up to date and optionally send the latest version to your team.
+						{t(
+							'Automatically keep this story up to date and optionally send the latest version to your team.',
+						)}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -211,8 +216,10 @@ export function LiveStorySettingsDialog({
 									<Activity className='size-4' />
 								</div>
 								<div className='flex flex-col gap-1'>
-									<p className='text-sm font-semibold'>Live</p>
-									<p className='text-xs text-muted-foreground'>Re-run queries to refresh data.</p>
+									<p className='text-sm font-semibold'>{t('Live')}</p>
+									<p className='text-xs text-muted-foreground'>
+										{t('Re-run queries to refresh data.')}
+									</p>
 								</div>
 							</div>
 							<Switch checked={localIsLive} onCheckedChange={setLocalIsLive} />
@@ -221,10 +228,11 @@ export function LiveStorySettingsDialog({
 						{localIsLive && (
 							<div className='flex flex-col gap-4 pl-10'>
 								<div className='flex flex-col gap-2'>
-									<label className='text-sm font-semibold'>Refresh schedule</label>
+									<label className='text-sm font-semibold'>{t('Refresh schedule')}</label>
 									<p className='text-xs text-muted-foreground'>
-										How often the data should be automatically refreshed. You can always refresh
-										manually using the refresh button.
+										{t(
+											'How often the data should be automatically refreshed. You can always refresh manually using the refresh button.',
+										)}
 									</p>
 									<Select value={localPreset} onValueChange={handlePresetChange}>
 										<SelectTrigger className='w-full bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
@@ -233,7 +241,7 @@ export function LiveStorySettingsDialog({
 										<SelectContent className='bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 											{SCHEDULE_PRESETS.map((opt) => (
 												<SelectItem key={opt.value} value={opt.value}>
-													{opt.label}
+													{t(opt.label)}
 												</SelectItem>
 											))}
 										</SelectContent>
@@ -243,7 +251,7 @@ export function LiveStorySettingsDialog({
 										<div className='flex flex-col gap-3'>
 											<div className='flex flex-col gap-1.5'>
 												<label className='text-sm font-medium text-muted-foreground'>
-													Describe in plain English
+													{t('Describe in plain English')}
 												</label>
 												<div className='flex gap-2'>
 													<Input
@@ -256,7 +264,7 @@ export function LiveStorySettingsDialog({
 																setSavedNlInput('');
 															}
 														}}
-														placeholder='e.g. every weekday at 9am'
+														placeholder={t('e.g. every weekday at 9am')}
 														className='h-8 text-sm flex-1 bg-panel'
 														onKeyDown={(e) => {
 															if (e.key === 'Enter') {
@@ -276,27 +284,30 @@ export function LiveStorySettingsDialog({
 														) : (
 															<Wand2 className='size-3' />
 														)}
-														<span>Convert</span>
+														<span>{t('Convert')}</span>
 													</Button>
 												</div>
 												{(cronNlpMutation.isError || nlConvertFailed) && (
 													<p className='text-[11px] text-destructive'>
-														Could not convert to cron expression. Try a different
-														description.
+														{t(
+															'Could not convert to cron expression. Try a different description.',
+														)}
 													</p>
 												)}
 												{!(cronNlpMutation.isError || nlConvertFailed) && (
 													<p className='text-[11px] text-muted-foreground'>
 														{hasUnsavedDescriptionChanges
-															? 'Click Convert to update the cron expression and saved description.'
-															: 'This description is saved with the cron expression.'}
+															? t(
+																	'Click Convert to update the cron expression and saved description.',
+																)
+															: t('This description is saved with the cron expression.')}
 													</p>
 												)}
 											</div>
 
 											<div className='flex flex-col gap-1.5'>
 												<label className='text-sm font-medium text-muted-foreground'>
-													Or enter a cron expression
+													{t('Or enter a cron expression')}
 												</label>
 												<Input
 													value={localCustomCron}
@@ -305,7 +316,7 @@ export function LiveStorySettingsDialog({
 													className='h-8 text-sm font-mono bg-panel'
 												/>
 												<p className='text-[11px] text-muted-foreground'>
-													Format: minute hour day-of-month month day-of-week
+													{t('Format: minute hour day-of-month month day-of-week')}
 												</p>
 											</div>
 										</div>
@@ -315,10 +326,11 @@ export function LiveStorySettingsDialog({
 								<div className='flex items-center justify-between gap-4'>
 									<div className='flex items-center gap-2.5'>
 										<div className='flex flex-col gap-1'>
-											<p className='text-sm font-semibold'>Regenerate the narrative</p>
+											<p className='text-sm font-semibold'>{t('Regenerate the narrative')}</p>
 											<p className='text-xs text-muted-foreground'>
-												Refresh the story text with updated numbers while keeping the current
-												structure, charts, tables, and titles
+												{t(
+													'Refresh the story text with updated numbers while keeping the current structure, charts, tables, and titles',
+												)}
 											</p>
 										</div>
 									</div>
@@ -346,7 +358,7 @@ export function LiveStorySettingsDialog({
 					)}
 				</fieldset>
 
-				{saveError && <p className='text-[11px] text-destructive'>{saveError}</p>}
+				{saveError && <p className='text-[11px] text-destructive'>{t(saveError)}</p>}
 
 				<DialogFooter>
 					<Button
@@ -355,7 +367,7 @@ export function LiveStorySettingsDialog({
 						onClick={() => onOpenChange(false)}
 						disabled={isBusy}
 					>
-						Cancel
+						{t('Cancel')}
 					</Button>
 					<Button
 						variant='primary-gradient'
@@ -364,7 +376,7 @@ export function LiveStorySettingsDialog({
 						disabled={!hasChanges || (localIsLive && !deliveryStatus.valid) || isBusy}
 					>
 						{isBusy && <Loader2 className='size-3.5 animate-spin' />}
-						Save
+						{t('Save')}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

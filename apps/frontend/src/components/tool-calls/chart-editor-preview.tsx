@@ -13,6 +13,7 @@ import { IconSegmentedToggle } from '@/components/ui/icon-segmented-toggle';
 import { ResizablePanel, ResizablePanelGroup, ResizableSeparator } from '@/components/ui/resizable';
 import { sortByDateKey } from '@/lib/charts.utils';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/contexts/locale.provider';
 
 type EditableChartInput = Omit<displayChart.KpiCardInput, 'chart_type'> & { chart_type: ChartType };
 
@@ -38,6 +39,7 @@ interface ChartEditorPreviewProps {
 }
 
 export function ChartEditorPreview({ draft, data, columns, summary, palette, className }: ChartEditorPreviewProps) {
+	const { t } = useLocale();
 	const [mode, setMode] = useState<PreviewMode>('chart');
 	const paletteStyle = useMemo(() => toChartPaletteStyle(palette), [palette]);
 	const chart = <LiveChart draft={draft} data={data} hasSeries={summary.series.length > 0} />;
@@ -48,7 +50,7 @@ export function ChartEditorPreview({ draft, data, columns, summary, palette, cla
 			<div className='flex min-h-12 shrink-0 items-center justify-between gap-3 px-4 py-2 select-none'>
 				<ChartSelectionIssues issues={summary.issues} />
 				<IconSegmentedToggle
-					options={PREVIEW_MODE_OPTIONS}
+					options={PREVIEW_MODE_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
 					value={mode}
 					onValueChange={setMode}
 					className='ml-auto shrink-0'
@@ -84,18 +86,19 @@ function toChartPaletteStyle(palette: string[] | undefined): CSSProperties | und
 }
 
 function ChartSelectionIssues({ issues }: { issues: string[] }) {
+	const { t } = useLocale();
 	if (issues.length === 0) {
 		return null;
 	}
 	return (
-		<ul className='flex min-w-0 flex-col gap-0.5' title={issues.join('\n')}>
+		<ul className='flex min-w-0 flex-col gap-0.5' title={issues.map(t).join('\n')}>
 			{issues.map((issue) => (
 				<li
 					key={issue}
 					className='flex min-w-0 items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400'
 				>
 					<TriangleAlert className='size-3.5 shrink-0' />
-					<span className='truncate'>{issue}</span>
+					<span className='truncate'>{t(issue)}</span>
 				</li>
 			))}
 		</ul>
@@ -109,6 +112,7 @@ interface LiveChartProps {
 }
 
 function LiveChart({ draft, data, hasSeries }: LiveChartProps) {
+	const { t } = useLocale();
 	const chartData = useMemo(
 		() =>
 			draft.x_axis_type === 'date' && draft.x_axis_key
@@ -120,7 +124,7 @@ function LiveChart({ draft, data, hasSeries }: LiveChartProps) {
 	if (data.length === 0 || !hasSeries) {
 		return (
 			<PreviewPlaceholder>
-				{data.length === 0 ? 'No data to preview.' : 'Add a series to preview the chart.'}
+				{t(data.length === 0 ? 'No data to preview.' : 'Add a series to preview the chart.')}
 			</PreviewPlaceholder>
 		);
 	}
@@ -161,6 +165,7 @@ interface SourceTableProps {
 }
 
 function SourceTable({ data, columns, summary }: SourceTableProps) {
+	const { t } = useLocale();
 	const highlightByColumn = useMemo(() => buildColumnHighlights(summary), [summary]);
 	const columnBackground = useMemo(
 		() => (column: string) => highlightByColumn.get(column.toLowerCase()),
@@ -168,7 +173,7 @@ function SourceTable({ data, columns, summary }: SourceTableProps) {
 	);
 
 	if (data.length === 0) {
-		return <PreviewPlaceholder>The query returned no rows.</PreviewPlaceholder>;
+		return <PreviewPlaceholder>{t('The query returned no rows.')}</PreviewPlaceholder>;
 	}
 
 	return (

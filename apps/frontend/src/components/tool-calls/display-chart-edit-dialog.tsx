@@ -53,6 +53,7 @@ import {
 } from '@/lib/number-format-controls';
 import { summarizeChartSelection } from '@/lib/chart-selection-summary';
 import { useAgentContext, useAgentMessagesGetter, useOptionalAgentContext } from '@/contexts/agent.provider';
+import { useLocale } from '@/contexts/locale.provider';
 
 const X_AXIS_TYPE_OPTIONS: { value: NonNullable<displayChart.XAxisType> | 'auto'; label: string }[] = [
 	{ value: 'auto', label: 'Auto' },
@@ -171,6 +172,7 @@ export function ChartConfigEditDialog({
 	previewTheme,
 	...form
 }: ChartConfigEditDialogProps) {
+	const { t } = useLocale();
 	const formId = useId();
 	const agent = useOptionalAgentContext();
 	const [draft, setDraft] = useState<EditableChartInput>(form.config);
@@ -205,9 +207,9 @@ export function ChartConfigEditDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='flex h-[min(92vh,60rem)] w-[min(96vw,100rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[100rem]'>
 				<DialogHeader className='shrink-0 border-b px-6 py-4'>
-					<DialogTitle>Edit chart</DialogTitle>
+					<DialogTitle>{t('Edit chart')}</DialogTitle>
 					<DialogDescription className='text-sm text-muted-foreground font-medium'>
-						{description}
+						{t(description)}
 					</DialogDescription>
 				</DialogHeader>
 				<ResizablePanelGroup orientation='horizontal' className='min-h-0 flex-1'>
@@ -344,6 +346,7 @@ function ChartConfigEditForm({
 	id,
 	className,
 }: ChartConfigEditFormProps) {
+	const { t } = useLocale();
 	const [draft, setDraft] = useState<EditableChartInput>(config);
 	const [yAxisMinText, setYAxisMinText] = useState(toRangeString(config.y_axis_min));
 	const [yAxisMaxText, setYAxisMaxText] = useState(toRangeString(config.y_axis_max));
@@ -413,15 +416,15 @@ function ChartConfigEditForm({
 				: draft;
 		const parsed = displayChart.InputSchema.safeParse(normalized);
 		if (!parsed.success) {
-			setError(parsed.error.issues[0]?.message ?? 'Invalid chart configuration.');
+			setError(parsed.error.issues[0]?.message ?? t('Invalid chart configuration.'));
 			return;
 		}
 		if (displayChart.isTableInput(parsed.data)) {
-			setError('Invalid chart configuration.');
+			setError(t('Invalid chart configuration.'));
 			return;
 		}
 		if (!isBuiltinChartType(parsed.data.chart_type)) {
-			setError('Custom charts cannot be edited here.');
+			setError(t('Custom charts cannot be edited here.'));
 			return;
 		}
 
@@ -429,7 +432,7 @@ function ChartConfigEditForm({
 			await onSave({ ...parsed.data, chart_type: parsed.data.chart_type });
 			onSaved();
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Failed to update chart.');
+			setError(err instanceof Error ? err.message : t('Failed to update chart.'));
 		}
 	};
 
@@ -473,7 +476,7 @@ function ChartConfigEditForm({
 		}
 		const nextColumn = column ?? nextUnusedSeriesColumn;
 		if (!nextColumn) {
-			setError('No columns are available to add as a series.');
+			setError(t('No columns are available to add as a series.'));
 			return;
 		}
 
@@ -512,22 +515,22 @@ function ChartConfigEditForm({
 		<form id={id} onSubmit={handleSubmit} className={cn('flex flex-col gap-4', className)}>
 			<div className='grid gap-2'>
 				<label htmlFor='chart-title' className='text-sm font-semibold text-foreground'>
-					Title
+					{t('Title')}
 				</label>
 				<Input
 					id='chart-title'
 					className='h-8 bg-panel'
 					value={draft.title}
 					onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
-					placeholder='Chart title'
+					placeholder={t('Chart title')}
 				/>
 			</div>
 
 			<div className='grid gap-2'>
 				<div className='flex items-baseline justify-between gap-2'>
-					<span className='text-sm font-semibold text-foreground'>Chart type</span>
+					<span className='text-sm font-semibold text-foreground'>{t('Chart type')}</span>
 					<span className='text-xs text-muted-foreground'>
-						{chartTypeLabel(baseChartType(draft.chart_type))}
+						{t(chartTypeLabel(baseChartType(draft.chart_type)) ?? '')}
 					</span>
 				</div>
 				<ChartTypePicker
@@ -549,10 +552,10 @@ function ChartConfigEditForm({
 				<div className='flex items-center justify-between gap-3'>
 					<div className='grid gap-0.5'>
 						<label htmlFor='chart-normalize' className='text-sm font-semibold text-foreground'>
-							Normalize to 100%
+							{t('Normalize to 100%')}
 						</label>
 						<span className='text-xs text-muted-foreground'>
-							Show each series as a share of the category total.
+							{t('Show each series as a share of the category total.')}
 						</span>
 					</div>
 					<Switch
@@ -573,10 +576,10 @@ function ChartConfigEditForm({
 
 			{draft.chart_type !== 'kpi_card' && (
 				<div className='grid gap-3 py-2'>
-					<span className='text-sm font-semibold text-foreground'>X-axis</span>
+					<span className='text-sm font-semibold text-foreground'>{t('X-axis')}</span>
 					<div className={`grid gap-3 items-end ${supportsAxisLabels ? 'grid-cols-3' : 'grid-cols-2'}`}>
 						<div className='grid gap-1'>
-							<span className='text-xs text-muted-foreground'>Column</span>
+							<span className='text-xs text-muted-foreground'>{t('Column')}</span>
 							<ColumnSelect
 								value={draft.x_axis_key ?? ''}
 								columns={xAxisOptions}
@@ -586,10 +589,10 @@ function ChartConfigEditForm({
 						</div>
 						{supportsAxisLabels && (
 							<div className='grid gap-1'>
-								<span className='text-xs text-muted-foreground'>Label</span>
+								<span className='text-xs text-muted-foreground'>{t('Label')}</span>
 								<Input
 									className='h-8 bg-panel'
-									placeholder='Label (optional)'
+									placeholder={t('Label (optional)')}
 									value={draft.x_axis_label ?? ''}
 									onChange={(e) =>
 										setDraft((prev) => ({
@@ -601,7 +604,7 @@ function ChartConfigEditForm({
 							</div>
 						)}
 						<div className='grid gap-1'>
-							<span className='text-xs text-muted-foreground'>Type</span>
+							<span className='text-xs text-muted-foreground'>{t('Type')}</span>
 							<Select
 								value={draft.x_axis_type ?? 'auto'}
 								onValueChange={(value) =>
@@ -617,7 +620,7 @@ function ChartConfigEditForm({
 								<SelectContent className='border-none bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 									{X_AXIS_TYPE_OPTIONS.map((option) => (
 										<SelectItem key={option.value} value={option.value}>
-											{option.label}
+											{t(option.label)}
 										</SelectItem>
 									))}
 								</SelectContent>
@@ -638,7 +641,7 @@ function ChartConfigEditForm({
 
 			<div className='grid gap-2'>
 				<div className='flex items-center justify-between py-2'>
-					<span className='text-sm font-semibold text-foreground'>Series</span>
+					<span className='text-sm font-semibold text-foreground'>{t('Series')}</span>
 					<Button
 						type='button'
 						size='sm'
@@ -646,9 +649,9 @@ function ChartConfigEditForm({
 						className='rounded-full text-xs'
 						onClick={() => addSeries()}
 						disabled={!nextUnusedSeriesColumn}
-						title={nextUnusedSeriesColumn ? undefined : 'All columns are already used'}
+						title={nextUnusedSeriesColumn ? undefined : t('All columns are already used')}
 					>
-						<Plus className='size-3.5' /> Add series
+						<Plus className='size-3.5' /> {t('Add series')}
 					</Button>
 				</div>
 				<div className='@container flex flex-col gap-3'>
@@ -668,7 +671,7 @@ function ChartConfigEditForm({
 								<Input
 									value={series.label ?? ''}
 									onChange={(e) => updateSeriesAt(index, { label: e.target.value || undefined })}
-									placeholder='Label (optional)'
+									placeholder={t('Label (optional)')}
 									className='h-8 grow basis-32 rounded-lg text-sm bg-panel'
 								/>
 								{isCombo && (
@@ -680,7 +683,7 @@ function ChartConfigEditForm({
 								<ValueFormatToggle unit={unit} open={isOpen} onClick={() => toggleValueFormat(index)} />
 								<input
 									type='color'
-									aria-label='Series color'
+									aria-label={t('Series color')}
 									value={normalizeHexColor(series.color, paletteHexes[index % paletteHexes.length])}
 									onChange={(e) => updateSeriesAt(index, { color: e.target.value })}
 									className='h-8 w-8 cursor-pointer overflow-hidden rounded-lg border-none bg-transparent p-0 [&::-moz-color-swatch]:rounded-lg [&::-moz-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-none'
@@ -692,7 +695,7 @@ function ChartConfigEditForm({
 									className='size-8'
 									onClick={() => removeSeriesAt(index)}
 									disabled={draft.series.length <= 1}
-									title='Remove series'
+									title={t('Remove series')}
 								>
 									<Trash2 className='size-4' />
 								</Button>
@@ -744,7 +747,7 @@ function ChartConfigEditForm({
 			{isCombo
 				? (hasLeftAxis || hasRightAxis) && (
 						<div className='grid gap-3 py-2'>
-							<span className='text-sm font-semibold text-foreground'>Y-axis range</span>
+							<span className='text-sm font-semibold text-foreground'>{t('Y-axis range')}</span>
 							{hasLeftAxis && (
 								<AxisFields
 									name='Left label'
@@ -786,7 +789,7 @@ function ChartConfigEditForm({
 					)
 				: (supportsAxisLabels || supportsYAxisRange) && (
 						<div className='grid gap-3 py-2'>
-							<span className='text-sm font-semibold text-foreground'>Y-axis</span>
+							<span className='text-sm font-semibold text-foreground'>{t('Y-axis')}</span>
 							{supportsAxisLabels ? (
 								<AxisFields
 									name='Label'
@@ -819,10 +822,10 @@ function ChartConfigEditForm({
 					)}
 
 			<div className='grid gap-2'>
-				<span className='text-sm font-semibold text-foreground'>Options</span>
+				<span className='text-sm font-semibold text-foreground'>{t('Options')}</span>
 				{canShowComparisonPill && (
 					<div className='grid gap-2'>
-						<span className='text-sm font-semibold text-foreground'>Comparison pill</span>
+						<span className='text-sm font-semibold text-foreground'>{t('Comparison pill')}</span>
 						<Select
 							value={'comparison_mode' in draft ? (draft.comparison_mode ?? 'none') : 'none'}
 							onValueChange={(value) =>
@@ -838,7 +841,7 @@ function ChartConfigEditForm({
 							<SelectContent className='border-none bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 								{COMPARISON_MODE_OPTIONS.map((option) => (
 									<SelectItem key={option.value} value={option.value}>
-										{option.label}
+										{t(option.label)}
 									</SelectItem>
 								))}
 							</SelectContent>
@@ -847,7 +850,7 @@ function ChartConfigEditForm({
 				)}
 				<div className='flex h-8 items-center justify-between'>
 					<label htmlFor='show-data-labels' className='text-sm text-foreground'>
-						Show data labels
+						{t('Show data labels')}
 					</label>
 					<Switch
 						id='show-data-labels'
@@ -858,7 +861,7 @@ function ChartConfigEditForm({
 				{draft.chart_type !== 'kpi_card' && (
 					<div className='flex h-8 items-center justify-between'>
 						<label htmlFor='show-legend' className='text-sm text-foreground'>
-							Show legend
+							{t('Show legend')}
 						</label>
 						<Switch
 							id='show-legend'
@@ -870,7 +873,7 @@ function ChartConfigEditForm({
 			</div>
 
 			{(error || unsupportedNumberFormat) && (
-				<p className='text-xs text-destructive'>{error ?? UNSUPPORTED_NUMBER_FORMAT_MESSAGE}</p>
+				<p className='text-xs text-destructive'>{t(error ?? UNSUPPORTED_NUMBER_FORMAT_MESSAGE)}</p>
 			)}
 		</form>
 	);
@@ -885,10 +888,11 @@ interface ChartConfigEditActionsProps {
 }
 
 function ChartConfigEditActions({ isSaving, canSave, onCancel, formId, className }: ChartConfigEditActionsProps) {
+	const { t } = useLocale();
 	return (
 		<DialogFooter className={className}>
 			<Button type='button' variant='ghost' className='rounded-full border' onClick={onCancel}>
-				Cancel
+				{t('Cancel')}
 			</Button>
 			<Button
 				variant='primary-gradient'
@@ -898,7 +902,7 @@ function ChartConfigEditActions({ isSaving, canSave, onCancel, formId, className
 				isLoading={isSaving}
 				disabled={isSaving || !canSave}
 			>
-				Save
+				{t('Save')}
 			</Button>
 		</DialogFooter>
 	);
@@ -972,6 +976,7 @@ interface ColumnSelectProps {
 }
 
 function ColumnSelect({ value, columns, onChange, draggedColumnKind, acceptsKind, className }: ColumnSelectProps) {
+	const { t } = useLocale();
 	const { isOver, dropTargetProps } = useColumnDropTarget({ onDrop: onChange, acceptsKind });
 	const isDropCandidate = draggedColumnKind !== null && (acceptsKind?.(draggedColumnKind) ?? true);
 	const columnsWithValues = getSelectableColumns(columns);
@@ -988,7 +993,7 @@ function ColumnSelect({ value, columns, onChange, draggedColumnKind, acceptsKind
 		>
 			<Select value={value} onValueChange={onChange} disabled={items.length === 0}>
 				<SelectTrigger className={COLUMN_SELECT_TRIGGER_CLASS}>
-					<SelectValue placeholder='Select column' />
+					<SelectValue placeholder={t('Select column')} />
 				</SelectTrigger>
 				<SelectContent className='bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 					{items.map((column) => (
@@ -1003,6 +1008,7 @@ function ColumnSelect({ value, columns, onChange, draggedColumnKind, acceptsKind
 }
 
 function SeriesDropZone({ onDrop }: { onDrop: (column: string) => void }) {
+	const { t } = useLocale();
 	const { isOver, dropTargetProps } = useColumnDropTarget({ onDrop, acceptsKind: acceptNumericKind });
 	return (
 		<div
@@ -1012,7 +1018,7 @@ function SeriesDropZone({ onDrop }: { onDrop: (column: string) => void }) {
 				isOver && 'border-primary bg-accent text-foreground',
 			)}
 		>
-			<Plus className='size-3.5' /> Drop to add a series
+			<Plus className='size-3.5' /> {t('Drop to add a series')}
 		</div>
 	);
 }
@@ -1045,10 +1051,11 @@ function AxisFields({
 	onMinChange,
 	onMaxChange,
 }: AxisFieldsProps) {
+	const { t } = useLocale();
 	return (
 		<div className={`grid gap-3 items-end ${showRange ? 'grid-cols-[2fr_1fr_1fr]' : 'grid-cols-1'}`}>
 			<div className='grid gap-1'>
-				<span className='text-xs text-muted-foreground'>{name}</span>
+				<span className='text-xs text-muted-foreground'>{t(name)}</span>
 				<Input
 					className='h-8 bg-panel'
 					placeholder={labelPlaceholder}
@@ -1080,12 +1087,13 @@ interface BreakdownFieldsProps {
 }
 
 function BreakdownFields({ columns, breakdownKey, breakdownLimit, onChange }: BreakdownFieldsProps) {
+	const { t } = useLocale();
 	return (
 		<div className='grid gap-3 py-2'>
-			<span className='text-sm font-semibold text-foreground'>Break down by</span>
+			<span className='text-sm font-semibold text-foreground'>{t('Break down by')}</span>
 			<div className='grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 items-end'>
 				<div className='grid gap-1'>
-					<span className='text-xs text-muted-foreground'>Column</span>
+					<span className='text-xs text-muted-foreground'>{t('Column')}</span>
 					<Select
 						value={breakdownKey ?? NO_BREAKDOWN}
 						onValueChange={(value) =>
@@ -1099,7 +1107,7 @@ function BreakdownFields({ columns, breakdownKey, breakdownLimit, onChange }: Br
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent className='border-none bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
-							<SelectItem value={NO_BREAKDOWN}>None</SelectItem>
+							<SelectItem value={NO_BREAKDOWN}>{t('None')}</SelectItem>
 							{columns.map((column) => (
 								<SelectItem key={column} value={column}>
 									{column}
@@ -1109,12 +1117,12 @@ function BreakdownFields({ columns, breakdownKey, breakdownLimit, onChange }: Br
 					</Select>
 				</div>
 				<div className='grid gap-1'>
-					<span className='text-xs text-muted-foreground'>Max values</span>
+					<span className='text-xs text-muted-foreground'>{t('Max values')}</span>
 					<Input
 						type='number'
 						min={1}
 						className='h-8 bg-panel'
-						placeholder='All'
+						placeholder={t('All')}
 						disabled={!breakdownKey}
 						value={breakdownLimit ?? ''}
 						onChange={(e) =>
@@ -1145,32 +1153,33 @@ interface MinMaxFieldsProps {
 }
 
 function MinMaxFields({ minId, maxId, minValue, maxValue, onMinChange, onMaxChange }: MinMaxFieldsProps) {
+	const { t } = useLocale();
 	return (
 		<>
 			<div className='grid gap-1'>
 				<label htmlFor={minId} className='text-xs text-muted-foreground'>
-					Min
+					{t('Min')}
 				</label>
 				<Input
 					id={minId}
 					className='h-8 bg-panel'
 					type='text'
 					inputMode='decimal'
-					placeholder='Auto'
+					placeholder={t('Auto')}
 					value={minValue}
 					onChange={(e) => onMinChange(e.target.value)}
 				/>
 			</div>
 			<div className='grid gap-1'>
 				<label htmlFor={maxId} className='text-xs text-muted-foreground'>
-					Max
+					{t('Max')}
 				</label>
 				<Input
 					id={maxId}
 					className='h-8 bg-panel'
 					type='text'
 					inputMode='decimal'
-					placeholder='Auto'
+					placeholder={t('Auto')}
 					value={maxValue}
 					onChange={(e) => onMaxChange(e.target.value)}
 				/>
@@ -1185,6 +1194,7 @@ interface SeriesTypeSelectProps {
 }
 
 function SeriesTypeSelect({ value, onChange }: SeriesTypeSelectProps) {
+	const { t } = useLocale();
 	return (
 		<Select value={value} onValueChange={(next) => onChange(next as displayChart.SeriesType)}>
 			<SelectTrigger variant='ghost' size='sm' className='h-auto gap-1 px-1 py-0 text-xs [&_svg]:size-3.5'>
@@ -1194,7 +1204,7 @@ function SeriesTypeSelect({ value, onChange }: SeriesTypeSelectProps) {
 				{SERIES_TYPE_OPTIONS.map(({ value: optionValue, label, icon: Icon }) => (
 					<SelectItem key={optionValue} value={optionValue}>
 						<Icon strokeWidth={1.5} />
-						{label}
+						{t(label)}
 					</SelectItem>
 				))}
 			</SelectContent>
@@ -1208,6 +1218,7 @@ interface SeriesValueFormatFieldsProps {
 }
 
 function SeriesValueFormatFields({ valueFormat, onChange }: SeriesValueFormatFieldsProps) {
+	const { t } = useLocale();
 	const controls = parseNumberFormat(valueFormat?.d3_format);
 	const convertedFormat = controls ? null : convertCustomFormat(valueFormat ?? {});
 	const setControls = (next: NumberFormatControls) => {
@@ -1244,22 +1255,22 @@ function SeriesValueFormatFields({ valueFormat, onChange }: SeriesValueFormatFie
 			)}
 			<div className='grid grid-cols-2 gap-2'>
 				<div className='grid gap-1'>
-					<span className='text-xs text-muted-foreground'>Before</span>
+					<span className='text-xs text-muted-foreground'>{t('Before')}</span>
 					<Input
 						value={valueFormat?.prefix ?? ''}
 						onChange={(event) => setAffix('prefix', event.target.value)}
-						placeholder='e.g. $'
-						aria-label='Text before the number'
+						placeholder={t('e.g. $')}
+						aria-label={t('Text before the number')}
 						className='h-8 rounded-lg text-sm bg-panel'
 					/>
 				</div>
 				<div className='grid gap-1'>
-					<span className='text-xs text-muted-foreground'>After</span>
+					<span className='text-xs text-muted-foreground'>{t('After')}</span>
 					<Input
 						value={valueFormat?.suffix ?? ''}
 						onChange={(event) => setAffix('suffix', event.target.value)}
-						placeholder='e.g. % or  USD'
-						aria-label='Text after the number'
+						placeholder={t('e.g. % or  USD')}
+						aria-label={t('Text after the number')}
 						className='h-8 rounded-lg text-sm bg-panel'
 					/>
 				</div>
@@ -1274,48 +1285,49 @@ interface NumberFormatControlFieldsProps {
 }
 
 function NumberFormatControlFields({ controls, onChange }: NumberFormatControlFieldsProps) {
+	const { t } = useLocale();
 	const isAutomatic = controls.style === 'automatic';
 	const minDigits = controls.style === 'compact' ? 1 : 0;
 	return (
 		<>
 			<div className='grid grid-cols-2 gap-2'>
 				<div className='grid gap-1'>
-					<span className='text-xs text-muted-foreground'>Style</span>
+					<span className='text-xs text-muted-foreground'>{t('Style')}</span>
 					<Select
 						value={controls.style}
 						onValueChange={(style) => onChange(controlsForStyle(style as NumberStyle, controls))}
 					>
-						<SelectTrigger aria-label='Number style' className='h-8 w-full bg-panel text-sm'>
+						<SelectTrigger aria-label={t('Number style')} className='h-8 w-full bg-panel text-sm'>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent className='bg-panel'>
-							<SelectItem value='automatic'>Automatic</SelectItem>
-							<SelectItem value='number'>Number · 1,234</SelectItem>
-							<SelectItem value='compact'>Compact · 1.2M</SelectItem>
+							<SelectItem value='automatic'>{t('Automatic')}</SelectItem>
+							<SelectItem value='number'>{t('Number · 1,234')}</SelectItem>
+							<SelectItem value='compact'>{t('Compact · 1.2M')}</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>
 				<div className={cn('grid gap-1', isAutomatic && 'opacity-50')}>
 					<span className='text-xs text-muted-foreground'>
-						{controls.style === 'compact' ? 'Significant digits' : 'Decimals'}
+						{t(controls.style === 'compact' ? 'Significant digits' : 'Decimals')}
 					</span>
 					<div className='flex h-8 items-center justify-between rounded-lg border border-input bg-panel'>
 						<Button
 							type='button'
 							variant='ghost'
 							size='icon-sm'
-							aria-label='Fewer digits'
+							aria-label={t('Fewer digits')}
 							disabled={isAutomatic || controls.digits <= minDigits}
 							onClick={() => onChange({ ...controls, digits: controls.digits - 1 })}
 						>
 							<Minus className='size-3.5' />
 						</Button>
-						<span className='text-sm tabular-nums'>{isAutomatic ? 'Auto' : controls.digits}</span>
+						<span className='text-sm tabular-nums'>{isAutomatic ? t('Auto') : controls.digits}</span>
 						<Button
 							type='button'
 							variant='ghost'
 							size='icon-sm'
-							aria-label='More digits'
+							aria-label={t('More digits')}
 							disabled={isAutomatic || controls.digits >= MAX_FORMAT_DIGITS}
 							onClick={() => onChange({ ...controls, digits: controls.digits + 1 })}
 						>
@@ -1326,7 +1338,7 @@ function NumberFormatControlFields({ controls, onChange }: NumberFormatControlFi
 			</div>
 			{controls.style === 'number' && (
 				<label className='flex items-center justify-between gap-2 text-sm'>
-					Thousands separator
+					{t('Thousands separator')}
 					<Switch
 						checked={controls.thousandsSeparator}
 						onCheckedChange={(thousandsSeparator) => onChange({ ...controls, thousandsSeparator })}
@@ -1338,15 +1350,19 @@ function NumberFormatControlFields({ controls, onChange }: NumberFormatControlFi
 }
 
 function CustomFormatNotice({ d3Format, onConvert }: { d3Format: string; onConvert?: () => void }) {
+	const { t } = useLocale();
+	const message = t("Custom format {0} can't be edited with the controls.").split('{0}');
 	return (
 		<div className='flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-xs'>
 			<span className='text-muted-foreground'>
-				Custom format <code className='font-mono text-foreground'>{d3Format}</code> can't be edited with the
-				controls.{!onConvert && ' Pick a preset to replace it.'}
+				{message[0]}
+				<code className='font-mono text-foreground'>{d3Format}</code>
+				{message[1]}
+				{!onConvert && ` ${t('Pick a preset to replace it.')}`}
 			</span>
 			{onConvert && (
 				<Button type='button' size='sm' variant='outline' onClick={onConvert}>
-					Convert
+					{t('Convert')}
 				</Button>
 			)}
 		</div>
@@ -1360,15 +1376,16 @@ interface ValueFormatToggleProps {
 }
 
 function ValueFormatToggle({ unit, open, onClick }: ValueFormatToggleProps) {
+	const { t } = useLocale();
 	return (
 		<Button
 			type='button'
 			variant='outline'
 			size='icon-sm'
 			className='size-8 overflow-hidden bg-panel'
-			aria-label='Value formatting'
+			aria-label={t('Value formatting')}
 			aria-expanded={open}
-			title={unit || 'Value formatting'}
+			title={unit || t('Value formatting')}
 			onClick={onClick}
 		>
 			{unit ? (
@@ -1386,6 +1403,7 @@ interface YAxisSideToggleProps {
 }
 
 function YAxisSideToggle({ value, onChange }: YAxisSideToggleProps) {
+	const { t } = useLocale();
 	const isRight = value === 'right';
 	const Icon = isRight ? ChartBar : ChartColumn;
 	const [open, setOpen] = useState(false);
@@ -1397,7 +1415,7 @@ function YAxisSideToggle({ value, onChange }: YAxisSideToggleProps) {
 					variant='outline'
 					size='icon-sm'
 					className='size-8 bg-panel'
-					aria-label={isRight ? 'Right Y-axis' : 'Left Y-axis'}
+					aria-label={t(isRight ? 'Right Y-axis' : 'Left Y-axis')}
 					onClick={() => {
 						onChange(isRight ? 'left' : 'right');
 						setOpen(true);
@@ -1406,7 +1424,7 @@ function YAxisSideToggle({ value, onChange }: YAxisSideToggleProps) {
 					<Icon className={`size-4 transition-transform ${isRight ? '-rotate-90' : ''}`} />
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent side='top'>{isRight ? 'Right Y-axis' : 'Left Y-axis'}</TooltipContent>
+			<TooltipContent side='top'>{t(isRight ? 'Right Y-axis' : 'Left Y-axis')}</TooltipContent>
 		</Tooltip>
 	);
 }

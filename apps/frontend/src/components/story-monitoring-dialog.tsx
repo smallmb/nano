@@ -14,6 +14,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { formatDateTime } from '@/lib/monitoring-format';
 import { getTimeAgo } from '@/lib/time-ago';
 import { trpc } from '@/main';
+import { useLocale } from '@/contexts/locale.provider';
 
 type StoryMonitoringTab = SeenTab | 'audience';
 
@@ -37,6 +38,7 @@ export function StoryMonitoringDialog({
 	headerActions,
 	layout = 'sheet',
 }: StoryMonitoringDialogProps) {
+	const { t } = useLocale();
 	const [tab, setTab] = useState<StoryMonitoringTab>(initialTab);
 	const monitoring = useQuery({
 		...trpc.monitoring.getStory.queryOptions({ storyId: storyId ?? '' }),
@@ -61,8 +63,8 @@ export function StoryMonitoringDialog({
 			layout={layout}
 			open={open}
 			onOpenChange={onOpenChange}
-			title={storyTitle ?? 'Monitoring'}
-			eyebrow={storyTitle && 'Monitoring'}
+			title={storyTitle ?? t('Monitoring')}
+			eyebrow={storyTitle && t('Monitoring')}
 			description={monitoring.data && <ScheduleSummary monitoring={monitoring.data} />}
 			headerActions={headerActions}
 			tabs={
@@ -71,9 +73,12 @@ export function StoryMonitoringDialog({
 					activeTab={tab}
 					onTabChange={setTab}
 					tabs={[
-						{ id: 'refreshes', label: <TabLabel label='Refreshes' hasNews={!!unseen?.refreshes} /> },
-						{ id: 'deliveries', label: <TabLabel label='Deliveries' hasNews={!!unseen?.deliveries} /> },
-						{ id: 'audience', label: 'Audience' },
+						{ id: 'refreshes', label: <TabLabel label={t('Refreshes')} hasNews={!!unseen?.refreshes} /> },
+						{
+							id: 'deliveries',
+							label: <TabLabel label={t('Deliveries')} hasNews={!!unseen?.deliveries} />,
+						},
+						{ id: 'audience', label: t('Audience') },
 					]}
 				/>
 			}
@@ -100,13 +105,14 @@ export function StoryMonitoringDialog({
 
 /** The Monitoring entry of a story's menu, with a dot while a failure waits to be seen. */
 export function StoryMonitoringMenuItem({ storyId, onSelect }: { storyId?: string | null; onSelect: () => void }) {
+	const { t } = useLocale();
 	const unseen = useStoryMonitoringUnseen(storyId);
 	return (
 		<DropdownMenuItem onSelect={onSelect}>
 			<Gauge strokeWidth={2.25} />
-			<span>Monitoring</span>
+			<span>{t('Monitoring')}</span>
 			{(unseen?.refreshes || unseen?.deliveries) && (
-				<span aria-label='New failures' className='ml-auto size-1.5 rounded-full bg-destructive' />
+				<span aria-label={t('New failures')} className='ml-auto size-1.5 rounded-full bg-destructive' />
 			)}
 		</DropdownMenuItem>
 	);
@@ -139,26 +145,31 @@ function useMarkStoryMonitoringSeen(storyId: string | null | undefined) {
 }
 
 function ScheduleSummary({ monitoring }: { monitoring: StoryMonitoring }) {
+	const { t } = useLocale();
 	const { refresh, delivery } = monitoring;
 	return (
 		<>
 			<span className='flex items-center gap-1'>
 				<RefreshCw className='size-3' />
 				{[
-					refresh.lastAt ? `refreshed ${formatAgo(refresh.lastAt)}` : 'never refreshed',
+					refresh.lastAt
+						? t('refreshed {0}').replace('{0}', formatAgo(refresh.lastAt))
+						: t('never refreshed'),
 					refresh.nextAt
-						? `next ${formatDateTime(refresh.nextAt)}`
+						? t('next {0}').replace('{0}', formatDateTime(refresh.nextAt))
 						: monitoring.isLive
-							? 'manual only'
-							: 'not live',
+							? t('manual only')
+							: t('not live'),
 				].join(' · ')}
 			</span>
 			{delivery?.enabled && (
 				<span className='flex items-center gap-1'>
 					<Send className='size-3' />
 					{[
-						delivery.lastAt ? `delivered ${formatAgo(delivery.lastAt)}` : 'never delivered',
-						delivery.nextAt && `next ${formatDateTime(delivery.nextAt)}`,
+						delivery.lastAt
+							? t('delivered {0}').replace('{0}', formatAgo(delivery.lastAt))
+							: t('never delivered'),
+						delivery.nextAt && t('next {0}').replace('{0}', formatDateTime(delivery.nextAt)),
 					]
 						.filter(Boolean)
 						.join(' · ')}
@@ -170,12 +181,13 @@ function ScheduleSummary({ monitoring }: { monitoring: StoryMonitoring }) {
 
 /** A dot instead of a count: something failed there since the editor last looked. */
 function TabLabel({ label, hasNews }: { label: string; hasNews: boolean }) {
+	const { t } = useLocale();
 	return (
 		<span className='relative'>
 			{label}
 			{hasNews && (
 				<span
-					aria-label='New failures'
+					aria-label={t('New failures')}
 					className='absolute -top-0.5 -right-2.5 size-1.5 rounded-full bg-destructive'
 				/>
 			)}
@@ -184,14 +196,15 @@ function TabLabel({ label, hasNews }: { label: string; hasNews: boolean }) {
 }
 
 function PanelPlaceholder({ isLoading, isError }: { isLoading: boolean; isError: boolean }) {
+	const { t } = useLocale();
 	return (
 		<div className='flex h-60 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground'>
 			{isError ? (
-				'Could not load the monitoring.'
+				t('Could not load the monitoring.')
 			) : isLoading ? (
 				<Loader2 className='size-5 animate-spin' />
 			) : (
-				'Save the story to monitor it.'
+				t('Save the story to monitor it.')
 			)}
 		</div>
 	);

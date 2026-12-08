@@ -15,6 +15,7 @@ import { useToggleStoryCertification } from '@/hooks/use-toggle-story-certificat
 import { invalidateStoryArchiveCaches } from '@/lib/stories-cache';
 import { cn } from '@/lib/utils';
 import { trpc } from '@/main';
+import { useLocale } from '@/contexts/locale.provider';
 
 interface ShareButtonProps {
 	isShared: boolean;
@@ -23,6 +24,7 @@ interface ShareButtonProps {
 }
 
 export function ShareButton({ isShared, onShare, disabled = false }: ShareButtonProps) {
+	const { t } = useLocale();
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
@@ -32,30 +34,32 @@ export function ShareButton({ isShared, onShare, disabled = false }: ShareButton
 					className='hover:rounded-full'
 					onClick={onShare}
 					disabled={disabled}
-					aria-label='Share'
+					aria-label={t('Share')}
 				>
 					<Upload className={cn('size-3.5', isShared && 'text-primary')} strokeWidth={2.25} />
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>Share</TooltipContent>
+			<TooltipContent>{t('Share')}</TooltipContent>
 		</Tooltip>
 	);
 }
 
 /** Copies the viewed version when given, the latest one otherwise. */
 export function StoryDuplicateMenuItem({ storyId, versionNumber }: { storyId: string; versionNumber?: number }) {
+	const { t } = useLocale();
 	const { data: resolvedStory } = useQuery(trpc.story.resolve.queryOptions({ storyId }));
 	const { duplicate, isPending } = useDuplicateStory(resolvedStory?.projectId);
 
 	return (
 		<DropdownMenuItem onSelect={() => duplicate(storyId, versionNumber)} disabled={!resolvedStory || isPending}>
 			<CopyPlus strokeWidth={2.25} />
-			<span>Duplicate</span>
+			<span>{t('Duplicate')}</span>
 		</DropdownMenuItem>
 	);
 }
 
 export function StoryArchiveMenuItem({ storyId }: { storyId: string }) {
+	const { t } = useLocale();
 	const { canToggle, isArchived, isPending, toggle } = useStoryArchiveToggle(storyId);
 
 	if (!canToggle) {
@@ -65,23 +69,25 @@ export function StoryArchiveMenuItem({ storyId }: { storyId: string }) {
 	return (
 		<DropdownMenuItem onSelect={toggle} disabled={isPending}>
 			{isArchived ? <ArchiveRestore strokeWidth={2.25} /> : <Archive strokeWidth={2.25} />}
-			<span>{isArchived ? 'Unarchive' : 'Archive'}</span>
+			<span>{t(isArchived ? 'Unarchive' : 'Archive')}</span>
 		</DropdownMenuItem>
 	);
 }
 
 export function StoryFavoriteMenuItem({ storyId }: { storyId: string }) {
+	const { t } = useLocale();
 	const { isFavorited, toggle, isPending } = useStoryFavorite(storyId);
 
 	return (
 		<DropdownMenuItem onSelect={toggle} disabled={isPending}>
 			<Star className={cn(isFavorited && 'fill-foreground')} strokeWidth={2.25} />
-			<span>{isFavorited ? 'Remove from favorites' : 'Add to favorites'}</span>
+			<span>{t(isFavorited ? 'Remove from favorites' : 'Add to favorites')}</span>
 		</DropdownMenuItem>
 	);
 }
 
 export function StoryCertifyMenuItem({ storyId }: { storyId: string }) {
+	const { t } = useLocale();
 	const { isAdmin } = usePermissions();
 	const certification = useQuery({
 		...trpc.story.getCertification.queryOptions({ storyId }),
@@ -101,15 +107,16 @@ export function StoryCertifyMenuItem({ storyId }: { storyId: string }) {
 		<DropdownMenuItem
 			onSelect={() => toggle(storyId)}
 			disabled={isPending}
-			title={isCertified && certifiedByName ? `Certified by ${certifiedByName}` : undefined}
+			title={isCertified && certifiedByName ? t('Certified by {0}').replace('{0}', certifiedByName) : undefined}
 		>
 			<ShieldCheck className={cn(isCertified && 'fill-foreground/20')} strokeWidth={2.25} />
-			<span>{isCertified ? 'Remove certification' : 'Certify'}</span>
+			<span>{t(isCertified ? 'Remove certification' : 'Certify')}</span>
 		</DropdownMenuItem>
 	);
 }
 
 export function StoryFavoritedButton({ storyId }: { storyId: string }) {
+	const { t } = useLocale();
 	const { isFavorited, toggle, isPending } = useStoryFavorite(storyId);
 
 	if (!isFavorited) {
@@ -125,17 +132,18 @@ export function StoryFavoritedButton({ storyId }: { storyId: string }) {
 					className='hover:rounded-full'
 					onClick={toggle}
 					disabled={isPending}
-					aria-label='Remove from favorites'
+					aria-label={t('Remove from favorites')}
 				>
 					<Star className='size-3.5 fill-foreground' strokeWidth={2.25} />
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>Remove from favorites</TooltipContent>
+			<TooltipContent>{t('Remove from favorites')}</TooltipContent>
 		</Tooltip>
 	);
 }
 
 export function StoryFeedbackButtons({ storyId }: { storyId: string }) {
+	const { t } = useLocale();
 	const [dialogVote, setDialogVote] = useState<FeedbackVote>('down');
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const { data: feedback } = useQuery(trpc.feedback.getStoryFeedback.queryOptions({ storyId }));
@@ -162,7 +170,7 @@ export function StoryFeedbackButtons({ storyId }: { storyId: string }) {
 			<div className='flex items-center'>
 				<StoryFeedbackButton
 					Icon={ThumbsUp}
-					label='Good story'
+					label={t('Good story')}
 					isActive={feedback?.vote === 'up'}
 					activeClassName='text-primary'
 					disabled={submitFeedback.isPending}
@@ -170,7 +178,7 @@ export function StoryFeedbackButtons({ storyId }: { storyId: string }) {
 				/>
 				<StoryFeedbackButton
 					Icon={ThumbsDown}
-					label='Bad story'
+					label={t('Bad story')}
 					isActive={feedback?.vote === 'down'}
 					activeClassName='text-destructive'
 					disabled={submitFeedback.isPending}

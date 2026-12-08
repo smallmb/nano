@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { startColumnDrag } from '@/hooks/use-column-drag';
 import { profileColumn } from '@/lib/chart-selection-summary';
 import { cn } from '@/lib/utils';
+import { formatLocaleText, useLocale } from '@/contexts/locale.provider';
 
 const X_AXIS_USAGE_COLOR = 'var(--muted-foreground)';
 
@@ -61,6 +62,7 @@ export function ChartEditorDataPanel({
 	querySource,
 	className,
 }: ChartEditorDataPanelProps) {
+	const { t } = useLocale();
 	const [search, setSearch] = useState('');
 	const profiles = useMemo(() => columns.map((column) => profileColumn(data, column)), [columns, data]);
 	const usageByColumn = useMemo(() => buildColumnUsage(summary), [summary]);
@@ -77,10 +79,10 @@ export function ChartEditorDataPanel({
 						className='w-full rounded-full text-xs'
 						onClick={onEditQuery}
 						disabled={isEditingQuery}
-						title={querySource?.warning}
+						title={querySource?.warning ? t(querySource.warning) : undefined}
 					>
 						<QuerySourceIcon querySource={querySource} className='size-3.5' />
-						{editQueryLabel(querySource, isEditingQuery)}
+						{t(editQueryLabel(querySource, isEditingQuery))}
 						{querySource?.warning && (
 							<AlertTriangle className='size-3.5 text-amber-600 dark:text-amber-400' aria-hidden />
 						)}
@@ -89,16 +91,18 @@ export function ChartEditorDataPanel({
 			)}
 			<div className='flex shrink-0 flex-col gap-2 px-4 pt-4 pb-2'>
 				<div className='flex items-center gap-2'>
-					<h3 className='text-sm font-semibold text-foreground'>Data</h3>
-					<span className='ml-auto text-xs text-muted-foreground'>{formatCount(data.length, 'row')}</span>
+					<h3 className='text-sm font-semibold text-foreground'>{t('Data')}</h3>
+					<span className='ml-auto text-xs text-muted-foreground'>
+						{formatLocaleText(t, data.length === 1 ? '{0} row' : '{0} rows', [data.length])}
+					</span>
 					<Button
 						type='button'
 						variant='ghost-muted'
 						size='icon-xs'
 						className='-mr-1.5'
 						onClick={onCollapse}
-						aria-label='Collapse data panel'
-						title='Collapse data panel'
+						aria-label={t('Collapse data panel')}
+						title={t('Collapse data panel')}
 					>
 						<PanelLeftClose className='size-3.5' />
 					</Button>
@@ -108,8 +112,8 @@ export function ChartEditorDataPanel({
 					<Input
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
-						placeholder='Search columns'
-						aria-label='Search columns'
+						placeholder={t('Search columns')}
+						aria-label={t('Search columns')}
 						className='h-8 bg-panel pl-8 text-sm'
 					/>
 				</div>
@@ -123,7 +127,7 @@ export function ChartEditorDataPanel({
 					/>
 				))}
 				{visibleProfiles.length === 0 && (
-					<li className='px-2 py-1.5 text-xs text-muted-foreground'>No matching columns.</li>
+					<li className='px-2 py-1.5 text-xs text-muted-foreground'>{t('No matching columns.')}</li>
 				)}
 			</ul>
 		</aside>
@@ -144,7 +148,8 @@ export function ChartEditorDataRail({
 	isEditingQuery = false,
 	querySource,
 }: ChartEditorDataRailProps) {
-	const editLabel = editQueryLabel(querySource, false);
+	const { t } = useLocale();
+	const editLabel = t(editQueryLabel(querySource, false));
 	return (
 		<div className='flex h-full flex-col items-center gap-1 py-3'>
 			<Button
@@ -152,8 +157,8 @@ export function ChartEditorDataRail({
 				variant='ghost-muted'
 				size='icon-sm'
 				onClick={onExpand}
-				aria-label='Expand data panel'
-				title='Expand data panel'
+				aria-label={t('Expand data panel')}
+				title={t('Expand data panel')}
 			>
 				<PanelLeftOpen className='size-4' />
 			</Button>
@@ -166,7 +171,7 @@ export function ChartEditorDataRail({
 					onClick={onEditQuery}
 					disabled={isEditingQuery}
 					aria-label={editLabel}
-					title={querySource?.warning ?? editLabel}
+					title={querySource?.warning ? t(querySource.warning) : editLabel}
 				>
 					<QuerySourceIcon querySource={querySource} className='size-4' />
 					{querySource?.warning && (
@@ -191,13 +196,14 @@ function editQueryLabel(querySource: ChartEditorQuerySource | undefined, isEditi
 }
 
 function ColumnRow({ profile, usageColors }: { profile: ColumnProfile; usageColors?: string[] }) {
+	const { t } = useLocale();
 	const Icon = KIND_ICONS[profile.kind];
 	return (
 		<li
 			draggable
 			onDragStart={(event) => startColumnDrag(event, profile.column, profile.kind)}
 			className='flex h-7 cursor-grab items-center gap-2 rounded-md px-2 text-xs text-foreground hover:bg-accent/60 active:cursor-grabbing'
-			title={`${profile.column} · ${profile.kind} · drag onto a chart field`}
+			title={formatLocaleText(t, '{0} · {1} · drag onto a chart field', [profile.column, t(profile.kind)])}
 		>
 			<Icon className='size-3.5 shrink-0 text-muted-foreground' />
 			<span className='min-w-0 flex-1 truncate font-mono'>{profile.column}</span>
@@ -236,8 +242,4 @@ function filterProfiles(profiles: ColumnProfile[], search: string): ColumnProfil
 		return profiles;
 	}
 	return profiles.filter((profile) => profile.column.toLowerCase().includes(needle));
-}
-
-function formatCount(count: number, noun: string): string {
-	return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }

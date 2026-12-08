@@ -16,6 +16,7 @@ import { useShareAudience } from '@/hooks/use-share-dialog';
 import { useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { trpc } from '@/main';
+import { useLocale } from '@/contexts/locale.provider';
 
 export interface StoryDeliveryHandle {
 	save: () => Promise<void>;
@@ -52,6 +53,7 @@ const SCHEDULE_OPTIONS: { value: string; label: string }[] = [
 
 export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliverySectionProps>(
 	function StoryDeliverySection({ story, open, refreshCron, onStatusChange }, ref) {
+		const { t } = useLocale();
 		const { data: session } = useSession();
 		const currentUserId = session?.user?.id ?? null;
 		const slackConfigQuery = useQuery({
@@ -297,9 +299,9 @@ export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliver
 							<Send className='size-4' />
 						</div>
 						<div className='flex flex-col gap-1'>
-							<p className='text-sm font-semibold'>Scheduled delivery</p>
+							<p className='text-sm font-semibold'>{t('Scheduled delivery')}</p>
 							<p className='text-xs text-muted-foreground'>
-								Automatically send the latest version of this story.
+								{t('Automatically send the latest version of this story.')}
 							</p>
 						</div>
 					</div>
@@ -311,13 +313,13 @@ export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliver
 						<div className='flex flex-col gap-3'>
 							<TimingOption
 								active={timing === 'after-refresh'}
-								label='Whenever the story refreshes'
+								label={t('Whenever the story refreshes')}
 								onClick={() => setTiming('after-refresh')}
 							/>
 							<div className='flex flex-col gap-2'>
 								<TimingOption
 									active={timing === 'custom-schedule'}
-									label='On a schedule'
+									label={t('On a schedule')}
 									onClick={() => setTiming('custom-schedule')}
 								/>
 								{timing === 'custom-schedule' && (
@@ -346,27 +348,31 @@ export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliver
 						</div>
 
 						<div className='flex flex-row gap-4 items-center'>
-							<label className='text-sm font-semibold'>Channels</label>
+							<label className='text-sm font-semibold'>{t('Channels')}</label>
 							<div className='flex gap-2 flex-1'>
 								<ChannelCard
 									icon={<Mail className='size-4' />}
-									label='Email'
+									label={t('Email')}
 									active={emailEnabled}
 									onClick={() => setEmailEnabled((v) => !v)}
 								/>
 								{isSlackConfigured ? (
 									<ChannelCard
 										icon={<SlackIcon className='size-4' />}
-										label='Slack'
+										label={t('Slack')}
 										active={slackEnabled}
 										onClick={() => setSlackEnabled((v) => !v)}
 									/>
 								) : (
-									<SimpleTooltip content='Connect Slack in your project settings to deliver stories to Slack.'>
+									<SimpleTooltip
+										content={t(
+											'Connect Slack in your project settings to deliver stories to Slack.',
+										)}
+									>
 										<span className='flex-1 cursor-not-allowed'>
 											<ChannelCard
 												icon={<SlackIcon className='size-4' />}
-												label='Slack'
+												label={t('Slack')}
 												active={false}
 												disabled
 												onClick={() => {}}
@@ -381,14 +387,18 @@ export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliver
 						{!isShared && (
 							<div className='rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>
 								{audience.canShareToProject
-									? "This story isn't shared yet. Scheduling delivery will share it with your project so recipients can open it."
-									: "This story isn't shared yet. Scheduling delivery will share it with the selected recipients so they can open it."}
+									? t(
+											"This story isn't shared yet. Scheduling delivery will share it with your project so recipients can open it.",
+										)
+									: t(
+											"This story isn't shared yet. Scheduling delivery will share it with the selected recipients so they can open it.",
+										)}
 							</div>
 						)}
 
 						<div className='flex flex-col gap-2'>
 							<div className='flex flex-row items-center gap-4'>
-								<label className='text-sm font-semibold'>Recipients</label>
+								<label className='text-sm font-semibold'>{t('Recipients')}</label>
 								<Select
 									value={recipientMode}
 									onValueChange={(value) => setRecipientMode(value as RecipientMode)}
@@ -399,10 +409,10 @@ export const StoryDeliverySection = forwardRef<StoryDeliveryHandle, StoryDeliver
 									<SelectContent className='bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 										{canDeliverToAll && (
 											<SelectItem value='all'>
-												{isShared ? 'Everyone with access' : 'All project members'}
+												{t(isShared ? 'Everyone with access' : 'All project members')}
 											</SelectItem>
 										)}
-										<SelectItem value='specific'>Specific members & groups</SelectItem>
+										<SelectItem value='specific'>{t('Specific members & groups')}</SelectItem>
 									</SelectContent>
 								</Select>
 							</div>
@@ -534,6 +544,7 @@ function DeliverySchedulePicker({
 	onNlInputChange: (value: string) => void;
 	onNlConvert: () => void;
 }) {
+	const { t } = useLocale();
 	const hasUnsavedDescriptionChanges = nlInput.trim() !== savedNlInput.trim();
 
 	return (
@@ -545,7 +556,7 @@ function DeliverySchedulePicker({
 				<SelectContent className='bg-panel [&_svg]:text-foreground! [&_svg]:opacity-100!'>
 					{SCHEDULE_OPTIONS.map((option) => (
 						<SelectItem key={option.value} value={option.value}>
-							{option.label}
+							{t(option.label)}
 						</SelectItem>
 					))}
 				</SelectContent>
@@ -554,12 +565,14 @@ function DeliverySchedulePicker({
 			{preset === CUSTOM_PRESET && (
 				<div className='flex flex-col gap-3'>
 					<div className='flex flex-col gap-1.5'>
-						<label className='text-sm font-medium text-muted-foreground'>Describe in plain English</label>
+						<label className='text-sm font-medium text-muted-foreground'>
+							{t('Describe in plain English')}
+						</label>
 						<div className='flex gap-2'>
 							<Input
 								value={nlInput}
 								onChange={(e) => onNlInputChange(e.target.value)}
-								placeholder='e.g. every weekday at 9am'
+								placeholder={t('e.g. every weekday at 9am')}
 								className='h-8 text-sm flex-1 bg-panel'
 								onKeyDown={(e) => {
 									if (e.key === 'Enter') {
@@ -579,25 +592,27 @@ function DeliverySchedulePicker({
 								) : (
 									<Wand2 className='size-3' />
 								)}
-								<span>Convert</span>
+								<span>{t('Convert')}</span>
 							</Button>
 						</div>
 						{nlConvertError && (
 							<p className='text-[11px] text-destructive'>
-								Could not convert to cron expression. Try a different description.
+								{t('Could not convert to cron expression. Try a different description.')}
 							</p>
 						)}
 						{!nlConvertError && (
 							<p className='text-[11px] text-muted-foreground'>
 								{hasUnsavedDescriptionChanges
-									? 'Click Convert to update the cron expression.'
-									: 'This description is saved with the schedule.'}
+									? t('Click Convert to update the cron expression.')
+									: t('This description is saved with the schedule.')}
 							</p>
 						)}
 					</div>
 
 					<div className='flex flex-col gap-1.5'>
-						<label className='text-sm font-medium text-muted-foreground'>Or enter a cron expression</label>
+						<label className='text-sm font-medium text-muted-foreground'>
+							{t('Or enter a cron expression')}
+						</label>
 						<Input
 							value={customCron}
 							onChange={(e) => onCustomCronChange(e.target.value)}
@@ -605,7 +620,7 @@ function DeliverySchedulePicker({
 							className='h-8 text-sm font-mono bg-panel'
 						/>
 						<p className='text-[11px] text-muted-foreground'>
-							Format: minute hour day-of-month month day-of-week
+							{t('Format: minute hour day-of-month month day-of-week')}
 						</p>
 					</div>
 				</div>

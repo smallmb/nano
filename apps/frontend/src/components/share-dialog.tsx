@@ -594,6 +594,7 @@ export function MemberPicker({
 	onToggleGroup?: (groupId: string) => void;
 	emptyMessage?: string;
 }) {
+	const { locale, t } = useLocale();
 	const showGroups = onToggleGroup !== undefined && groups.length > 0;
 	const hasResults = members.length > 0 || showGroups;
 	const selectedCount = selectedUserIds.size + selectedGroupIds.size;
@@ -603,7 +604,7 @@ export function MemberPicker({
 			<SearchIcon className='absolute translate-x-2 translate-y-2 size-4' />
 			<Input
 				type='search'
-				placeholder={onToggleGroup ? 'Search members or groups...' : 'Search members...'}
+				placeholder={t(onToggleGroup ? 'Search members or groups...' : 'Search members...')}
 				value={search}
 				onChange={(e) => onSearchChange(e.target.value)}
 				className='h-8 text-sm bg-panel pl-8'
@@ -615,13 +616,13 @@ export function MemberPicker({
 					</div>
 				) : !hasResults ? (
 					<div className='py-6 text-center text-sm text-muted-foreground'>
-						{search ? 'No members found' : emptyMessage}
+						{search ? t('No members found') : t(emptyMessage)}
 					</div>
 				) : (
 					<>
 						{showGroups && (
 							<>
-								<PickerSectionLabel>Groups</PickerSectionLabel>
+								<PickerSectionLabel>{t('Groups')}</PickerSectionLabel>
 								{groups.map((group) => (
 									<GroupRow
 										key={group.id}
@@ -631,7 +632,7 @@ export function MemberPicker({
 										onClick={() => onToggleGroup(group.id)}
 									/>
 								))}
-								{members.length > 0 && <PickerSectionLabel>People</PickerSectionLabel>}
+								{members.length > 0 && <PickerSectionLabel>{t('People')}</PickerSectionLabel>}
 							</>
 						)}
 						{members.map((member) => (
@@ -648,7 +649,8 @@ export function MemberPicker({
 			</div>
 			{selectedCount > 0 && (
 				<p className='text-xs text-muted-foreground'>
-					{formatRecipientCount(selectedUserIds.size, selectedGroupIds.size)} selected
+					{formatRecipientCount(selectedUserIds.size, selectedGroupIds.size, locale === 'zh-CN')}{' '}
+					{t('selected')}
 				</p>
 			)}
 		</div>
@@ -688,6 +690,7 @@ export function GroupRow({
 	selected: boolean;
 	onClick: () => void;
 }) {
+	const { locale } = useLocale();
 	return (
 		<PickerRow selected={selected} onClick={onClick}>
 			<div className='flex size-6 shrink-0 items-center justify-center rounded-full bg-muted'>
@@ -696,7 +699,9 @@ export function GroupRow({
 			<div className='min-w-0 flex-1'>
 				<div className='text-sm font-medium truncate'>{name}</div>
 				<div className='text-xs text-muted-foreground truncate'>
-					{memberCount} {memberCount === 1 ? 'member' : 'members'}
+					{locale === 'zh-CN'
+						? `${memberCount} 位成员`
+						: `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`}
 				</div>
 			</div>
 		</PickerRow>
@@ -739,7 +744,12 @@ function PickerSectionLabel({ children }: { children: React.ReactNode }) {
 	return <div className='px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground'>{children}</div>;
 }
 
-function formatRecipientCount(peopleCount: number, groupCount: number): string {
+function formatRecipientCount(peopleCount: number, groupCount: number, isChinese: boolean): string {
+	if (isChinese) {
+		const people = `${peopleCount} 人`;
+		const groups = `${groupCount} 个群组`;
+		return groupCount === 0 ? people : peopleCount === 0 ? groups : `${people}，${groups}`;
+	}
 	const people = `${peopleCount} ${peopleCount === 1 ? 'person' : 'people'}`;
 	if (groupCount === 0) {
 		return people;

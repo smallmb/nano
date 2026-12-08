@@ -3,6 +3,8 @@ import { RotateCw } from 'lucide-react';
 
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { getTimeAgo } from '@/lib/time-ago';
+import type { TimeAgo } from '@/lib/time-ago';
+import { useLocale } from '@/contexts/locale.provider';
 
 const MAX_COLLAPSED_CHATS = 5;
 
@@ -23,6 +25,7 @@ export function ChatListSection({
 	unavailableReason?: string;
 	onOpen: (chatId: string) => void;
 }) {
+	const { locale, t } = useLocale();
 	const [isExpanded, setIsExpanded] = useState(false);
 
 	if (!query?.isError && !unavailableReason && chats.length === 0) {
@@ -47,7 +50,7 @@ export function ChatListSection({
 					}}
 				>
 					<RotateCw strokeWidth={2.25} />
-					<span>Couldn't load, retry</span>
+					<span>{t("Couldn't load, retry")}</span>
 				</DropdownMenuItem>
 			)}
 			{unavailableReason && (
@@ -59,7 +62,7 @@ export function ChatListSection({
 				<DropdownMenuItem key={chat.chatId} onSelect={() => onOpen(chat.chatId)} className='gap-3 pr-2'>
 					<span className='min-w-0 flex-1 truncate font-normal'>{chat.title}</span>
 					<span className='shrink-0 font-normal text-muted-foreground tabular-nums'>
-						{getTimeAgo(new Date(chat.updatedAt).getTime()).humanReadable}
+						{formatChatTimeAgo(new Date(chat.updatedAt).getTime(), locale, t)}
 					</span>
 				</DropdownMenuItem>
 			))}
@@ -71,9 +74,29 @@ export function ChatListSection({
 					}}
 					className='w-fit py-1 pr-2 font-normal text-muted-foreground transition-colors focus:bg-transparent focus:text-foreground'
 				>
-					{isExpanded ? 'Show less' : 'Show more'}
+					{t(isExpanded ? 'Show less' : 'Show more')}
 				</DropdownMenuItem>
 			)}
 		</>
 	);
+}
+
+function formatChatTimeAgo(timestamp: number, locale: string, t: (text: string) => string): string {
+	const age = getTimeAgo(timestamp);
+	if (locale !== 'zh-CN') {
+		return age.humanReadable;
+	}
+	if (age.unit === 'second') {
+		return t('Just now');
+	}
+	const chineseUnits: Record<TimeAgo['unit'], string> = {
+		second: '秒',
+		minute: '分钟',
+		hour: '小时',
+		day: '天',
+		week: '周',
+		month: '个月',
+		year: '年',
+	};
+	return `${age.value}${chineseUnits[age.unit]}前`;
 }

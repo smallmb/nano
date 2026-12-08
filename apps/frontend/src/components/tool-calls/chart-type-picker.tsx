@@ -17,6 +17,7 @@ import ChartStackedAreaIcon from '@/components/icons/chart-stacked-area.svg';
 
 import { SimpleTooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/contexts/locale.provider';
 
 interface ChartTypeOption {
 	value: ChartType;
@@ -46,20 +47,21 @@ interface ChartTypePickerProps {
 }
 
 export function ChartTypePicker({ value, onValueChange, className }: ChartTypePickerProps) {
+	const { t } = useLocale();
 	return (
 		<div
 			role='group'
-			aria-label='Chart type'
+			aria-label={t('Chart type')}
 			className={cn('grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5', className)}
 		>
 			{CHART_TYPE_OPTIONS.map(({ value: option, label, icon: Icon }) => {
 				const isSelected = value === option;
 				return (
-					<SimpleTooltip key={option} content={label}>
+					<SimpleTooltip key={option} content={t(label)}>
 						<button
 							type='button'
 							aria-pressed={isSelected}
-							aria-label={label}
+							aria-label={t(label)}
 							onClick={() => onValueChange(option)}
 							className={cn(
 								'flex aspect-square cursor-pointer items-center justify-center rounded-lg border bg-panel text-muted-foreground transition-colors',
