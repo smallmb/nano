@@ -334,6 +334,7 @@ function StorySubHeader({
 	viewModeControls?: ViewModeControls;
 	versionControls?: VersionControls;
 }) {
+	const { locale, t } = useLocale();
 	const classicControls =
 		viewModeControls && !isCustomStoryViewModeControls(viewModeControls) ? viewModeControls : undefined;
 	const customUnsaved =
@@ -354,7 +355,7 @@ function StorySubHeader({
 					<SaveErrorAlert message={saveError} />
 				) : (
 					<span className='text-xs text-muted-foreground'>
-						{unsavedStoryBannerLabel(viewMode, isCodeValid)}
+						{t(unsavedStoryBannerLabel(viewMode, isCodeValid))}
 					</span>
 				)}
 				<div className='flex items-center gap-2'>
@@ -364,7 +365,7 @@ function StorySubHeader({
 						onClick={onCancel ?? (() => onViewModeChange('preview'))}
 						disabled={isSaving}
 					>
-						Cancel
+						{t('Cancel')}
 					</Button>
 					<Button
 						variant='primary-gradient'
@@ -375,7 +376,7 @@ function StorySubHeader({
 						className='gap-1.5'
 					>
 						<Save className='size-3' strokeWidth={2.25} />
-						<span>Save</span>
+						<span>{t('Save')}</span>
 						<kbd className='text-[10px] opacity-60 font-sans'>⌘S</kbd>
 					</Button>
 				</div>
@@ -391,7 +392,7 @@ function StorySubHeader({
 					<SaveErrorAlert message={restoreError} />
 				) : (
 					<span className='text-xs text-muted-foreground'>
-						{describeViewedVersion(versionControls.versionDate, versionControls.currentVersion)}
+						{t(describeViewedVersion(versionControls.versionDate, versionControls.currentVersion, locale))}
 					</span>
 				)}
 				{versionControls.onRestore && (
@@ -403,7 +404,7 @@ function StorySubHeader({
 						className='gap-1.5 rounded-full'
 					>
 						<RotateCcw className='size-3' strokeWidth={2.25} />
-						<span>Restore</span>
+						<span>{t('Restore')}</span>
 					</Button>
 				)}
 			</div>
@@ -424,10 +425,11 @@ function unsavedStoryBannerLabel(viewMode: string, isCodeValid: boolean) {
 }
 
 function SaveErrorAlert({ message }: { message: string }) {
+	const { t } = useLocale();
 	return (
 		<span role='alert' className='flex items-center gap-1.5 text-xs text-destructive'>
 			<CircleAlert className='size-3.5 shrink-0' />
-			{message}
+			{t(message)}
 		</span>
 	);
 }

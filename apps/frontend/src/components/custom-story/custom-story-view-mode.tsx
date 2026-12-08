@@ -6,6 +6,7 @@ import type { IconSegmentedToggleOption } from '@/components/ui/icon-segmented-t
 import { Button } from '@/components/ui/button';
 import { IconSegmentedToggle } from '@/components/ui/icon-segmented-toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { formatLocaleText, useLocale } from '@/contexts/locale.provider';
 import { cn } from '@/lib/utils';
 
 export type CustomStoryViewMode = 'app' | 'files';
@@ -29,7 +30,7 @@ export interface CustomStoryViewModeControls {
 export interface CustomStoryElementSelection {
 	isSelecting: boolean;
 	onSelectingChange: (isSelecting: boolean) => void;
-	/** Keeps the button in the header, so the icons beside it do not move when selecting is unavailable. */
+	/** 选择功能不可用时仍保留标题栏按钮，避免相邻图标位置变化。 */
 	disabled?: boolean;
 }
 
@@ -47,19 +48,19 @@ export function CustomStoryViewModeToggle({ viewMode, onViewModeChange }: Custom
 }
 
 export function CustomStoryUnsavedFilesBar({ unsavedFiles }: { unsavedFiles: CustomStoryUnsavedFiles }) {
+	const { t } = useLocale();
 	const { count, onSave, onDiscard, isSaving = false, canSave = true, saveError } = unsavedFiles;
+	const unsavedCountLabel = count === 1 ? t('1 unsaved file') : formatLocaleText(t, '{0} unsaved files', [count]);
 	return (
 		<div className='flex items-center justify-between gap-3 border-b bg-muted/40 px-4 py-2 md:px-6'>
 			{saveError ? (
-				<span className='text-xs text-destructive'>{saveError}</span>
+				<span className='text-xs text-destructive'>{t(saveError)}</span>
 			) : (
-				<span className='text-xs text-muted-foreground'>
-					{count} unsaved {count === 1 ? 'file' : 'files'}
-				</span>
+				<span className='text-xs text-muted-foreground'>{unsavedCountLabel}</span>
 			)}
 			<div className='flex items-center gap-2'>
 				<Button variant='outline' size='sm' onClick={onDiscard} disabled={isSaving}>
-					Discard
+					{t('Discard')}
 				</Button>
 				<Button
 					variant='primary-gradient'
@@ -70,14 +71,14 @@ export function CustomStoryUnsavedFilesBar({ unsavedFiles }: { unsavedFiles: Cus
 					className='gap-1.5'
 				>
 					<Save className='size-3' strokeWidth={2.25} />
-					<span>Save & publish</span>
+					<span>{t('Save & publish')}</span>
 				</Button>
 			</div>
 		</div>
 	);
 }
 
-/** Only on the app view, and only when the story's host takes questions about its elements. */
+/** 仅在应用视图且故事支持针对页面元素提问时显示。 */
 export function CustomStoryElementSelectionToggle({ viewMode, elementSelection }: CustomStoryViewModeControls) {
 	if (!elementSelection || viewMode !== 'app') {
 		return null;
@@ -90,7 +91,8 @@ export function ElementSelectionToggle({
 	onSelectingChange,
 	disabled = false,
 }: CustomStoryElementSelection) {
-	const label = isSelecting ? 'Stop selecting elements' : 'Select an element to ask about';
+	const { t } = useLocale();
+	const label = t(isSelecting ? 'Stop selecting elements' : 'Select an element to ask about');
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>

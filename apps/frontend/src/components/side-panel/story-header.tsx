@@ -167,7 +167,7 @@ export const StoryHeader = memo(function StoryHeader({
 	onDownload,
 	...viewModeControls
 }: StoryHeaderProps) {
-	const { t } = useLocale();
+	const { locale, t } = useLocale();
 	const { viewMode } = viewModeControls;
 	const isMobile = useIsMobile();
 	const [isFolderPickerOpen, setIsFolderPickerOpen] = useState(false);
@@ -202,7 +202,7 @@ export const StoryHeader = memo(function StoryHeader({
 						variant='ghost-muted'
 						className='hover:rounded-full'
 						size='icon-sm'
-						aria-label='Switch story'
+						aria-label={t('Switch story')}
 					>
 						<ChevronDown className='size-3.5' strokeWidth={2.25} />
 					</Button>
@@ -216,7 +216,7 @@ export const StoryHeader = memo(function StoryHeader({
 					{mentionedStories.length > 0 && (
 						<>
 							{otherStories.length > 0 && <DropdownMenuSeparator />}
-							<DropdownMenuLabel className='text-xs text-muted-foreground'>Mention</DropdownMenuLabel>
+							<DropdownMenuLabel className='text-xs text-muted-foreground'>{t('Mention')}</DropdownMenuLabel>
 							{mentionedStories.map((story) => (
 								<DropdownMenuItem key={story.storyId} onClick={() => openMentionedStory(story)}>
 									<span className='truncate'>{story.title}</span>
@@ -243,7 +243,7 @@ export const StoryHeader = memo(function StoryHeader({
 	const updatingIndicator = isStoryUpdating && (
 		<div className='flex shrink-0 items-center gap-1 text-xs text-muted-foreground' role='status'>
 			<Loader2 className='size-3 animate-spin' strokeWidth={2.25} />
-			<span>Updating…</span>
+			<span>{t('Updating...')}</span>
 		</div>
 	);
 
@@ -329,12 +329,12 @@ export const StoryHeader = memo(function StoryHeader({
 					size='icon-sm'
 					className='hover:rounded-full'
 					onClick={onOpenAnalytics}
-					aria-label='Analytics'
+					aria-label={t('Analytics')}
 				>
 					<Info className='size-3' />
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>Analytics</TooltipContent>
+			<TooltipContent>{t('Analytics')}</TooltipContent>
 		</Tooltip>
 	);
 
@@ -363,7 +363,7 @@ export const StoryHeader = memo(function StoryHeader({
 	const actionButtons = showActionsMenu && (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant='ghost' size='icon-sm' className='hover:rounded-full' aria-label='More actions'>
+				<Button variant='ghost' size='icon-sm' className='hover:rounded-full' aria-label={t('More actions')}>
 					<Ellipsis className='size-3.5' strokeWidth={2.25} />
 				</Button>
 			</DropdownMenuTrigger>
@@ -376,7 +376,7 @@ export const StoryHeader = memo(function StoryHeader({
 						<StoryMonitoringMenuItem storyId={storyId} onSelect={onOpenAnalytics} />
 						<DropdownMenuItem onSelect={onEnlarge} disabled={!storyId}>
 							<Maximize2 strokeWidth={2.25} />
-							<span>Expand</span>
+							<span>{t('Expand')}</span>
 						</DropdownMenuItem>
 					</>
 				)}
@@ -396,7 +396,7 @@ export const StoryHeader = memo(function StoryHeader({
 							size='icon-md'
 							className='hover:rounded-full'
 							onClick={onClose}
-							aria-label='Close'
+							aria-label={t('Close')}
 						>
 							<X className='size-4' strokeWidth={2.25} />
 						</Button>
@@ -423,7 +423,7 @@ export const StoryHeader = memo(function StoryHeader({
 						size='icon-sm'
 						className='mr-2 hover:rounded-full'
 						onClick={onClose}
-						aria-label='Close'
+						aria-label={t('Close')}
 					>
 						<X className='size-3.5' strokeWidth={2.25} />
 					</Button>
@@ -450,11 +450,11 @@ export const StoryHeader = memo(function StoryHeader({
 						{isEditing ? (
 							<>
 								<span className='text-xs text-muted-foreground'>
-									{unsavedStoryBannerLabel(viewMode, isCodeValid)}
+									{t(unsavedStoryBannerLabel(viewMode, isCodeValid))}
 								</span>
 								<div className='flex items-center gap-2'>
 									<Button variant='outline' size='sm' onClick={onCancel} disabled={isSaving}>
-										Cancel
+										{t('Cancel')}
 									</Button>
 									<Button
 										variant='primary-gradient'
@@ -465,7 +465,7 @@ export const StoryHeader = memo(function StoryHeader({
 										className='gap-1.5'
 									>
 										<Save className='size-3' strokeWidth={2.25} />
-										<span>Save</span>
+										<span>{t('Save')}</span>
 										<kbd className='text-[10px] opacity-60 font-sans'>⌘S</kbd>
 									</Button>
 								</div>
@@ -473,7 +473,7 @@ export const StoryHeader = memo(function StoryHeader({
 						) : (
 							<>
 								<span className='text-xs text-muted-foreground'>
-									{describeViewedVersion(versionDate, currentVersion)}
+									{t(describeViewedVersion(versionDate, currentVersion, locale))}
 								</span>
 								<Button
 									variant='outline'
@@ -483,7 +483,7 @@ export const StoryHeader = memo(function StoryHeader({
 									className='gap-1.5 rounded-full'
 								>
 									<RotateCcw className='size-3' strokeWidth={2.25} />
-									<span>Restore</span>
+									<span>{t('Restore')}</span>
 								</Button>
 							</>
 						)}
@@ -621,6 +621,7 @@ function LiveStoryHint({
 	onSetUp: () => void;
 	children: React.ReactNode;
 }) {
+	const { t } = useLocale();
 	const hint = useLiveStoryHint(storyId, isEligible);
 	const isOpen = hint.isOpen;
 
@@ -652,8 +653,8 @@ function LiveStoryHint({
 						<polyline points='0,-0.5 8,7.5 16,-0.5' className='fill-none stroke-border' />
 					</svg>
 				</PopoverArrow>
-				<p className='text-sm font-medium'>Keep this story up to date</p>
-				<p className='text-xs text-muted-foreground'>Turn on live mode to re-run its queries on a schedule.</p>
+				<p className='text-sm font-medium'>{t('Keep this story up to date')}</p>
+				<p className='text-xs text-muted-foreground'>{t('Turn on live mode to re-run its queries on a schedule.')}</p>
 				<div className='flex justify-end gap-1'>
 					<Button
 						variant='ghost'
@@ -661,10 +662,10 @@ function LiveStoryHint({
 						className='rounded-full text-muted-foreground'
 						onClick={hint.dismiss}
 					>
-						Got it
+						{t('Got it')}
 					</Button>
 					<Button variant='primary-gradient' size='sm' className='rounded-full' onClick={handleSetUp}>
-						Set up
+						{t('Set up')}
 					</Button>
 				</div>
 			</PopoverContent>

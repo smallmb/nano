@@ -16,6 +16,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useOpenStoryChat } from '@/hooks/use-open-story-chat';
+import { useLocale } from '@/contexts/locale.provider';
 import { useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
@@ -29,7 +30,7 @@ export interface StoryVersionNavProps {
 	currentVersion: number;
 	versions: StoryVersionEntry[];
 	onSelectVersion: (version: number) => void;
-	/** Opens a quick question beside the story; without it, quick questions open on their own page like other chats. */
+	/** 在故事旁边打开快速提问；未提供时，快速提问会像普通对话一样单独打开页面。 */
 	onOpenQuickQuestion?: (chatId: string) => void;
 }
 
@@ -65,6 +66,7 @@ export function StoryVersionNav({
 	onSelectVersion,
 	onOpenQuickQuestion,
 }: StoryVersionNavProps) {
+	const { locale, t } = useLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const currentVersionDate = versions[currentVersion - 1]?.createdAt;
 
@@ -79,8 +81,8 @@ export function StoryVersionNav({
 					variant='ghost-muted'
 					size='sm'
 					className={cn('text-foreground', VERSION_LABEL_CLASS_NAME)}
-					aria-label='Version history'
-					title={currentVersionDate ? formatVersionDate(currentVersionDate) : undefined}
+					aria-label={t('Version history')}
+					title={currentVersionDate ? formatVersionDate(currentVersionDate, locale) : undefined}
 				>
 					<RotateCwFadingClock className='size-3.5' strokeWidth={2.25} />
 				</Button>
@@ -93,15 +95,21 @@ export function StoryVersionNav({
 					onSelectVersion={onSelectVersion}
 					onOpenQuickQuestion={onOpenQuickQuestion}
 					onClose={() => setIsOpen(false)}
+					locale={locale}
+					t={t}
 				/>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);
 }
 
-export function describeViewedVersion(versionDate: string | Date | null | undefined, currentVersion: number): string {
+export function describeViewedVersion(
+	versionDate: string | Date | null | undefined,
+	currentVersion: number,
+	locale = 'en-US',
+): string {
 	return versionDate
-		? `Viewing the version from ${formatVersionDate(versionDate)}`
+		? `Viewing the version from ${formatVersionDate(versionDate, locale)}`
 		: `Viewing version ${currentVersion}`;
 }
 
@@ -112,13 +120,15 @@ function VersionHistory({
 	onSelectVersion,
 	onOpenQuickQuestion,
 	onClose,
-}: StoryVersionNavProps & { onClose: () => void }) {
+	locale,
+	t,
+}: StoryVersionNavProps & { onClose: () => void; locale: string; t: (text: string) => string }) {
 	const { data: session } = useSession();
 	const { openChat, isReady } = useOpenStoryChat(storyId ?? null);
 	const numberedVersions = versions.map((entry, index) => {
 		return { ...entry, version: index + 1 };
 	});
-	const days = groupByDay(numberedVersions.reverse());
+	const days = groupByDay(numberedVersions.reverse(), locale, t);
 
 	return (
 		<DropdownMenuRadioGroup
@@ -138,6 +148,8 @@ function VersionHistory({
 							entry={entry}
 							viewerId={session?.user.id}
 							canOpenChat={isReady || !storyId}
+							locale={locale}
+							t={t}
 							onOpenChat={(chatId) => {
 								onClose();
 								if (onOpenQuickQuestion && entry.change?.via === 'quick_question') {
@@ -159,11 +171,15 @@ function VersionItem({
 	viewerId,
 	canOpenChat,
 	onOpenChat,
+	locale,
+	t,
 }: {
 	entry: NumberedVersion;
 	viewerId: string | undefined;
 	canOpenChat: boolean;
 	onOpenChat: (chatId: string) => void;
+	locale: string;
+	t: (text: string) => string;
 }) {
 	const { change } = entry;
 	const chat = canOpenChat ? (change?.chat ?? null) : null;
@@ -179,32 +195,40 @@ function VersionItem({
 			)}
 		>
 			<VersionAuthorAvatar author={change?.author ?? null} />
-			<VersionDescription change={change ?? null} viewerId={viewerId} />
+			<VersionDescription change={change ?? null} viewerId={viewerId} t={t} />
 			<span className='flex shrink-0 tabular-nums text-muted-foreground'>
 				<span className={cn(chat && 'group-data-[highlighted]:hidden')}>
-					{formatVersionTime(entry.createdAt)}
+					{formatVersionTime(entry.createdAt, locale)}
 				</span>
-				{chat && <OpenChatButton onOpen={() => onOpenChat(chat.id)} />}
+				{chat && <OpenChatButton onOpen={() => onOpenChat(chat.id)} t={t} />}
 			</span>
 		</DropdownMenuRadioItem>
 	);
 }
 
-/** Versions saved before their author was recorded only say how they were made. */
-function VersionDescription({ change, viewerId }: { change: StoryVersionChange | null; viewerId: string | undefined }) {
+/** 尚未记录作者的旧版本只显示其生成方式。 */
+function VersionDescription({
+	change,
+	viewerId,
+	t,
+}: {
+	change: StoryVersionChange | null;
+	viewerId: string | undefined;
+	t: (text: string) => string;
+}) {
 	if (!change?.author) {
-		return <span className='min-w-0 flex-1 truncate font-medium'>{describeVia(change)}</span>;
+		return <span className='min-w-0 flex-1 truncate font-medium'>{describeVia(change, t)}</span>;
 	}
 	return (
 		<span className='flex min-w-0 flex-1 items-center gap-1.5'>
-			<span className='shrink-0 font-medium'>{describeAuthor(change.author, viewerId)}</span>
-			<span className='truncate text-muted-foreground'>{describeVia(change)}</span>
+			<span className='shrink-0 font-medium'>{describeAuthor(change.author, viewerId, t)}</span>
+			<span className='truncate text-muted-foreground'>{describeVia(change, t)}</span>
 		</span>
 	);
 }
 
-/** Pressing a button takes focus away from the row in Chrome, which would hide this button before the click lands. */
-function OpenChatButton({ onOpen }: { onOpen: () => void }) {
+/** 点击按钮会让 Chrome 中的行失去焦点，因此需要阻止按钮显示前被隐藏。 */
+function OpenChatButton({ onOpen, t }: { onOpen: () => void; t: (text: string) => string }) {
 	const keepFromRow = (event: SyntheticEvent) => {
 		event.stopPropagation();
 	};
@@ -221,7 +245,7 @@ function OpenChatButton({ onOpen }: { onOpen: () => void }) {
 				onOpen();
 			}}
 		>
-			<span>Open chat</span>
+			<span>{t('Open chat')}</span>
 			<ArrowUpRight className='size-3.5 text-current' />
 		</button>
 	);
@@ -238,19 +262,27 @@ function VersionAuthorAvatar({ author }: { author: StoryVersionChange['author'] 
 	return <Avatar username={author.name} size='sm' className='size-4 shrink-0 text-[8px]' />;
 }
 
-function describeAuthor(author: { id: string; name: string }, viewerId: string | undefined): string {
-	return author.id === viewerId ? 'You' : author.name;
+function describeAuthor(
+	author: { id: string; name: string },
+	viewerId: string | undefined,
+	t: (text: string) => string,
+): string {
+	return author.id === viewerId ? t('You') : author.name;
 }
 
-function describeVia(change: StoryVersionChange | null): string {
+function describeVia(change: StoryVersionChange | null, t: (text: string) => string): string {
 	const label = VIA_LABELS[change?.via ?? 'agent'];
-	return change?.chat?.title || label;
+	return change?.chat?.title || t(label);
 }
 
-function groupByDay(versions: NumberedVersion[]): { label: string; versions: NumberedVersion[] }[] {
+function groupByDay(
+	versions: NumberedVersion[],
+	locale: string,
+	t: (text: string) => string,
+): { label: string; versions: NumberedVersion[] }[] {
 	const days: { label: string; versions: NumberedVersion[] }[] = [];
 	for (const entry of versions) {
-		const label = formatVersionDay(entry.createdAt);
+		const label = formatVersionDay(entry.createdAt, locale, t);
 		const day = days.at(-1);
 		if (day?.label === label) {
 			day.versions.push(entry);
@@ -261,27 +293,27 @@ function groupByDay(versions: NumberedVersion[]): { label: string; versions: Num
 	return days;
 }
 
-function formatVersionDay(date: string | Date): string {
+function formatVersionDay(date: string | Date, locale: string, t: (text: string) => string): string {
 	const versionDate = new Date(date);
 	const today = new Date();
 	const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
 	if (versionDate.toDateString() === today.toDateString()) {
-		return 'Today';
+		return t('Today');
 	}
 	if (versionDate.toDateString() === yesterday.toDateString()) {
-		return 'Yesterday';
+		return t('Yesterday');
 	}
 	const isThisYear = versionDate.getFullYear() === today.getFullYear();
-	return versionDate.toLocaleDateString(undefined, {
+	return versionDate.toLocaleDateString(locale, {
 		...VERSION_DAY_FORMAT,
 		...(!isThisYear && { year: 'numeric' }),
 	});
 }
 
-function formatVersionTime(date: string | Date): string {
-	return new Date(date).toLocaleTimeString(undefined, VERSION_TIME_FORMAT);
+function formatVersionTime(date: string | Date, locale: string): string {
+	return new Date(date).toLocaleTimeString(locale, VERSION_TIME_FORMAT);
 }
 
-function formatVersionDate(date: string | Date): string {
-	return new Date(date).toLocaleString(undefined, VERSION_DATE_FORMAT);
+function formatVersionDate(date: string | Date, locale: string): string {
+	return new Date(date).toLocaleString(locale, VERSION_DATE_FORMAT);
 }
