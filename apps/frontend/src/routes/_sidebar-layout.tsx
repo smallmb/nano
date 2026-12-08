@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 import { ChartSeriesPalette } from '@/components/chart-series-palette';
 import { CloudBillingAccessBanner } from '@/components/cloud-billing-access-banner';
 import { CommandMenu } from '@/components/command-menu';
-import { GithubStarPrompt } from '@/components/github-star-prompt';
 import { GroupImpersonationBanner } from '@/components/group-impersonation';
 import { KeyboardShortcutsDialog } from '@/components/keyboard-shortcuts-dialog';
 import { lucideIconQueryOptions } from '@/components/lucide-icon-by-name';
@@ -63,7 +62,6 @@ function SidebarLayoutContent() {
 			<CommandMenu onOpenKeyboardShortcuts={() => setKeyboardShortcutsOpen(true)} />
 			<KeyboardShortcutsDialog open={keyboardShortcutsOpen} onOpenChange={setKeyboardShortcutsOpen} />
 			<TrialStartedDialogController />
-			<GithubStarPrompt />
 			<div className='flex min-h-0 min-w-0 flex-1 flex-col'>
 				<GroupImpersonationBanner />
 				<CloudBillingAccessBanner />
