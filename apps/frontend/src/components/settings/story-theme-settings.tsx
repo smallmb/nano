@@ -126,6 +126,7 @@ function StoryThemeEditor({ isAdmin }: { isAdmin: boolean }) {
 	const enabled = state.data?.enabled ?? false;
 	const baseline = saved ?? DEFAULT_STORY_THEME_PAIR;
 	const otherMode = oppositeStoryThemeMode(mode);
+	const otherModeLabel = translateSettingsText(otherMode === 'dark' ? 'Dark' : 'Light');
 
 	useEffect(() => {
 		if (state.data && theme === null) {
@@ -266,11 +267,11 @@ function StoryThemeEditor({ isAdmin }: { isAdmin: boolean }) {
 				/>
 				{isAdmin && (
 					<SettingsControlRow
-						label={formatLocaleText(translateSettingsText, 'Derive from the {0} variant', [otherMode])}
+						label={formatLocaleText(translateSettingsText, 'Derive from the {0} variant', [otherModeLabel])}
 						description={formatLocaleText(
 							translateSettingsText,
 							'Rebuild this variant’s colours from the {0} one, keeping fonts and shapes.',
-							[otherMode],
+							[otherModeLabel],
 						)}
 						control={
 							<Button

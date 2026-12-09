@@ -1,4 +1,4 @@
-import { LocalizedText, useLocale } from '@/contexts/locale.provider';
+import { formatLocaleText, LocalizedText, useLocale } from '@/contexts/locale.provider';
 import { StoryBrandMark } from '@nao/shared/story-brand-mark';
 import { splitCodeIntoSegments } from '@nao/shared/story-segments';
 import { DEFAULT_STORY_THEME_PAIR, sameThemePair, showsBrandIdentity } from '@nao/shared/story-theme';
@@ -44,45 +44,53 @@ const REVENUE_BY_REGION = [
 	[180, 205, 232, 260, 291, 330],
 ];
 
-const PREVIEW_DATA: QueryDataMap = {
-	revenue_by_region: {
-		columns: ['month', ...REGIONS.map((region) => region.key)],
-		data: MONTHS.map((month, index) => ({
-			month,
-			...Object.fromEntries(
-				REGIONS.map((region, regionIndex) => [region.key, REVENUE_BY_REGION[regionIndex][index]]),
-			),
-		})),
-	},
-	revenue_total: {
-		columns: ['month', 'revenue'],
-		data: MONTHS.map((month, index) => ({
-			month,
-			revenue: REVENUE_BY_REGION.reduce((sum, series) => sum + series[index], 0),
-		})),
-	},
-	kpi_metrics: {
-		columns: ['month', 'total_revenue', 'new_customers', 'average_order'],
-		data: MONTHS.map((month, index) => ({
-			month,
-			total_revenue: REVENUE_BY_REGION.reduce((sum, series) => sum + series[index], 0) * 1000,
-			new_customers: 180 + index * 24,
-			average_order: 312 + index * 9,
-		})),
-	},
-	region_totals: {
-		columns: ['Region', 'Revenue', 'Growth'],
-		data: REGIONS.map((region, regionIndex) => {
-			const series = REVENUE_BY_REGION[regionIndex];
-			const growth = ((series[series.length - 1] / series[0] - 1) * 100).toFixed(1);
-			return {
-				Region: region.label,
-				Revenue: series.reduce((sum, value) => sum + value, 0),
-				Growth: `${growth}%`,
-			};
-		}),
-	},
-};
+type TranslatePreviewText = (text: string) => string;
+
+function buildPreviewData(translate: TranslatePreviewText, regions: typeof REGIONS): QueryDataMap {
+	const months = MONTHS.map(translate);
+	const regionColumn = translate('Region');
+	const revenueColumn = translate('Revenue');
+	const growthColumn = translate('Growth');
+	return {
+		revenue_by_region: {
+			columns: ['month', ...regions.map((region) => region.key)],
+			data: months.map((month, index) => ({
+				month,
+				...Object.fromEntries(
+					regions.map((region, regionIndex) => [region.key, REVENUE_BY_REGION[regionIndex][index]]),
+				),
+			})),
+		},
+		revenue_total: {
+			columns: ['month', 'revenue'],
+			data: months.map((month, index) => ({
+				month,
+				revenue: REVENUE_BY_REGION.reduce((sum, series) => sum + series[index], 0),
+			})),
+		},
+		kpi_metrics: {
+			columns: ['month', 'total_revenue', 'new_customers', 'average_order'],
+			data: months.map((month, index) => ({
+				month,
+				total_revenue: REVENUE_BY_REGION.reduce((sum, series) => sum + series[index], 0) * 1000,
+				new_customers: 180 + index * 24,
+				average_order: 312 + index * 9,
+			})),
+		},
+		region_totals: {
+			columns: [regionColumn, revenueColumn, growthColumn],
+			data: regions.map((region, regionIndex) => {
+				const series = REVENUE_BY_REGION[regionIndex];
+				const growth = ((series[series.length - 1] / series[0] - 1) * 100).toFixed(1);
+				return {
+					[regionColumn]: region.label,
+					[revenueColumn]: series.reduce((sum, value) => sum + value, 0),
+					[growthColumn]: `${growth}%`,
+				};
+			}),
+		},
+	};
+}
 
 const seriesAttribute = (series: { key: string; label: string }[]) =>
 	JSON.stringify(series.map((entry) => ({ data_key: entry.key, label: entry.label })));
@@ -93,70 +101,80 @@ const kpiTag = (key: string, label: string) =>
 const PREVIEW_TITLE = 'Revenue overview';
 const PREVIEW_DESCRIPTION =
 	'The same header, headings, prose, KPI tiles, filters, charts and tables a story is built from, rendered in this theme.';
-const PREVIEW_TABS = ['Overview', 'Regions', 'Products'].map((title) => ({ title }));
-const PREVIEW_FILTERS: ParsedFilterBlock[] = [
-	{
-		id: 'region',
-		label: 'Region',
-		filterType: 'multi_select',
-		options: REGIONS.map((region) => region.label),
-	},
-	{ id: 'channel', label: 'Channel', filterType: 'select', options: ['Online', 'Retail', 'Partners'] },
-	{ id: 'period', label: 'Period', filterType: 'date_range' },
-];
-const PREVIEW_FILTER_SELECTIONS: Record<string, StoryFilterSelection> = {
-	region: ['Europe'],
-	channel: '',
-	period: [],
-};
 const CLEARED_FILTER_SELECTIONS: Record<string, StoryFilterSelection> = { region: [], channel: '', period: [] };
 
-const PREVIEW_CODE = [
-	'<grid cols="3">',
-	'',
-	kpiTag('total_revenue', 'Total revenue'),
-	'',
-	kpiTag('new_customers', 'New customers'),
-	'',
-	kpiTag('average_order', 'Average order'),
-	'',
-	'</grid>',
-	'',
-	'## What changed this quarter',
-	'',
-	'- Every region grew month over month, with Asia Pacific accelerating fastest.',
-	'- June was the strongest month on record for total revenue.',
-	'',
-	`<chart query_id="revenue_by_region" chart_type="bar" x_axis_key="month" series='${seriesAttribute(REGIONS)}' title="Revenue by region" />`,
-	'',
-	`<chart query_id="revenue_total" chart_type="line" x_axis_key="month" series='${seriesAttribute([{ key: 'revenue', label: 'Revenue' }])}' title="Total revenue" />`,
-	'',
-	'<table query_id="region_totals" title="Regions" />',
-].join('\n');
+function buildPreviewFilters(translate: TranslatePreviewText, regions: typeof REGIONS): ParsedFilterBlock[] {
+	return [
+		{
+			id: 'region',
+			label: translate('Region'),
+			filterType: 'multi_select',
+			options: regions.map((region) => region.label),
+		},
+		{
+			id: 'channel',
+			label: translate('Channel'),
+			filterType: 'select',
+			options: ['Online', 'Retail', 'Partners'].map(translate),
+		},
+		{ id: 'period', label: translate('Period'), filterType: 'date_range' },
+	];
+}
+
+function buildPreviewCode(translate: TranslatePreviewText, regions: typeof REGIONS): string {
+	return [
+		'<grid cols="3">',
+		'',
+		kpiTag('total_revenue', translate('Total revenue')),
+		'',
+		kpiTag('new_customers', translate('New customers')),
+		'',
+		kpiTag('average_order', translate('Average order')),
+		'',
+		'</grid>',
+		'',
+		`## ${translate('What changed this quarter')}`,
+		'',
+		`- ${translate('Every region grew month over month, with Asia Pacific accelerating fastest.')}`,
+		`- ${translate('June was the strongest month on record for total revenue.')}`,
+		'',
+		`<chart query_id="revenue_by_region" chart_type="bar" x_axis_key="month" series='${seriesAttribute(regions)}' title="${translate('Revenue by region')}" />`,
+		'',
+		`<chart query_id="revenue_total" chart_type="line" x_axis_key="month" series='${seriesAttribute([{ key: 'revenue', label: translate('Revenue') }])}' title="${translate('Total revenue')}" />`,
+		'',
+		`<table query_id="region_totals" title="${translate('Regions')}" />`,
+	].join('\n');
+}
 
 export function StoryThemePreview({ theme }: { theme: StoryTheme }) {
-	const segments = useMemo(() => splitCodeIntoSegments(PREVIEW_CODE), []);
+	const { locale, t } = useLocale();
+	const regions = useMemo(() => REGIONS.map((region) => ({ ...region, label: t(region.label) })), [t]);
+	const tabs = useMemo(() => ['Overview', 'Regions', 'Products'].map((title) => ({ title: t(title) })), [t]);
+	const filters = useMemo(() => buildPreviewFilters(t, regions), [t, regions]);
+	const queryData = useMemo(() => buildPreviewData(t, regions), [t, regions]);
+	const previewCode = useMemo(() => buildPreviewCode(t, regions), [t, regions]);
+	const segments = useMemo(() => splitCodeIntoSegments(previewCode), [previewCode]);
 
 	return (
 		<StoryThemeProvider theme={theme}>
 			<div className='min-h-full bg-background text-foreground'>
-				<PreviewBrandHeader brand={theme.brand} />
+				<PreviewBrandHeader brand={theme.brand} tabs={tabs} />
 				<div className='mx-auto flex max-w-5xl flex-col gap-4 p-4 md:p-8'>
 					<div className='flex flex-col gap-2'>
-						<h1>{PREVIEW_TITLE}</h1>
-						<p className='max-w-[720px] opacity-80'>{PREVIEW_DESCRIPTION}</p>
+						<h1>{t(PREVIEW_TITLE)}</h1>
+						<p className='max-w-[720px] opacity-80'>{t(PREVIEW_DESCRIPTION)}</p>
 					</div>
-					<PreviewFilterBar />
+					<PreviewFilterBar key={locale} filters={filters} translate={t} />
 					<SegmentList
 						segments={segments}
 						renderChart={(chart) => (
 							<StoryBlock>
-								<StoryChartEmbed chart={chart} queryData={PREVIEW_DATA} />
+								<StoryChartEmbed chart={chart} queryData={queryData} />
 							</StoryBlock>
 						)}
 						renderTable={(table) => (
 							<StoryTableFrame>
-								<StoryTableEmbed table={table} queryData={PREVIEW_DATA} />
+								<StoryTableEmbed table={table} queryData={queryData} />
 							</StoryTableFrame>
 						)}
 						renderMap={() => null}
@@ -167,7 +185,7 @@ export function StoryThemePreview({ theme }: { theme: StoryTheme }) {
 	);
 }
 
-function PreviewBrandHeader({ brand }: { brand: StoryTheme['brand'] }) {
+function PreviewBrandHeader({ brand, tabs }: { brand: StoryTheme['brand']; tabs: { title: string }[] }) {
 	const [activeTab, setActiveTab] = useState(0);
 	const isBand = brand.header === 'band';
 	return (
@@ -181,7 +199,7 @@ function PreviewBrandHeader({ brand }: { brand: StoryTheme['brand'] }) {
 				</div>
 			</div>
 			<StoryTabsBar
-				tabs={PREVIEW_TABS}
+				tabs={tabs}
 				activeIndex={activeTab}
 				onSelect={setActiveTab}
 				showAddTab
@@ -191,12 +209,16 @@ function PreviewBrandHeader({ brand }: { brand: StoryTheme['brand'] }) {
 	);
 }
 
-function PreviewFilterBar() {
-	const [selections, setSelections] = useState(PREVIEW_FILTER_SELECTIONS);
+function PreviewFilterBar({ filters, translate }: { filters: ParsedFilterBlock[]; translate: TranslatePreviewText }) {
+	const [selections, setSelections] = useState<Record<string, StoryFilterSelection>>(() => ({
+		region: [translate('Europe')],
+		channel: '',
+		period: [],
+	}));
 	return (
 		<StoryFilterBar
 			className='story-filter-bar-sticky'
-			filters={PREVIEW_FILTERS}
+			filters={filters}
 			selections={selections}
 			onSelectionChange={(filterId, selection) =>
 				setSelections((current) => ({ ...current, [filterId]: selection }))
@@ -251,7 +273,7 @@ export function StoryThemePreviewPanel() {
 	});
 
 	const versionEntries = slots.map((slot, index) => ({
-		label: slotLabel(slot, index + 1),
+		label: slotLabel(slot, index + 1, t),
 		date: slotDate(slot, pendingRecord),
 		generation: slot.kind === 'pending' ? pendingRecord : slot.generation,
 	}));
@@ -280,7 +302,7 @@ export function StoryThemePreviewPanel() {
 					<X className='size-3.5' strokeWidth={2.25} />
 				</Button>
 				<div className='flex min-w-0 flex-1 flex-col'>
-					<span className='truncate text-sm font-medium'>{slotLabel(current, currentVersion)}</span>
+					<span className='truncate text-sm font-medium'>{slotLabel(current, currentVersion, t)}</span>
 					{currentSources && (
 						<span className='truncate text-xs text-muted-foreground' title={currentSources}>
 							<LocalizedText text={t('From ')} />
@@ -375,13 +397,13 @@ function slotDate(slot: PreviewSlot, pending: StoryThemeGeneration | null): Date
 	return slot.kind === 'pending' && pending ? new Date(pending.generatedAt) : null;
 }
 
-function slotLabel(slot: PreviewSlot, position: number): string {
+function slotLabel(slot: PreviewSlot, position: number, translate: TranslatePreviewText): string {
 	switch (slot.kind) {
 		case 'pending':
-			return `Pending v${position} · unsaved`;
+			return formatLocaleText(translate, 'Pending v{0} · unsaved', [position]);
 		case 'saved':
-			return `Theme ${position}`;
+			return formatLocaleText(translate, 'Theme {0}', [position]);
 		case 'default':
-			return 'Default theme';
+			return translate('Default theme');
 	}
 }

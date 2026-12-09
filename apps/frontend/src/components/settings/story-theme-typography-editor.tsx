@@ -86,35 +86,36 @@ interface TypographyRowProps {
 function TypographyRow({ role, style, theme, onChange }: TypographyRowProps) {
 	const { t: translateSettingsTemplate } = useLocale();
 	const { label, description, sample } = STORY_TEXT_ROLE_LABELS[role];
+	const localizedLabel = translateSettingsTemplate(label);
 	return (
 		<div className={cn(GRID_CLASS, 'min-w-[44rem] border-t pt-2')}>
 			<div className='min-w-0'>
-				<p className='truncate leading-tight' style={sampleStyle(style, theme)} title={description}>
-					{sample}
+				<p className='truncate leading-tight' style={sampleStyle(style, theme)} title={translateSettingsTemplate(description)}>
+					{translateSettingsTemplate(sample)}
 				</p>
-				<p className='truncate text-xs text-muted-foreground'>{label}</p>
+				<p className='truncate text-xs text-muted-foreground'>{localizedLabel}</p>
 			</div>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, '{0} font', [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} font', [localizedLabel])}
 				value={style.font}
-				options={FONT_OPTIONS}
+				options={FONT_OPTIONS.map((option) => ({ ...option, label: translateSettingsTemplate(option.label) }))}
 				onChange={(font) => onChange({ font })}
 			/>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, '{0} weight', [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} weight', [localizedLabel])}
 				value={style.weight}
 				options={WEIGHT_OPTIONS}
 				onChange={(weight) => onChange({ weight })}
 			/>
 			<CompactSelect
-				label={formatLocaleText(translateSettingsTemplate, '{0} case', [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} case', [localizedLabel])}
 				value={style.case}
-				options={CASE_OPTIONS}
+				options={CASE_OPTIONS.map((option) => ({ ...option, label: translateSettingsTemplate(option.label) }))}
 				onChange={(textCase) => onChange({ case: textCase })}
 			/>
 			<button
 				type='button'
-				aria-label={formatLocaleText(translateSettingsTemplate, '{0} in italics', [label])}
+				aria-label={formatLocaleText(translateSettingsTemplate, '{0} in italics', [localizedLabel])}
 				aria-pressed={style.italic}
 				onClick={() => onChange({ italic: !style.italic })}
 				className={cn(
@@ -125,14 +126,14 @@ function TypographyRow({ role, style, theme, onChange }: TypographyRowProps) {
 				<Italic className='size-3.5' />
 			</button>
 			<CompactNumber
-				label={formatLocaleText(translateSettingsTemplate, '{0} letter spacing (em)', [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} letter spacing (em)', [localizedLabel])}
 				value={style.tracking}
 				onChange={(tracking) => onChange({ tracking })}
 				{...ROLE_LIMITS.tracking}
 				step={0.01}
 			/>
 			<CompactNumber
-				label={formatLocaleText(translateSettingsTemplate, '{0} size multiplier', [label])}
+				label={formatLocaleText(translateSettingsTemplate, '{0} size multiplier', [localizedLabel])}
 				value={style.size}
 				onChange={(size) => onChange({ size })}
 				{...ROLE_LIMITS.size}
