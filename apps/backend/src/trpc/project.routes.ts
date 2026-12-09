@@ -33,6 +33,7 @@ import * as discordConfigQueries from '../queries/project-discord-config.queries
 import * as discordLinkQueries from '../queries/project-discord-link.queries';
 import * as llmConfigQueries from '../queries/project-llm-config.queries';
 import * as mattermostConfigQueries from '../queries/project-mattermost-config.queries';
+import * as projectMetricQueries from '../queries/project-metric.queries';
 import * as savedPromptQueries from '../queries/project-saved-prompt.queries';
 import * as slackConfigQueries from '../queries/project-slack-config.queries';
 import * as teamsConfigQueries from '../queries/project-teams-config.queries';
@@ -42,6 +43,14 @@ import * as projectWhatsappLinkQueries from '../queries/project-whatsapp-link.qu
 import * as storyQueries from '../queries/story.queries';
 import * as userQueries from '../queries/user.queries';
 import { resolveSeatedProjectRole } from '../services/cloud-billing-access.service';
+import {
+	databaseConnectionInputSchema,
+	deleteDatabaseConnectionInputSchema,
+	deleteProjectDatabaseConnection,
+	getProjectDatabaseConnections,
+	saveProjectDatabaseConnection,
+	testProjectDatabaseConnection,
+} from '../services/database-connections.service';
 import { getDecisionKeysByLlmProvider } from '../services/decision.service';
 import {
 	type DefaultModelsOverview,
@@ -55,14 +64,6 @@ import { discordService } from '../services/discord';
 import { canUseDiscordInProject, DiscordConnectionError, validateDiscordConnection } from '../services/discord-helpers';
 import { hasFeature, LICENSE_FEATURES } from '../services/license.service';
 import { deleteBoundaryFile, saveBoundaryFile } from '../services/map-boundary-files';
-import {
-	databaseConnectionInputSchema,
-	deleteDatabaseConnectionInputSchema,
-	deleteProjectDatabaseConnection,
-	getProjectDatabaseConnections,
-	saveProjectDatabaseConnection,
-	testProjectDatabaseConnection,
-} from '../services/database-connections.service';
 import { mattermostService } from '../services/mattermost';
 import { MattermostConnectionError, validateMattermostConnection } from '../services/mattermost-helpers';
 import { mcpService } from '../services/mcp';
@@ -171,6 +172,67 @@ const integrationModelInputSchema = z.object({
 	modelId: z.string().optional(),
 	llmConfigId: z.string().optional(),
 });
+
+const projectMetricInputSchema = z.object({
+	name: z.string().trim().min(1).max(150),
+	aliases: z.array(z.string().trim().min(1).max(100)).max(30),
+	description: z.string().trim().max(4_000),
+	formula: z.string().trim().max(2_000),
+	dimensions: z.array(z.string().trim().min(1).max(100)).max(50),
+	filters: z.array(z.string().trim().min(1).max(200)).max(50),
+	unit: z.string().trim().max(100).nullable(),
+	grain: z.string().trim().max(150).nullable(),
+	sqlExpression: z.string().trim().max(4_000).nullable(),
+	examples: z.string().trim().max(4_000).nullable(),
+});
+
+const MAX_METRIC_DOCUMENT_BYTES = 10 * 1024 * 1024;
+const MAX_METRIC_DOCUMENT_BASE64_LENGTH = Math.ceil(MAX_METRIC_DOCUMENT_BYTES / 3) * 4;
+
+const projectMetricDocumentContentSchema = z.object({
+	mimeType: z.string().trim().min(1).max(150),
+	originalContent: z.string().max(MAX_METRIC_DOCUMENT_BASE64_LENGTH),
+	extractedText: z.string().max(10_000_000),
+});
+
+function validateProjectMetricDocumentContent(
+	input: z.infer<typeof projectMetricDocumentContentSchema>,
+	context: z.RefinementCtx,
+): void {
+	const bytes = Buffer.from(input.originalContent, 'base64');
+	if (bytes.byteLength > MAX_METRIC_DOCUMENT_BYTES) {
+		context.addIssue({ code: 'custom', message: '单个原始文件不能超过 10 MB。', path: ['originalContent'] });
+	}
+	if (bytes.toString('base64') !== input.originalContent) {
+		context.addIssue({
+			code: 'custom',
+			message: '文件内容编码无效，请重新选择文件。',
+			path: ['originalContent'],
+		});
+	}
+	if (Buffer.byteLength(input.extractedText, 'utf8') > 10_000_000) {
+		context.addIssue({
+			code: 'custom',
+			message: '文件提取后的文本超过 10 MB，请拆分文件后重试。',
+			path: ['extractedText'],
+		});
+	}
+}
+
+const projectMetricDocumentInputSchema = z
+	.object({
+		fileName: z.string().trim().min(1).max(255),
+		sourceType: z.enum(['xlsx', 'markdown']),
+		...projectMetricDocumentContentSchema.shape,
+	})
+	.superRefine(validateProjectMetricDocumentContent);
+
+const projectMetricDocumentUpdateInputSchema = z
+	.object({
+		id: z.string().min(1),
+		...projectMetricDocumentContentSchema.shape,
+	})
+	.superRefine(validateProjectMetricDocumentContent);
 
 function toIntegrationModelSelection(input: z.infer<typeof integrationModelInputSchema>): LlmSelectedModel | null {
 	return input.modelProvider && input.modelId
@@ -415,6 +477,113 @@ export const projectRoutes = {
 			}
 			const access = await resolveWarehouseTableAccess(ctx.project.id, ctx.user.id, ctx.project.path);
 			return getDatabaseObjects(ctx.project.path).filter((object) => isDatabaseObjectAllowed(access, object));
+		}),
+
+	getMetrics: projectProtectedProcedure
+		.input(z.object({ query: z.string().trim().max(200).optional() }).optional())
+		.query(({ ctx, input }) => projectMetricQueries.listProjectMetrics(ctx.project.id, input?.query)),
+
+	getMetricDocuments: projectProtectedProcedure.query(({ ctx }) =>
+		projectMetricQueries.listProjectMetricDocuments(ctx.project.id),
+	),
+
+	getMetricDocumentFile: projectProtectedProcedure
+		.input(z.object({ id: z.string().min(1) }))
+		.query(async ({ ctx, input }) => {
+			const document = await projectMetricQueries.getProjectMetricDocument(ctx.project.id, input.id);
+			if (!document) {
+				throw new TRPCError({ code: 'NOT_FOUND', message: 'Metric source file not found.' });
+			}
+			return {
+				fileName: document.fileName,
+				mimeType: document.mimeType,
+				originalContent: document.originalContent,
+			};
+		}),
+
+	saveMetric: adminProtectedProcedure
+		.input(z.object({ id: z.string().optional(), metric: projectMetricInputSchema }))
+		.mutation(async ({ ctx, input }) => {
+			try {
+				if (input.id) {
+					const metric = await projectMetricQueries.updateProjectMetric(
+						ctx.project.id,
+						ctx.user.id,
+						input.id,
+						input.metric,
+					);
+					if (!metric) {
+						throw new TRPCError({ code: 'NOT_FOUND', message: 'Metric not found.' });
+					}
+					return metric;
+				}
+				return await projectMetricQueries.createProjectMetric(ctx.project.id, ctx.user.id, input.metric, {
+					type: 'manual',
+				});
+			} catch (error) {
+				if (error instanceof TRPCError) {
+					throw error;
+				}
+				throw new TRPCError({
+					code: 'BAD_REQUEST',
+					message: error instanceof Error ? error.message : String(error),
+				});
+			}
+		}),
+
+	importMetrics: adminProtectedProcedure
+		.input(
+			z.object({
+				sourceType: z.enum(['xlsx', 'csv', 'markdown', 'text']),
+				sourceFile: z.string().trim().min(1).max(255),
+				metrics: z.array(projectMetricInputSchema).min(1).max(500),
+			}),
+		)
+		.mutation(({ ctx, input }) =>
+			projectMetricQueries.importProjectMetrics(ctx.project.id, ctx.user.id, input.metrics, {
+				type: input.sourceType,
+				file: input.sourceFile,
+			}),
+		),
+
+	importMetricDocument: adminProtectedProcedure.input(projectMetricDocumentInputSchema).mutation(({ ctx, input }) => {
+		const fileSize = Buffer.from(input.originalContent, 'base64').byteLength;
+		return projectMetricQueries.createProjectMetricDocument(ctx.project.id, ctx.user.id, {
+			...input,
+			fileSize,
+		});
+	}),
+
+	updateMetricDocument: adminProtectedProcedure
+		.input(projectMetricDocumentUpdateInputSchema)
+		.mutation(async ({ ctx, input }) => {
+			const fileSize = Buffer.from(input.originalContent, 'base64').byteLength;
+			const document = await projectMetricQueries.updateProjectMetricDocument(ctx.project.id, input.id, {
+				mimeType: input.mimeType,
+				originalContent: input.originalContent,
+				extractedText: input.extractedText,
+				fileSize,
+			});
+			if (!document) {
+				throw new TRPCError({ code: 'NOT_FOUND', message: 'Metric source file not found.' });
+			}
+			return document;
+		}),
+
+	deleteMetric: adminProtectedProcedure
+		.input(z.object({ id: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			if (!(await projectMetricQueries.deleteProjectMetric(ctx.project.id, input.id))) {
+				throw new TRPCError({ code: 'NOT_FOUND', message: 'Metric not found.' });
+			}
+		}),
+
+	deleteMetricDocument: adminProtectedProcedure
+		.input(z.object({ id: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			if (!(await projectMetricQueries.deleteProjectMetricDocument(ctx.project.id, input.id))) {
+				throw new TRPCError({ code: 'NOT_FOUND', message: 'Metric source file not found.' });
+			}
 		}),
 
 	getLlmConfigs: projectProtectedProcedure

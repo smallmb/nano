@@ -9,9 +9,9 @@ if [ "$NAO_MODE" = "cloud" ]; then
     unset NAO_DEFAULT_PROJECT_PATH
 else
     NAO_CONTEXT_SOURCE="${NAO_CONTEXT_SOURCE:-local}"
-    # The bundled example is only the fallback when no project is supplied
+    # 未指定项目目录时，使用镜像内置的 workspace。
     if [ "$NAO_CONTEXT_SOURCE" = "git" ] || [ -z "$NAO_PROJECT_PATHS" ]; then
-        NAO_DEFAULT_PROJECT_PATH="${NAO_DEFAULT_PROJECT_PATH:-/app/example}"
+        NAO_DEFAULT_PROJECT_PATH="${NAO_DEFAULT_PROJECT_PATH:-/app/workspace}"
     fi
 fi
 

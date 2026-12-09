@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 
-import { EditableProjectName } from '@/components/settings/editable-project-name';
 import { DatabaseConnectionsSection } from '@/components/settings/database-connections-section';
+import { EditableProjectName } from '@/components/settings/editable-project-name';
 import { EnvVarsSection } from '@/components/settings/env-vars-section';
 import { ProjectIdentifier } from '@/components/settings/project-identifier';
 import { WarehouseCredentialsSection } from '@/components/settings/warehouse-credentials-section';
 import { SettingsCard } from '@/components/ui/settings-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePermissions } from '@/hooks/use-permissions';
 import { useLocale } from '@/contexts/locale.provider';
+import { usePermissions } from '@/hooks/use-permissions';
 import { trpc } from '@/main';
 
 export const Route = createFileRoute('/_sidebar-layout/settings/project/')({

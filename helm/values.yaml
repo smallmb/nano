@@ -3,7 +3,7 @@
 # Target namespace: nao
 #
 # METHOD — automatic git-sync via initContainer (HTTPS + Git access token):
-#   config.gitSync.url points to the nao/example repo. The initContainer
+#   config.gitSync.url points to the nao/workspace repo. The initContainer
 #   clones (or pulls if already cloned) into the PVC `context` on every pod
 #   startup — no manual action required after that.
 #

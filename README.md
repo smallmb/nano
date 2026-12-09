@@ -186,7 +186,7 @@ Pull the image from DockerHub:
 docker pull getnao/nao:latest
 ```
 
-Run nao chat with the example project bundled in the image:
+Run nao chat with the bundled workspace:
 
 ```bash
 docker run -d \
@@ -288,7 +288,7 @@ BETTER_AUTH_URL=http://localhost:3000
 # LLM providers
 OPENAI_API_KEY=12345678
 
-NAO_DEFAULT_PROJECT_PATH=#path to example folder
+NAO_DEFAULT_PROJECT_PATH=#path to workspace folder
 ```
 
 Run the following command:

@@ -7,7 +7,7 @@ import { db } from '../src/db/db';
 import * as projectQueries from '../src/queries/project.queries';
 
 const PASSWORD = 'password';
-const EXAMPLE_PROJECT_PATH = path.resolve(import.meta.dirname, '../../../example');
+const EXAMPLE_PROJECT_PATH = path.resolve(import.meta.dirname, '../../../workspace');
 const EXAMPLE_PROJECT_NAME = 'Jaffle Shop';
 
 const USERS = [

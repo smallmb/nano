@@ -11,6 +11,7 @@ export * as list from './list';
 export * as loadSkill from './load-skill';
 export * as mcpCall from './mcp-call';
 export * as mcpConnect from './mcp-connect';
+export * as metricLibrary from './metric-library';
 export * from './onboarding';
 export * as pageQueryResult from './page-query-result';
 export { QueryIdSchema } from './query-id';

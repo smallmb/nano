@@ -38,7 +38,7 @@ docker run -d \
 
 | Variable                   | Required | Description                                                                   |
 | -------------------------- | -------- | ----------------------------------------------------------------------------- |
-| `NAO_DEFAULT_PROJECT_PATH` | Yes      | Path to your nao project (`/app/example` unless `NAO_PROJECT_PATHS` is set)   |
+| `NAO_DEFAULT_PROJECT_PATH` | Yes      | Path to your nao project (`/app/workspace` unless `NAO_PROJECT_PATHS` is set)   |
 | `NAO_PROJECT_PATHS`        | No       | Comma-separated project paths to load with a project selector (Enterprise)    |
 | `OPENAI_API_KEY`           | No\*     | OpenAI API key                                                                |
 | `ANTHROPIC_API_KEY`        | No\*     | Anthropic API key                                                             |
@@ -69,7 +69,7 @@ Mount your nao project directory to make it available to the agent:
 -v /path/to/your/nao-project:/app/project
 ```
 
-Then set `NAO_DEFAULT_PROJECT_PATH=/app/project`, you can also use the example project by setting `NAO_DEFAULT_PROJECT_PATH=/app/example`.
+Then set `NAO_DEFAULT_PROJECT_PATH=/app/project`, or use the bundled project with `NAO_DEFAULT_PROJECT_PATH=/app/workspace`.
 
 ## Docker run example
 

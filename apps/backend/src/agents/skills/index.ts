@@ -1,5 +1,6 @@
 import { dbtChartsSkill, findDbtChartsPage } from './dbt-charts.skill';
 import { excelSkill } from './excel.skill';
+import { metricLibrarySkill } from './metric-library.skill';
 import { pdfSkill } from './pdf.skill';
 import { storyKitSkill } from './story-kit.skill';
 import type { InternalSkill } from './types';
@@ -8,7 +9,7 @@ export { dbtChartsSkill } from './dbt-charts.skill';
 export { storyKitSkill } from './story-kit.skill';
 export type { InternalSkill, SkillCapabilities } from './types';
 
-const INTERNAL_SKILLS: InternalSkill[] = [excelSkill, pdfSkill, storyKitSkill, dbtChartsSkill];
+const INTERNAL_SKILLS: InternalSkill[] = [excelSkill, pdfSkill, storyKitSkill, dbtChartsSkill, metricLibrarySkill];
 
 /** Catalogued in the system prompt so the agent knows what it can load, and when. */
 export const listInternalSkills = (): InternalSkill[] => {

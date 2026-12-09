@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path';
 
+import type { InlineConfig, Plugin, ResolvedConfig, Rollup } from 'vite';
 import { build } from 'vite';
 
 import {
@@ -9,7 +10,6 @@ import {
 	STORY_RUNTIME_PATH,
 	STORY_STANDALONE_RUNTIME_FILE,
 } from '../../shared/src/story-app';
-import type { InlineConfig, Plugin, ResolvedConfig, Rollup } from 'vite';
 
 const ENTRY_DIR = 'src/story-runtime';
 const RUNTIME_DIR = STORY_RUNTIME_PATH.slice(1);
@@ -77,6 +77,7 @@ export function storyRuntime(): Plugin {
 				configFile: false,
 				root: config.root,
 				logLevel: 'warn',
+				resolve: { alias: { '@': resolve(config.root, 'src') } },
 				build: {
 					outDir: join(config.build.outDir, RUNTIME_DIR),
 					emptyOutDir: true,
@@ -117,6 +118,7 @@ function standaloneBuildConfig(root: string, outDir: string, write: boolean): In
 		configFile: false,
 		root,
 		logLevel: 'warn',
+		resolve: { alias: { '@': resolve(root, 'src') } },
 		mode: 'production',
 		define: { 'process.env.NODE_ENV': JSON.stringify('production') },
 		esbuild: { jsx: 'automatic', jsxDev: false },

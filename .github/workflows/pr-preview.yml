@@ -112,7 +112,7 @@ jobs:
                   BETTER_AUTH_SECRET: "$(openssl rand -hex 32)"
                   SEED_ON_START: "true"
                   NAO_CONTEXT_SOURCE: "local"
-                  NAO_DEFAULT_PROJECT_PATH: "/app/example"
+                  NAO_DEFAULT_PROJECT_PATH: "/app/workspace"
                   GITHUB_CLIENT_ID: "${{ secrets.PREVIEW_GITHUB_CLIENT_ID }}"
                   GITHUB_CLIENT_SECRET: "${{ secrets.PREVIEW_GITHUB_CLIENT_SECRET }}"
                   GITHUB_SSO: "true"

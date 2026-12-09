@@ -1,7 +1,10 @@
+import type { BuiltInMenuEntry, BuiltInMenuEntryId, CustomMenuEntry, SidebarMenuEntry } from '@nao/shared/sidebar-menu';
 import { BUILT_IN_MENU_ENTRY_LABELS, getMenuEntryLabel } from '@nao/shared/sidebar-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import type { LucideIcon } from 'lucide-react';
 import {
+	BookOpen,
 	BotIcon,
 	ExternalLink,
 	Hammer,
@@ -12,20 +15,18 @@ import {
 	SearchIcon,
 	SquareTerminal,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import type { BuiltInMenuEntry, BuiltInMenuEntryId, CustomMenuEntry, SidebarMenuEntry } from '@nao/shared/sidebar-menu';
 
 import { LucideIconByName } from '@/components/lucide-icon-by-name';
 import { NewChatDropTarget } from '@/components/new-chat-drop-target';
 import { Button } from '@/components/ui/button';
 import StoryIcon from '@/components/ui/story-icon';
 import { useCommandMenuCallback } from '@/contexts/command-menu-callback';
+import { useLocale } from '@/contexts/locale.provider';
 import { useSidebar } from '@/contexts/sidebar';
 import { useSidebarMenu } from '@/hooks/use-sidebar-menu';
 import { getShortcutLabel } from '@/lib/keyboard-shortcuts';
 import { invalidateStoriesCaches } from '@/lib/stories-cache';
 import { cn, hideIf } from '@/lib/utils';
-import { useLocale } from '@/contexts/locale.provider';
 
 export const STORY_MENU_ICON = StoryIcon as unknown as LucideIcon;
 
@@ -37,6 +38,7 @@ export const BUILT_IN_MENU_ICONS: Record<BuiltInMenuEntryId, LucideIcon> = {
 	automations: BotIcon,
 	skills: Hammer,
 	'context-hub': Library,
+	'metric-library': BookOpen,
 	'sql-editor': SquareTerminal,
 };
 
@@ -215,6 +217,8 @@ function canSeeBuiltInEntry(id: BuiltInMenuEntryId, access: SidebarMenuAccess): 
 		case 'context-hub':
 		case 'skills':
 			return access.canSeeContextHub;
+		case 'metric-library':
+			return true;
 		case 'sql-editor':
 			return access.canSeeSqlEditor;
 		default:
@@ -266,6 +270,8 @@ function useOpenMenuEntry() {
 				return navigate({ to: '/context-hub', search: { skills: 'open' } });
 			case 'context-hub':
 				return navigate({ to: '/context-hub' });
+			case 'metric-library':
+				return navigate({ to: '/metric-library' });
 			case 'sql-editor':
 				return navigate({ to: '/sql-editor' });
 		}

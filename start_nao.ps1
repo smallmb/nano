@@ -7,12 +7,20 @@ Write-Host '正在检查 nao 本地启动环境…'
 # 将脚本目录固定为仓库根目录，便于从任意位置启动服务。
 $repoRoot = $PSScriptRoot
 $envPath = Join-Path $repoRoot '.env'
+$workspacePath = Join-Path $repoRoot 'workspace'
+$workspaceConfigPath = Join-Path $workspacePath 'nao_config.yaml'
+$workspaceTemplatePath = Join-Path $workspacePath 'nao_config.yaml.example'
 $stateRoot = Join-Path $env:LOCALAPPDATA 'nao-local'
 $logRoot = Join-Path $stateRoot 'logs'
 $frontendPortPath = Join-Path $stateRoot 'frontend.port'
 $nodeRoot = Join-Path $env:LOCALAPPDATA 'nvm\v22.23.4'
 $nodeExe = Join-Path $nodeRoot 'node.exe'
 $bunCommand = Get-Command -Name bun -ErrorAction SilentlyContinue
+
+# 初次启动时从无凭据模板创建本地配置，不覆盖用户已有的数据库连接配置。
+if (-not (Test-Path -LiteralPath $workspaceConfigPath) -and (Test-Path -LiteralPath $workspaceTemplatePath)) {
+    Copy-Item -LiteralPath $workspaceTemplatePath -Destination $workspaceConfigPath
+}
 
 # 确认源码运行所需的 Node 版本、Bun 和依赖目录都已准备好。
 if (-not (Test-Path -LiteralPath $nodeExe)) {
@@ -53,7 +61,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'node_modules'))) {
 if (-not (Test-Path -LiteralPath $envPath)) {
     Write-Host '首次启动，正在生成本地配置…'
     $authSecret = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    $projectPath = (Join-Path $repoRoot 'example').Replace('\', '/')
+    $projectPath = (Join-Path $repoRoot 'workspace').Replace('\', '/')
     $envLines = @(
         'DB_URI=sqlite:./db.sqlite'
         'SERVER_PORT=5005'

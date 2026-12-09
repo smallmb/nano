@@ -80,6 +80,12 @@ export type NewOrgMember = typeof sqliteSchema.orgMember.$inferInsert;
 export type DBProjectSavedPrompt = typeof sqliteSchema.projectSavedPrompt.$inferSelect;
 export type NewProjectSavedPrompt = typeof sqliteSchema.projectSavedPrompt.$inferInsert;
 
+export type DBProjectMetric = typeof sqliteSchema.projectMetric.$inferSelect;
+export type NewProjectMetric = typeof sqliteSchema.projectMetric.$inferInsert;
+
+export type DBProjectMetricDocument = typeof sqliteSchema.projectMetricDocument.$inferSelect;
+export type NewProjectMetricDocument = typeof sqliteSchema.projectMetricDocument.$inferInsert;
+
 export type DBAutomation = typeof sqliteSchema.automation.$inferSelect;
 export type NewAutomation = typeof sqliteSchema.automation.$inferInsert;
 export type DBAutomationRun = typeof sqliteSchema.automationRun.$inferSelect;

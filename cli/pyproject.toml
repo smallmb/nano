@@ -139,7 +139,7 @@ artifacts = ["nao_core/bin/**"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["nao_core"]
-exclude = ["**/example/**"]
+exclude = ["**/workspace/**"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -147,7 +147,7 @@ include = [
     "README.md",
     "LICENSE",
 ]
-exclude = ["**/example/**"]
+exclude = ["**/workspace/**"]
 
 [tool.uv]
 exclude-newer = "2 days"

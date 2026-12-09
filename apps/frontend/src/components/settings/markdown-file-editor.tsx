@@ -1,18 +1,20 @@
-import { useLocale } from '@/contexts/locale.provider';
+import type { Editor } from '@tiptap/core';
 import { Extension } from '@tiptap/core';
 import { TableKit } from '@tiptap/extension-table';
 import { Markdown } from '@tiptap/markdown';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Editor } from '@tiptap/core';
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { Bold, Italic, List, ListOrdered } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { MarkdownLayout, MarkdownToken } from '@/lib/markdown-blocks';
 import { MarkdownOutline } from '@/components/settings/markdown-outline';
+import { Button } from '@/components/ui/button';
+import { useLocale } from '@/contexts/locale.provider';
 import { useMarkdownLinesReveal } from '@/hooks/use-markdown-lines-reveal';
 import { usePreviewHighlights } from '@/hooks/use-preview-highlights';
+import type { MarkdownLayout, MarkdownToken } from '@/lib/markdown-blocks';
 import { containsTokenType, getMarkdownLayout, writeMarkdownBlocks } from '@/lib/markdown-blocks';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +40,10 @@ interface MarkdownFileEditorProps {
 	fallbackHint?: string;
 	/** Shown above the content and scrolling with it, like the properties of the file. */
 	header?: ReactNode;
+	/** 是否显示文档编辑工具栏。 */
+	showToolbar?: boolean;
+	/** 是否允许修改文档内容。 */
+	editable?: boolean;
 }
 
 /**
@@ -54,6 +60,8 @@ export function MarkdownFileEditor({
 	fallback,
 	fallbackHint = SOURCE_VIEW_FALLBACK_HINT,
 	header,
+	showToolbar = false,
+	editable = true,
 }: MarkdownFileEditorProps) {
 	const { t } = useLocale();
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -75,6 +83,7 @@ export function MarkdownFileEditor({
 		extensions,
 		content: value,
 		contentType: 'markdown',
+		editable,
 		onCreate: ({ editor: createdEditor }) => adoptSource(createdEditor, value),
 		onUpdate: ({ editor: updatedEditor }) => {
 			const source = sourceRef.current;
@@ -90,6 +99,9 @@ export function MarkdownFileEditor({
 			onChangeRef.current(markdown);
 		},
 	});
+	useEffect(() => {
+		editor?.setEditable(editable);
+	}, [editable, editor]);
 
 	useEffect(() => {
 		if (!editor || value === editorMarkdownRef.current) {
@@ -115,25 +127,101 @@ export function MarkdownFileEditor({
 	if (!isEditable) {
 		return (
 			<div className='flex h-full min-h-0 flex-col'>
-				<p className='shrink-0 border-b px-4 py-1.5 text-xs text-muted-foreground'>{fallbackHint}</p>
+				<p className='shrink-0 border-b px-4 py-1.5 text-xs text-muted-foreground'>{t(fallbackHint)}</p>
 				<div className='min-h-0 flex-1'>{fallback}</div>
 			</div>
 		);
 	}
 
 	return (
-		<section aria-label={t("Markdown preview")} className='relative flex h-full min-h-0 flex-col'>
+		<section aria-label={t('Markdown preview')} className='relative flex h-full min-h-0 flex-col'>
+			{showToolbar && editable && editor && (
+				<div
+					role='toolbar'
+					aria-label={t('Markdown formatting')}
+					className='flex shrink-0 items-center gap-1 border-b px-4 py-2'
+				>
+					<FormattingButton
+						label={t('Bold')}
+						active={editor.isActive('bold')}
+						onClick={() => editor.chain().focus().toggleBold().run()}
+					>
+						<Bold />
+					</FormattingButton>
+					<FormattingButton
+						label={t('Italic')}
+						active={editor.isActive('italic')}
+						onClick={() => editor.chain().focus().toggleItalic().run()}
+					>
+						<Italic />
+					</FormattingButton>
+					<span aria-hidden='true' className='mx-1 h-5 w-px bg-border' />
+					{([1, 2, 3] as const).map((level) => (
+						<FormattingButton
+							key={level}
+							label={t('Heading {0}').replace('{0}', String(level))}
+							active={editor.isActive('heading', { level })}
+							onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+						>
+							H{level}
+						</FormattingButton>
+					))}
+					<span aria-hidden='true' className='mx-1 h-5 w-px bg-border' />
+					<FormattingButton
+						label={t('Bulleted list')}
+						active={editor.isActive('bulletList')}
+						onClick={() => editor.chain().focus().toggleBulletList().run()}
+					>
+						<List />
+					</FormattingButton>
+					<FormattingButton
+						label={t('Numbered list')}
+						active={editor.isActive('orderedList')}
+						onClick={() => editor.chain().focus().toggleOrderedList().run()}
+					>
+						<ListOrdered />
+					</FormattingButton>
+				</div>
+			)}
 			<MarkdownOutline editor={editor} scrollContainerRef={containerRef} />
 			<div ref={containerRef} className='relative min-h-0 flex-1 overflow-auto'>
 				{linesHighlight}
 				{header && <div className='mx-auto max-w-3xl px-8 pt-6'>{header}</div>}
 				<EditorContent
 					editor={editor}
-					aria-label={t("Markdown editor")}
+					aria-label={t('Markdown editor')}
 					className={cn('markdown-file-editor mx-auto max-w-3xl px-8 py-6', header && 'pt-2')}
 				/>
 			</div>
 		</section>
+	);
+}
+
+function FormattingButton({
+	label,
+	active,
+	onClick,
+	children,
+}: {
+	label: string;
+	active: boolean;
+	onClick: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<Button
+			type='button'
+			variant={active ? 'secondary' : 'ghost'}
+			size='sm'
+			aria-label={label}
+			aria-pressed={active}
+			title={label}
+			onMouseDown={(event) => event.preventDefault()}
+			onClick={onClick}
+			className='min-w-8 px-2'
+		>
+			{children}
+		</Button>
 	);
 }
 

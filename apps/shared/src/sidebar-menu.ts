@@ -10,6 +10,7 @@ export const BUILT_IN_MENU_ENTRY_IDS = [
 	'automations',
 	'skills',
 	'context-hub',
+	'metric-library',
 	'sql-editor',
 ] as const;
 export type BuiltInMenuEntryId = (typeof BUILT_IN_MENU_ENTRY_IDS)[number];
@@ -22,6 +23,7 @@ export const BUILT_IN_MENU_ENTRY_LABELS: Record<BuiltInMenuEntryId, string> = {
 	automations: 'Automations',
 	skills: 'Skills',
 	'context-hub': 'Context Hub',
+	'metric-library': 'Metric library',
 	'sql-editor': 'SQL editor',
 };
 
@@ -119,15 +121,19 @@ export const DEFAULT_STORIES_PAGE_FILTERS: StoriesPageFilters = {
 	owner: 'anyone',
 };
 
-/**
- * Keeps the stored order and appends any built-in entry missing from it, so a
- * menu saved before a built-in entry existed still shows that entry.
- */
+/** 保留已保存的菜单顺序；升级旧菜单时把指标库插入上下文中心下方，并补齐其余新增内置入口。 */
 export function resolveSidebarMenu(menu: SidebarMenu | null | undefined): SidebarMenuEntry[] {
 	const entries = parseStoredEntries(menu);
 	const presentIds = new Set(entries.map((entry) => entry.id));
 	const missingBuiltIns = BUILT_IN_MENU_ENTRY_IDS.filter((id) => !presentIds.has(id)).map(createBuiltInEntry);
-	return [...entries, ...missingBuiltIns];
+	const metricLibrary = missingBuiltIns.find((entry) => entry.id === 'metric-library');
+	if (metricLibrary) {
+		const contextHubIndex = entries.findIndex((entry) => entry.id === 'context-hub');
+		if (contextHubIndex >= 0) {
+			entries.splice(contextHubIndex + 1, 0, metricLibrary);
+		}
+	}
+	return [...entries, ...missingBuiltIns.filter((entry) => !entries.includes(entry))];
 }
 
 export function getMenuEntryLabel(entry: SidebarMenuEntry): string {

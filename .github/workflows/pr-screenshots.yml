@@ -124,7 +124,7 @@ jobs:
 
                   start_app() {
                       docker run -d --name "$1" -v "$2:/app" -w /app \
-                          -e NAO_DEFAULT_PROJECT_PATH=/app/example \
+                          -e NAO_DEFAULT_PROJECT_PATH=/app/workspace \
                           -e BETTER_AUTH_URL=http://localhost:3000 \
                           -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" \
                           -e POSTHOG_DISABLED=true \
@@ -216,7 +216,7 @@ jobs:
                      visibly change (at most 4). If nothing visible changes (tests, types, refactors, logic without UI effect),
                      write \`[]\` to ./manifest.json and stop.
                   2. Two copies of the app run in containers, both at http://localhost:3000 (backend on :5005) from inside their
-                     container, signed out, seeded with one org and project built from \`example/\`: the PR branch ("after") and the
+                     container, signed out, seeded with one org and project built from \`workspace/\`: the PR branch ("after") and the
                      base branch ("before"). Sign in at /login with test@test.test / test1234 (an org and project admin).
                   3. Write ./capture.mjs, a Node ESM script using \`puppeteer-core\` (resolved from the app's node_modules) launched
                      headless with \`executablePath: process.env.CHROME_PATH\`, \`args: ['--no-sandbox']\` and a 1440x900 viewport.

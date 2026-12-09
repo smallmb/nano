@@ -203,10 +203,6 @@ jobs:
     #         - name: Prepare smoke-test project
     #           run: |
     #               mkdir -p smoke-project
-    #               cp example/jaffle_shop.duckdb smoke-project/
-    #               mkdir -p smoke-project/tests
-    #               cp example/tests/total_revenue.yml smoke-project/tests/
-
     #               cat > smoke-project/nao_config.yaml <<'YAML'
     #               project_name: smoke-project
     #               databases:

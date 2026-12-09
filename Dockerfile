@@ -152,8 +152,8 @@ RUN --mount=type=bind,source=docker/lock-license-key.mjs,target=/tmp/lock-licens
 # Copy frontend build output
 COPY --from=frontend-builder --chown=nao:nao /app/apps/frontend/dist ./apps/frontend/dist
 
-# Copy example project (fallback for local mode)
-COPY --chown=nao:nao example /app/example
+# 使用不含本地连接信息的工作区模板作为容器默认项目。
+COPY --chown=nao:nao workspace/nao_config.yaml.example /app/workspace/nao_config.yaml
 
 # Copy supervisor configuration
 COPY docker/supervisord.conf /etc/supervisor/conf.d/nao.conf

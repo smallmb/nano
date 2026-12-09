@@ -29,6 +29,7 @@ import list from './list';
 import loadSkill from './load-skill';
 import { createMcpCallTool } from './mcp-call';
 import { createMcpConnectTool } from './mcp-connect';
+import metricLibrary from './metric-library';
 import { onboardingTools } from './onboarding';
 import pageQueryResult from './page-query-result';
 import read from './read';
@@ -58,6 +59,7 @@ export const tools = {
 	grep,
 	list,
 	load_skill: loadSkill,
+	metric_library: metricLibrary,
 	read,
 	search,
 	task,

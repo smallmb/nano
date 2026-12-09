@@ -22,6 +22,7 @@ import { Route as SidebarLayoutRouteImport } from './routes/_sidebar-layout'
 import { Route as SidebarLayoutSqlEditorRouteImport } from './routes/_sidebar-layout.sql-editor'
 import { Route as SidebarLayoutSettingsRouteImport } from './routes/_sidebar-layout.settings'
 import { Route as SidebarLayoutOnboardingRouteImport } from './routes/_sidebar-layout.onboarding'
+import { Route as SidebarLayoutMetricLibraryRouteImport } from './routes/_sidebar-layout.metric-library'
 import { Route as SidebarLayoutContextHubRouteImport } from './routes/_sidebar-layout.context-hub'
 import { Route as SidebarLayoutChatLayoutRouteImport } from './routes/_sidebar-layout._chat-layout'
 import { Route as SidebarLayoutStoriesIndexRouteImport } from './routes/_sidebar-layout.stories.index'
@@ -153,6 +154,12 @@ const SidebarLayoutOnboardingRoute = SidebarLayoutOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => SidebarLayoutRoute,
 } as any)
+const SidebarLayoutMetricLibraryRoute =
+  SidebarLayoutMetricLibraryRouteImport.update({
+    id: '/metric-library',
+    path: '/metric-library',
+    getParentRoute: () => SidebarLayoutRoute,
+  } as any)
 const SidebarLayoutContextHubRoute = SidebarLayoutContextHubRouteImport.update({
   id: '/context-hub',
   path: '/context-hub',
@@ -554,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/context-hub': typeof SidebarLayoutContextHubRoute
+  '/metric-library': typeof SidebarLayoutMetricLibraryRoute
   '/onboarding': typeof SidebarLayoutOnboardingRoute
   '/settings': typeof SidebarLayoutSettingsRouteWithChildren
   '/sql-editor': typeof SidebarLayoutSqlEditorRoute
@@ -633,6 +641,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/context-hub': typeof SidebarLayoutContextHubRoute
+  '/metric-library': typeof SidebarLayoutMetricLibraryRoute
   '/onboarding': typeof SidebarLayoutOnboardingRoute
   '/sql-editor': typeof SidebarLayoutSqlEditorRoute
   '/$chatId': typeof SidebarLayoutChatLayoutChatIdRoute
@@ -708,6 +717,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_sidebar-layout/_chat-layout': typeof SidebarLayoutChatLayoutRouteWithChildren
   '/_sidebar-layout/context-hub': typeof SidebarLayoutContextHubRoute
+  '/_sidebar-layout/metric-library': typeof SidebarLayoutMetricLibraryRoute
   '/_sidebar-layout/onboarding': typeof SidebarLayoutOnboardingRoute
   '/_sidebar-layout/settings': typeof SidebarLayoutSettingsRouteWithChildren
   '/_sidebar-layout/sql-editor': typeof SidebarLayoutSqlEditorRoute
@@ -790,6 +800,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/context-hub'
+    | '/metric-library'
     | '/onboarding'
     | '/settings'
     | '/sql-editor'
@@ -869,6 +880,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/context-hub'
+    | '/metric-library'
     | '/onboarding'
     | '/sql-editor'
     | '/$chatId'
@@ -943,6 +955,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_sidebar-layout/_chat-layout'
     | '/_sidebar-layout/context-hub'
+    | '/_sidebar-layout/metric-library'
     | '/_sidebar-layout/onboarding'
     | '/_sidebar-layout/settings'
     | '/_sidebar-layout/sql-editor'
@@ -1116,6 +1129,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof SidebarLayoutOnboardingRouteImport
+      parentRoute: typeof SidebarLayoutRoute
+    }
+    '/_sidebar-layout/metric-library': {
+      id: '/_sidebar-layout/metric-library'
+      path: '/metric-library'
+      fullPath: '/metric-library'
+      preLoaderRoute: typeof SidebarLayoutMetricLibraryRouteImport
       parentRoute: typeof SidebarLayoutRoute
     }
     '/_sidebar-layout/context-hub': {
@@ -1814,6 +1834,7 @@ const SidebarLayoutSettingsRouteWithChildren =
 interface SidebarLayoutRouteChildren {
   SidebarLayoutChatLayoutRoute: typeof SidebarLayoutChatLayoutRouteWithChildren
   SidebarLayoutContextHubRoute: typeof SidebarLayoutContextHubRoute
+  SidebarLayoutMetricLibraryRoute: typeof SidebarLayoutMetricLibraryRoute
   SidebarLayoutOnboardingRoute: typeof SidebarLayoutOnboardingRoute
   SidebarLayoutSettingsRoute: typeof SidebarLayoutSettingsRouteWithChildren
   SidebarLayoutSqlEditorRoute: typeof SidebarLayoutSqlEditorRoute
@@ -1834,6 +1855,7 @@ interface SidebarLayoutRouteChildren {
 const SidebarLayoutRouteChildren: SidebarLayoutRouteChildren = {
   SidebarLayoutChatLayoutRoute: SidebarLayoutChatLayoutRouteWithChildren,
   SidebarLayoutContextHubRoute: SidebarLayoutContextHubRoute,
+  SidebarLayoutMetricLibraryRoute: SidebarLayoutMetricLibraryRoute,
   SidebarLayoutOnboardingRoute: SidebarLayoutOnboardingRoute,
   SidebarLayoutSettingsRoute: SidebarLayoutSettingsRouteWithChildren,
   SidebarLayoutSqlEditorRoute: SidebarLayoutSqlEditorRoute,

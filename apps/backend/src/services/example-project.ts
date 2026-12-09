@@ -13,7 +13,7 @@ import { upsertSavedPrompts } from '../queries/project-saved-prompt.queries';
 export { SYSTEM_EXAMPLE_PROJECT_ID };
 
 export async function ensureSystemExampleProject() {
-	const projectPath = fileURLToPath(new URL('../../../../example', import.meta.url));
+	const projectPath = fileURLToPath(new URL('../../../../workspace', import.meta.url));
 
 	if (!existsSync(join(projectPath, 'nao_config.yaml'))) {
 		throw new Error(`Example project not found at ${projectPath}`);

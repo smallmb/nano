@@ -1192,6 +1192,63 @@ export const projectSavedPrompt = pgTable(
 	(t) => [index('project_saved_prompt_projectId_idx').on(t.projectId)],
 );
 
+export const projectMetric = pgTable(
+	'project_metric',
+	{
+		id: text('id')
+			.$defaultFn(() => crypto.randomUUID())
+			.primaryKey(),
+		projectId: text('project_id')
+			.notNull()
+			.references(() => project.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		nameKey: text('name_key').notNull(),
+		aliases: jsonb('aliases').$type<string[]>().notNull().default([]),
+		description: text('description').notNull().default(''),
+		formula: text('formula').notNull().default(''),
+		dimensions: jsonb('dimensions').$type<string[]>().notNull().default([]),
+		filters: jsonb('filters').$type<string[]>().notNull().default([]),
+		unit: text('unit'),
+		grain: text('grain'),
+		sqlExpression: text('sql_expression'),
+		examples: text('examples'),
+		sourceType: text('source_type').notNull().default('manual'),
+		sourceFile: text('source_file'),
+		createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+		updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+		updatedAt: timestamp('updated_at')
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull(),
+	},
+	(t) => [
+		uniqueIndex('project_metric_project_name_key_idx').on(t.projectId, t.nameKey),
+		index('project_metric_project_updated_idx').on(t.projectId, t.updatedAt),
+	],
+);
+
+export const projectMetricDocument = pgTable(
+	'project_metric_document',
+	{
+		id: text('id')
+			.$defaultFn(() => crypto.randomUUID())
+			.primaryKey(),
+		projectId: text('project_id')
+			.notNull()
+			.references(() => project.id, { onDelete: 'cascade' }),
+		fileName: text('file_name').notNull(),
+		sourceType: text('source_type').notNull(),
+		mimeType: text('mime_type').notNull(),
+		fileSize: integer('file_size').notNull(),
+		originalContent: text('original_content').notNull(),
+		extractedText: text('extracted_text').notNull(),
+		createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+	},
+	(t) => [index('project_metric_document_project_created_idx').on(t.projectId, t.createdAt)],
+);
+
 export const automation = pgTable(
 	'automation',
 	{
