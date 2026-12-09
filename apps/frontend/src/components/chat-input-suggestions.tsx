@@ -13,6 +13,7 @@ import { useIsConversationFeedbackRequired, useSubmitMessageFeedback } from '@/h
 import { useIsConversationFeedbackPromptEnabled } from '@/hooks/use-nao-mode';
 import { useStoryIds } from '@/hooks/use-story-ids';
 import { checkAssistantMessageHasContent, NEW_CHAT_ID } from '@/lib/ai';
+import { STORY_CREATION_SUGGESTION_MESSAGE } from '@/lib/chat-action-messages';
 import { countDisplayCharts } from '@/lib/charts.utils';
 import { createLocalStorage } from '@/lib/local-storage';
 import { lastUserMessagePayload } from '@/lib/mcp-auth-retry';
@@ -26,9 +27,6 @@ import { cn } from '@/lib/utils';
 const FEEDBACK_INACTIVITY_LADDER_MS = [10_000, 15_000, 25_000, 30_000, 45_000, 60_000];
 /** How many charts must exist in a chat before we offer to turn them into a story. */
 const STORY_CHART_THRESHOLD = 2;
-/** Message sent on behalf of the user when they accept the story suggestion. */
-const STORY_SUGGESTION_MESSAGE = 'Create a story from the charts in this conversation.';
-
 const storyProposalDisabledStorage = createLocalStorage<boolean>('nao-story-proposal-disabled', false);
 const feedbackDismissCountStorage = createLocalStorage<number>('nao-feedback-prompt-dismiss-count', 0);
 const feedbackDismissedChatsStorage = createLocalStorage<string[]>('nao-feedback-prompt-dismissed-chats', []);
@@ -312,6 +310,7 @@ interface StorySuggestion {
 }
 
 function useStorySuggestion(): StorySuggestion {
+	const { t } = useLocale();
 	const { isRunning, queueOrSendMessage } = useAgentContext();
 	const chatId = useChatId();
 
@@ -338,9 +337,10 @@ function useStorySuggestion(): StorySuggestion {
 	}, [chatId]);
 
 	const accept = useCallback(() => {
-		void queueOrSendMessage({ text: STORY_SUGGESTION_MESSAGE });
+		// 按当前界面语言代发故事创建请求，让对话气泡和模型收到的指令保持一致。
+		void queueOrSendMessage({ text: t(STORY_CREATION_SUGGESTION_MESSAGE) });
 		dismiss();
-	}, [queueOrSendMessage, dismiss]);
+	}, [queueOrSendMessage, dismiss, t]);
 
 	const handleNeverPropose = useCallback(() => {
 		setNeverPropose(true);

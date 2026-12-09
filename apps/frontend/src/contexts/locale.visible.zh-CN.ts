@@ -1,5 +1,6 @@
 export const zhVisibleTranslations: Record<string, string> = {
 	'Active automations': '活跃的自动化',
+	Analyzing: '正在分析',
 	'Add tab': '添加标签页',
 	'Add to story': '添加到故事',
 	'Alert me when this story costs more than': '当此故事费用超过以下金额时通知我',
@@ -34,6 +35,8 @@ export const zhVisibleTranslations: Record<string, string> = {
 	'Could not display the table': '无法显示数据表',
 	'Could not restart the onboarding': '无法重新启动引导流程',
 	'Could not restart the warehouse setup': '无法重新启动数仓设置',
+	'Create a story from the charts in this conversation.': '将本次对话中的图表整理成故事。',
+	Crunching: '正在处理',
 	'Custom story': '自定义故事',
 	'dbt Charts board': 'dbt Charts 看板',
 	'dbt Charts board from the project files': '项目文件中的 dbt Charts 看板',

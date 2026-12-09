@@ -18,6 +18,7 @@ import { ChatInputInline } from '@/components/chat-input';
 import { FileChip } from '@/components/file-chip';
 import { ImageLightbox } from '@/components/image-lightbox';
 import { getMessageText, getMessageImages, getMessageDocuments } from '@/lib/ai';
+import { STORY_CREATION_SUGGESTION_MESSAGE } from '@/lib/chat-action-messages';
 import { parseChatMessageCitation } from '@/lib/chat-messages-citation-parser';
 import { CITATION_MENTION_TRIGGER, placeCitationsInline, toSentCitationOptions } from '@/lib/citation-mention';
 import { useOpenCitation } from '@/hooks/use-open-citation';
@@ -125,6 +126,7 @@ function useMentionClick(citations: CitationData[]) {
 }
 
 export const UserMessageBubble = memo(({ message }: { message: UIMessage }) => {
+	const { t: translateVisible } = useLocale();
 	const rawText = useMemo(() => getMessageText(message), [message]);
 	const images = useMemo(() => getMessageImages(message), [message]);
 	const documents = useMemo(() => getMessageDocuments(message), [message]);
@@ -136,7 +138,11 @@ export const UserMessageBubble = memo(({ message }: { message: UIMessage }) => {
 		() => message.citations ?? (legacyCitation ? [legacyCitation] : []),
 		[message.citations, legacyCitation],
 	);
-	const displayText = placeCitationsInline(legacyCitation ? legacyCitation.question : rawText, citations.length);
+	// 旧记录里保存的是英文快捷操作提示；仅翻译此条界面代发消息，不改写用户自己的英文输入。
+	const displayText =
+		rawText === STORY_CREATION_SUGGESTION_MESSAGE
+			? translateVisible(STORY_CREATION_SUGGESTION_MESSAGE)
+			: placeCitationsInline(legacyCitation ? legacyCitation.question : rawText, citations.length);
 	const messageMentionConfigs = useMemo(
 		() => [
 			...mentionConfigs,

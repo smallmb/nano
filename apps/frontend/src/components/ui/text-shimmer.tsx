@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import NaoLogoAnimated from '@/components/icons/nao-logo-animated';
+import { useLocale } from '@/contexts/locale.provider';
 import { cn } from '@/lib/utils';
 
 const DEFAULT_WORDS = ['Crunching', 'Analyzing', 'Thinking'];
@@ -14,8 +15,10 @@ export const TextShimmer = ({
 	text?: string;
 	showLogo?: boolean;
 }) => {
+	const { t } = useLocale();
 	const randomWord = useMemo(() => DEFAULT_WORDS[Math.floor(Math.random() * DEFAULT_WORDS.length)], []);
-	const label = text ?? randomWord;
+	// 加载态的默认动词也通过界面语言词典显示。
+	const label = t(text ?? randomWord);
 
 	return (
 		<div className={cn('flex items-center gap-2', className)}>
